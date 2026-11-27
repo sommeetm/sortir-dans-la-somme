@@ -291,7 +291,7 @@ export default function HomePage() {
               Département de la Somme (80) • Hauts-de-France
             </span>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-              Que faire dans la Somme aujourd’hui et ce week-end ?
+              L’agenda des sorties et événements dans la Somme
             </h1>
             <p className="text-sky-100 mt-3 text-base sm:text-lg">
               De la Baie de Somme au Santerre, d’Amiens au Vimeu : retrouvez les fêtes locales, réderies, marchés, concerts et sorties nature vérifiés.
