@@ -105,6 +105,32 @@ function formatEventDateDisplay(
   };
 }
 
+function normalizeText(value: string): string {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function getLinkedCategoryId(ec: unknown): number | undefined {
+  if (!ec || typeof ec !== "object") return undefined;
+  const rel = (ec as { categories?: { id?: number } | Array<{ id?: number }> }).categories;
+  if (Array.isArray(rel)) return rel[0]?.id;
+  return rel?.id;
+}
+
+function matchesCategoryFallback(ev: EventItem, category?: Category): boolean {
+  if (!category) return false;
+  const hay = normalizeText(`${ev.title || ""} ${ev.description || ""}`);
+  const catSlug = normalizeText(category.slug || "");
+  const catName = normalizeText(category.name || "");
+
+  if (catSlug.includes("marche") || catName.includes("marche")) {
+    return hay.includes("marche");
+  }
+  return false;
+}
+
 export default function HomePage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -192,9 +218,12 @@ export default function HomePage() {
 
       if (selectedCategory !== "all") {
         const hasCat = ev.event_categories?.some(
-          (ec) => ec.categories?.id === selectedCategory
+          (ec) => getLinkedCategoryId(ec) === selectedCategory
         );
-        if (!hasCat) return false;
+        const activeCategoryObj = categories.find((c) => c.id === selectedCategory);
+        if (!hasCat && !matchesCategoryFallback(ev, activeCategoryObj)) {
+          return false;
+        }
       }
 
       if (dateFilter === "today" && !(ev.start_date <= todayStr && ev.end_date >= todayStr)) {
@@ -252,6 +281,7 @@ export default function HomePage() {
     searchQuery,
     selectedCommune,
     selectedCategory,
+    categories,
     dateFilter,
     freeFilter,
     familyOnly,
