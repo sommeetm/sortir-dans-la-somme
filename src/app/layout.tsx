@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Compass, MapPin, ShieldCheck } from "lucide-react";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Sortir dans la Somme — Agenda des sorties et événements (80)",
+  description:
+    "Toutes les idées de sorties dans la Somme, au même endroit ! Marchés, réderies, festivals, patrimoine et balades nature d'Amiens à la Baie de Somme.",
+  openGraph: {
+    title: "Sortir dans la Somme",
+    description: "Toutes les idées de sorties dans la Somme, au même endroit !",
+    locale: "fr_FR",
+    type: "website",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="fr">
+      <body className="min-h-screen flex flex-col bg-somme-sand text-slate-800 antialiased">
+        <header className="bg-somme-sea text-white shadow-md sticky top-0 z-50">
+          <div className="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="bg-somme-lagoon p-2 rounded-xl group-hover:bg-somme-marsh transition">
+                <Compass className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <span className="font-bold text-lg sm:text-xl tracking-tight block leading-none">
+                  Sortir dans la Somme
+                </span>
+                <span className="text-xs text-sky-200 block mt-0.5">
+                  Toutes les idées de sorties dans la Somme, au même endroit !
+                </span>
+              </div>
+            </Link>
+
+            <nav className="flex items-center gap-4 text-sm font-medium">
+              <Link href="/" className="hover:text-sky-200 transition">
+                Agenda
+              </Link>
+              <Link href="/#carte" className="hover:text-sky-200 transition flex items-center gap-1">
+                <MapPin className="w-4 h-4" /> Carte
+              </Link>
+              <Link
+                href="/admin"
+                className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" /> Admin
+              </Link>
+            </nav>
+          </div>
+        </header>
+
+        <main className="flex-1">{children}</main>
+
+        <footer className="bg-slate-900 text-slate-300 mt-16 py-10 px-4">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+            <div>
+              <p className="font-semibold text-white text-base">
+                Sortir dans la Somme (80)
+              </p>
+              <p className="text-sm text-slate-400 mt-1">
+                En partenariat avec la communauté Facebook{" "}
+                <span className="text-sky-300 font-medium">
+                  « Somme, entre Terre et mer »
+                </span>
+              </p>
+              <p className="text-xs text-slate-500 mt-2">
+                Données vérifiées et sourcées (DATAtourisme, offices de tourisme et organisateurs locaux).
+              </p>
+            </div>
+            <div className="text-xs text-slate-400">
+              © {new Date().getFullYear()} Sortir dans la Somme — Hauts-de-France
+            </div>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
