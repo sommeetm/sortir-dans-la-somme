@@ -294,7 +294,7 @@ export default function HomePage() {
               L’agenda des sorties et événements dans la Somme
             </h1>
             <p className="text-sky-100 mt-3 text-base sm:text-lg">
-              De la Baie de Somme au Santerre, d’Amiens au Vimeu : retrouvez les fêtes locales, réderies, marchés, concerts et sorties nature vérifiés.
+              Parcourez l’agenda complet des réderies, marchés, festivals, concerts, expositions et sorties nature du département.
             </p>
           </div>
 
