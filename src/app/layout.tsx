@@ -71,7 +71,7 @@ export default function RootLayout({
                 Sortir dans la Somme (80)
               </p>
               <p className="text-sm text-slate-400 mt-1">
-                En partenariat avec la communauté Facebook{" "}
+                
                 <span className="text-sky-300 font-medium">
                   « Somme, entre Terre et mer »
                 </span>
@@ -81,7 +81,7 @@ export default function RootLayout({
               </p>
             </div>
             <div className="text-xs text-slate-400">
-              © {new Date().getFullYear()} Sortir dans la Somme — Hauts-de-France
+              © {new Date().getFullYear()} Somme, entre Terre & Mer
             </div>
           </div>
         </footer>
