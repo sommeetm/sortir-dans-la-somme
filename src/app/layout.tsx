@@ -49,9 +49,23 @@ export default function RootLayout({
               <Link href="/" className="hover:text-sky-200 transition">
                 Agenda
               </Link>
-              <Link href="/#carte" className="hover:text-sky-200 transition flex items-center gap-1">
-                <MapPin className="w-4 h-4" /> Carte
-              </Link>
+              <a
+  href="#carte"
+  onClick={(e) => {
+    const target = document.getElementById("carte");
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      const basePath =
+        process.env.NODE_ENV === "production" ? "/sortir-dans-la-somme" : "";
+      window.location.href = `${basePath}/#carte`;
+    }
+  }}
+  className="hover:text-sky-200 transition flex items-center gap-1"
+>
+  <MapPin className="w-4 h-4" /> Carte
+</a>
               <Link
                 href="/admin"
                 className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition"
