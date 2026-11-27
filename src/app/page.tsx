@@ -119,16 +119,216 @@ function getLinkedCategoryId(ec: unknown): number | undefined {
   return rel?.id;
 }
 
-function matchesCategoryFallback(ev: EventItem, category?: Category): boolean {
-  if (!category) return false;
-  const hay = normalizeText(`${ev.title || ""} ${ev.description || ""}`);
-  const catSlug = normalizeText(category.slug || "");
-  const catName = normalizeText(category.name || "");
+const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
+  {
+    matchKey: "marche",
+    keywords: ["marche", "noel"],
+  },
+  {
+    matchKey: "brocante",
+    keywords: ["brocante", "rederie", "vide-grenier", "vide grenier", "bourse", "puces"],
+  },
+  {
+    matchKey: "festival",
+    keywords: ["festival", "fete", "carnaval", "kermesse", "patronale", "corso"],
+  },
+  {
+    matchKey: "concert",
+    keywords: [
+      "concert",
+      "spectacle",
+      "theatre",
+      "musique",
+      "danse",
+      "cirque",
+      "humour",
+      "one man",
+      "chorale",
+      "opera",
+      "dj",
+      "recital",
+    ],
+  },
+  {
+    matchKey: "exposition",
+    keywords: [
+      "exposition",
+      "expo",
+      "culturel",
+      "culturelle",
+      "galerie",
+      "art",
+      "vernissage",
+      "cinema",
+      "projection",
+      "conference",
+      "atelier culturel",
+      "salon du livre",
+    ],
+  },
+  {
+    matchKey: "patrimoine",
+    keywords: [
+      "patrimoine",
+      "visite",
+      "monument",
+      "musee",
+      "chateau",
+      "abbaye",
+      "cathedrale",
+      "histoire",
+      "archive",
+      "eglise",
+      "beffroi",
+    ],
+  },
+  {
+    matchKey: "nature",
+    keywords: [
+      "nature",
+      "randonnee",
+      "plein air",
+      "balade",
+      "marche",
+      "baie",
+      "marais",
+      "foret",
+      "littoral",
+      "oiseau",
+      "faune",
+      "flore",
+      "jardin",
+      "botanique",
+    ],
+  },
+  {
+    matchKey: "familial",
+    keywords: [
+      "familial",
+      "famille",
+      "enfant",
+      "jeunesse",
+      "ludique",
+      "conte",
+      "atelier enfant",
+      "pere noel",
+      "chasse aux oeufs",
+    ],
+  },
+  {
+    matchKey: "sport",
+    keywords: [
+      "sport",
+      "sportif",
+      "course",
+      "trail",
+      "marathon",
+      "tournoi",
+      "match",
+      "velo",
+      "vtt",
+      "natation",
+      "football",
+      "rugby",
+      "basket",
+      "judo",
+      "randonnee pedestre",
+    ],
+  },
+  {
+    matchKey: "gastronomie",
+    keywords: [
+      "gastronomie",
+      "terroir",
+      "degustation",
+      "culinaire",
+      "chef",
+      "saveur",
+      "producteur",
+      "biere",
+      "cidre",
+      "vin",
+      "repas",
+      "gourmand",
+    ],
+  },
+  {
+    matchKey: "salon",
+    keywords: [
+      "salon",
+      "professionnel",
+      "forum",
+      "colloque",
+      "seminaire",
+      "emploi",
+      "entrepreneuriat",
+      "congres",
+      "formation",
+    ],
+  },
+  {
+    matchKey: "associatif",
+    keywords: [
+      "associatif",
+      "associative",
+      "association",
+      "loto",
+      "bingo",
+      "telethon",
+      "benevol",
+      "assemblee",
+      "solidaire",
+    ],
+  },
+];
 
-  if (catSlug.includes("marche") || catName.includes("marche")) {
-    return hay.includes("marche");
+function detectCategoryKeyFromText(text: string): string | null {
+  const norm = normalizeText(text);
+  for (const group of CATEGORY_KEYWORDS) {
+    if (group.keywords.some((kw) => norm.includes(normalizeText(kw)))) {
+      return group.matchKey;
+    }
   }
-  return false;
+  return null;
+}
+
+function matchesCategoryFallback(
+  ev: EventItem,
+  category?: Category,
+  allCategories: Category[] = []
+): boolean {
+  if (!category) return false;
+
+  const catNorm = normalizeText(`${category.slug || ""} ${category.name || ""}`);
+  const eventText = `${ev.title || ""} ${ev.description || ""}`;
+  const eventDetectedKey = detectCategoryKeyFromText(eventText);
+
+  const isAutres =
+    catNorm.includes("autre") || catNorm.includes("other") || catNorm.includes("divers");
+
+  if (isAutres) {
+    if (ev.event_categories && ev.event_categories.length > 0) {
+      return false;
+    }
+    return eventDetectedKey === null;
+  }
+
+  for (const group of CATEGORY_KEYWORDS) {
+    if (catNorm.includes(normalizeText(group.matchKey))) {
+      return group.keywords.some((kw) => normalizeText(eventText).includes(normalizeText(kw)));
+    }
+  }
+
+  const words = catNorm
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4 && !["et", "les", "des", "pour", "avec", "dans"].includes(w));
+
+  if (words.length > 0) {
+    const normHay = normalizeText(eventText);
+    return words.some((w) => normHay.includes(w));
+  }
+
+  return allCategories.length === 0;
 }
 
 export default function HomePage() {
@@ -221,7 +421,7 @@ export default function HomePage() {
           (ec) => getLinkedCategoryId(ec) === selectedCategory
         );
         const activeCategoryObj = categories.find((c) => c.id === selectedCategory);
-        if (!hasCat && !matchesCategoryFallback(ev, activeCategoryObj)) {
+        if (!hasCat && !matchesCategoryFallback(ev, activeCategoryObj, categories)) {
           return false;
         }
       }
