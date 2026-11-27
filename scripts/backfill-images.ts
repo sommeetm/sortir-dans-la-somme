@@ -1,11 +1,9 @@
-import { createClient } from "@supabase/supabase-js";
-
 function getEnv(key: string): string {
   const val = typeof process !== "undefined" ? process.env?.[key] : undefined;
   return typeof val === "string" ? val.trim() : "";
 }
 
-const SUPABASE_URL = getEnv("SUPABASE_URL");
+const SUPABASE_URL = getEnv("SUPABASE_URL").replace(/\/+$/, "");
 const SUPABASE_SERVICE_ROLE_KEY = getEnv("SUPABASE_SERVICE_ROLE_KEY");
 const SERPER_API_KEY = getEnv("SERPER_API_KEY");
 const BATCH_SIZE = Number(getEnv("BATCH_SIZE") || "50");
@@ -15,7 +13,13 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   throw new Error("SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont requis.");
 }
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+interface EventRow {
+  id: string | number;
+  title: string;
+  description: string | null;
+  commune_name: string | null;
+  image_url: string | null;
+}
 
 const THEMATIC_IMAGES = {
   marche:
@@ -142,6 +146,52 @@ async function searchImageSerper(
   }
 }
 
+async function fetchMissingEvents(limit: number): Promise<EventRow[]> {
+  const url =
+    `${SUPABASE_URL}/rest/v1/events` +
+    `?select=id,title,description,commune_name,image_url` +
+    `&image_url=is.null` +
+    `&order=start_date.asc` +
+    `&limit=${encodeURIComponent(String(limit))}`;
+
+  const res = await fetch(url, {
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+    },
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Erreur lecture events (${res.status}): ${text}`);
+  }
+
+  return (await res.json()) as EventRow[];
+}
+
+async function updateEventImage(id: string | number, imageUrl: string): Promise<void> {
+  const url = `${SUPABASE_URL}/rest/v1/events?id=eq.${encodeURIComponent(String(id))}`;
+
+  const res = await fetch(url, {
+    method: "PATCH",
+    headers: {
+      apikey: SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({
+      image_url: imageUrl,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Erreur update ${id} (${res.status}): ${text}`);
+  }
+}
+
 async function runBackfill() {
   let totalProcessed = 0;
   let fromSerper = 0;
@@ -149,15 +199,11 @@ async function runBackfill() {
   let errors = 0;
 
   while (true) {
-    const { data: rows, error } = await supabase
-      .from("events")
-      .select("id, title, description, commune_name, image_url")
-      .is("image_url", null)
-      .order("start_date", { ascending: true })
-      .limit(BATCH_SIZE);
-
-    if (error) {
-      console.error("Erreur lecture events :", error.message);
+    let rows: EventRow[];
+    try {
+      rows = await fetchMissingEvents(BATCH_SIZE);
+    } catch (err) {
+      console.error("Erreur lecture events :", err instanceof Error ? err.message : String(err));
       break;
     }
 
@@ -178,16 +224,10 @@ async function runBackfill() {
       if (DRY_RUN) {
         console.log(`[DRY_RUN] ${ev.title} (${ev.commune_name}) -> ${resolvedUrl}`);
       } else {
-        const { error: updErr } = await supabase
-          .from("events")
-          .update({
-            image_url: resolvedUrl,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", ev.id);
-
-        if (updErr) {
-          console.error(`Erreur update ${ev.id} :`, updErr.message);
+        try {
+          await updateEventImage(ev.id, resolvedUrl);
+        } catch (err) {
+          console.error(`Erreur update ${ev.id} :`, err instanceof Error ? err.message : String(err));
           errors++;
         }
       }
