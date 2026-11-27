@@ -1,14 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 
-declare const Deno:
-  | { env?: { get?: (key: string) => string | undefined } }
-  | undefined;
-
 function getEnv(key: string): string {
-  const denoVal = Deno?.env?.get?.(key);
-  if (typeof denoVal === "string" && denoVal.length > 0) return denoVal;
-  const nodeVal = typeof process !== "undefined" ? process.env?.[key] : undefined;
-  return typeof nodeVal === "string" ? nodeVal : "";
+  const val = typeof process !== "undefined" ? process.env?.[key] : undefined;
+  return typeof val === "string" ? val.trim() : "";
 }
 
 const SUPABASE_URL = getEnv("SUPABASE_URL");
