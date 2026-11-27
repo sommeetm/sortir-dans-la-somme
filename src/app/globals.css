@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "leaflet/dist/leaflet.css";
+
+body {
+  background-color: #F6F3EC;
+  color: #1E293B;
+}
