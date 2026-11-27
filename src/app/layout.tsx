@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Compass, MapPin, ShieldCheck } from "lucide-react";
+import { MapPin, ShieldCheck } from "lucide-react";
 import "./globals.css";
+
+const basePath = process.env.NODE_ENV === "production" ? "/sortir-dans-la-somme" : "";
 
 export const metadata: Metadata = {
   title: "Sortir dans la Somme — Agenda des sorties et événements (80)",
@@ -25,9 +27,13 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-somme-sand text-slate-800 antialiased">
         <header className="bg-somme-sea text-white shadow-md sticky top-0 z-50">
           <div className="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="bg-somme-lagoon p-2 rounded-xl group-hover:bg-somme-marsh transition">
-                <Compass className="w-6 h-6 text-white" />
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-white ring-2 ring-white/80 shadow-sm shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                <img
+                  src={`${basePath}/logo-somme-terre-mer.jpg`}
+                  alt="Logo Somme, entre Terre & Mer"
+                  className="w-full h-full object-cover scale-[1.06]"
+                />
               </div>
               <div>
                 <span className="font-bold text-lg sm:text-xl tracking-tight block leading-none">
