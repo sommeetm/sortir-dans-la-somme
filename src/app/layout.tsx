@@ -1,3 +1,4 @@
+import MapNavLink from "@/components/MapNavLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin, ShieldCheck } from "lucide-react";
