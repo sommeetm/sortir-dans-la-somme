@@ -1,10 +1,25 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const SERPER_API_KEY = Deno.env.get("SERPER_API_KEY") ?? "";
-const BATCH_SIZE = Number(Deno.env.get("BATCH_SIZE") ?? "50");
-const DRY_RUN = Deno.env.get("DRY_RUN") === "true";
+declare const Deno:
+  | { env?: { get?: (key: string) => string | undefined } }
+  | undefined;
+
+function getEnv(key: string): string {
+  const denoVal = Deno?.env?.get?.(key);
+  if (typeof denoVal === "string" && denoVal.length > 0) return denoVal;
+  const nodeVal = typeof process !== "undefined" ? process.env?.[key] : undefined;
+  return typeof nodeVal === "string" ? nodeVal : "";
+}
+
+const SUPABASE_URL = getEnv("SUPABASE_URL");
+const SUPABASE_SERVICE_ROLE_KEY = getEnv("SUPABASE_SERVICE_ROLE_KEY");
+const SERPER_API_KEY = getEnv("SERPER_API_KEY");
+const BATCH_SIZE = Number(getEnv("BATCH_SIZE") || "50");
+const DRY_RUN = getEnv("DRY_RUN") === "true";
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error("SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont requis.");
+}
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
