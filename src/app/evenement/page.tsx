@@ -8,6 +8,7 @@ import {
   Calendar,
   Clock,
   ExternalLink,
+  Info,
   MapPin,
   Navigation,
   Share2,
@@ -22,20 +23,106 @@ type EventWithTariff = EventItem & {
   price_min?: number | null;
 };
 
-function formatEventTariffDetail(event: EventWithTariff): string {
-  if (typeof event.price_info === "string" && event.price_info.trim().length > 0) {
-    return event.price_info.trim();
+type TariffDetailKind = "price" | "info" | "none";
+
+interface TariffDetailDisplay {
+  kind: TariffDetailKind;
+  text: string;
+}
+
+function cleanTariffText(raw: string): string {
+  return raw
+    .replace(/^\s*fr\b[:\s-]*/i, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*\|\s*/g, " • ")
+    .trim();
+}
+
+function extractMinEuroAmount(text: string): string | null {
+  const matches = [...text.matchAll(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)\b/gi)];
+  let minVal: number | null = null;
+  let minRaw: string | null = null;
+
+  for (const m of matches) {
+    const num = Number.parseFloat(m[1].replace(",", "."));
+    if (Number.isFinite(num) && num >= 0 && num < 10000) {
+      if (minVal === null || num < minVal) {
+        minVal = num;
+        minRaw = m[1].replace(".", ",");
+      }
+    }
   }
+
+  return minRaw;
+}
+
+function isShortCleanPrice(text: string): boolean {
+  if (!text || text.length > 42) return false;
+  if (
+    /,|enfants|etudiants|eleves|beneficiaires|demandeurs|personnes|groupes|conventionnee|reduit|special|billetterie|en savoir plus|plans des salles|visitez le|production exclusive|venir a/i.test(
+      text
+    )
+  ) {
+    return false;
+  }
+
+  return /(\d+(?:[.,]\d{1,2})?\s*(?:€|eur)|\bgratuit\b|\bentree libre\b|\bentrée libre\b)/i.test(
+    text
+  );
+}
+
+function resolveTariffDetail(event: EventWithTariff): TariffDetailDisplay {
+  const raw =
+    (typeof event.price_info === "string" && event.price_info.trim()) ||
+    (typeof event.price_details === "string" && event.price_details.trim()) ||
+    "";
+
+  const cleaned = cleanTariffText(raw);
+
+  if (cleaned && isShortCleanPrice(cleaned)) {
+    return { kind: "price", text: cleaned };
+  }
+
   if (event.is_free === true) {
-    return "Gratuit / Entrée libre";
+    return { kind: "price", text: "Gratuit / Entrée libre" };
   }
-  if (typeof event.price_min === "number" && Number.isFinite(event.price_min) && event.price_min > 0) {
-    return `À partir de ${event.price_min} €`;
+
+  if (
+    typeof event.price_min === "number" &&
+    Number.isFinite(event.price_min) &&
+    event.price_min > 0
+  ) {
+    return { kind: "price", text: `À partir de ${event.price_min} €` };
   }
-  if (typeof event.price_details === "string" && event.price_details.trim().length > 0) {
-    return event.price_details.trim();
+
+  if (cleaned) {
+    const isWebMenuNoise =
+      /billetterie agendas|plans des salles|visitez le|production exclusive|en savoir plus|venir a/i.test(
+        cleaned
+      );
+
+    if (isWebMenuNoise) {
+      return {
+        kind: "info",
+        text: event.official_url
+          ? "Tarifs et billetterie à consulter sur le site officiel"
+          : "Conditions tarifaires à vérifier auprès de l’organisateur",
+      };
+    }
+
+    const minAmount = extractMinEuroAmount(cleaned);
+    if (minAmount && cleaned.length > 90) {
+      return {
+        kind: "info",
+        text: `Tarifs à partir de ${minAmount} € — ${cleaned.slice(0, 140).trimEnd()}…`,
+      };
+    }
+
+    const bounded = cleaned.length > 220 ? `${cleaned.slice(0, 217).trimEnd()}…` : cleaned;
+    return { kind: "info", text: bounded };
   }
-  return "Tarif non communiqué";
+
+  return { kind: "none", text: "Tarif non communiqué" };
 }
 
 function EventDetailContent() {
@@ -81,8 +168,13 @@ function EventDetailContent() {
   if (!event) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <p className="text-lg font-semibold text-slate-800">Événement introuvable ou non publié.</p>
-        <Link href="/" className="inline-flex items-center gap-1.5 text-somme-sea font-medium mt-4 hover:underline">
+        <p className="text-lg font-semibold text-slate-800">
+          Événement introuvable ou non publié.
+        </p>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-somme-sea font-medium mt-4 hover:underline"
+        >
           <ArrowLeft className="w-4 h-4" /> Retour à l’agenda de la Somme
         </Link>
       </div>
@@ -90,20 +182,26 @@ function EventDetailContent() {
   }
 
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-  const facebookShareHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+  const facebookShareHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+    shareUrl
+  )}`;
 
-  const mapsDestination = event.latitude && event.longitude
-    ? `${event.latitude},${event.longitude}`
-    : encodeURIComponent(`${event.address || ""} ${event.commune_name} Somme`);
+  const mapsDestination =
+    event.latitude && event.longitude
+      ? `${event.latitude},${event.longitude}`
+      : encodeURIComponent(`${event.address || ""} ${event.commune_name} Somme`);
   const itineraryUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapsDestination}`;
 
-  const tariffLabel = formatEventTariffDetail(event);
-  const hasDescription = typeof event.description === "string" && event.description.trim().length > 0;
+  const tariff = resolveTariffDetail(event);
+  const hasDescription =
+    typeof event.description === "string" && event.description.trim().length > 0;
 
   const offerPrice =
     event.is_free === true
       ? 0
-      : typeof event.price_min === "number" && Number.isFinite(event.price_min) && event.price_min > 0
+      : typeof event.price_min === "number" &&
+          Number.isFinite(event.price_min) &&
+          event.price_min > 0
         ? event.price_min
         : undefined;
 
@@ -224,7 +322,9 @@ function EventDetailContent() {
                 <span className="text-slate-700">
                   {event.schedule_details ||
                     (event.start_time
-                      ? `${event.start_time.slice(0, 5)}${event.end_time ? ` - ${event.end_time.slice(0, 5)}` : ""}`
+                      ? `${event.start_time.slice(0, 5)}${
+                          event.end_time ? ` - ${event.end_time.slice(0, 5)}` : ""
+                        }`
                       : "Horaires non précisés par l’organisateur")}
                 </span>
               </div>
@@ -234,21 +334,39 @@ function EventDetailContent() {
               <MapPin className="w-5 h-5 text-somme-sea shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-slate-900 block">Lieu</span>
-                <span className="text-slate-700 block font-medium">{event.commune_name} (80)</span>
-                {event.venue_name && <span className="text-slate-600 block">{event.venue_name}</span>}
+                <span className="text-slate-700 block font-medium">
+                  {event.commune_name} (80)
+                </span>
+                {event.venue_name && (
+                  <span className="text-slate-600 block">{event.venue_name}</span>
+                )}
                 {event.address ? (
                   <span className="text-slate-600 block">{event.address}</span>
                 ) : (
-                  <span className="text-xs text-slate-500 italic">Adresse exacte non précisée</span>
+                  <span className="text-xs text-slate-500 italic">
+                    Adresse exacte non précisée
+                  </span>
                 )}
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Tag className="w-5 h-5 text-somme-sea shrink-0 mt-0.5" />
+              {tariff.kind === "price" ? (
+                <Tag className="w-5 h-5 text-somme-sea shrink-0 mt-0.5" />
+              ) : (
+                <Info className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+              )}
               <div>
-                <span className="font-semibold text-slate-900 block">Tarif</span>
-                <span className="text-slate-700">{tariffLabel}</span>
+                <span className="font-semibold text-slate-900 block">
+                  {tariff.kind === "price" ? "Tarif" : "Tarifs & infos"}
+                </span>
+                <span
+                  className={
+                    tariff.kind === "none" ? "text-slate-500 italic" : "text-slate-700"
+                  }
+                >
+                  {tariff.text}
+                </span>
               </div>
             </div>
           </div>
@@ -266,7 +384,10 @@ function EventDetailContent() {
           {event.organizer_name && (
             <div className="mt-6 flex items-center gap-2 text-sm text-slate-600">
               <User className="w-4 h-4 text-somme-lagoon" />
-              <span>Organisé par : <strong className="text-slate-800">{event.organizer_name}</strong></span>
+              <span>
+                Organisé par :{" "}
+                <strong className="text-slate-800">{event.organizer_name}</strong>
+              </span>
             </div>
           )}
 
