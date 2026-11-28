@@ -17,10 +17,31 @@ import {
 } from "lucide-react";
 import { supabase, EventItem } from "@/lib/supabase";
 
+type EventWithTariff = EventItem & {
+  price_info?: string | null;
+  price_min?: number | null;
+};
+
+function formatEventTariffDetail(event: EventWithTariff): string {
+  if (typeof event.price_info === "string" && event.price_info.trim().length > 0) {
+    return event.price_info.trim();
+  }
+  if (event.is_free === true) {
+    return "Gratuit / Entrée libre";
+  }
+  if (typeof event.price_min === "number" && Number.isFinite(event.price_min) && event.price_min > 0) {
+    return `À partir de ${event.price_min} €`;
+  }
+  if (typeof event.price_details === "string" && event.price_details.trim().length > 0) {
+    return event.price_details.trim();
+  }
+  return "Tarif non communiqué";
+}
+
 function EventDetailContent() {
   const searchParams = useSearchParams();
   const slug = searchParams.get("slug");
-  const [event, setEvent] = useState<EventItem | null>(null);
+  const [event, setEvent] = useState<EventWithTariff | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -42,7 +63,7 @@ function EventDetailContent() {
         .eq("status", "published")
         .single();
 
-      if (data) setEvent(data as EventItem);
+      if (data) setEvent(data as EventWithTariff);
       setLoading(false);
     }
 
@@ -76,7 +97,16 @@ function EventDetailContent() {
     : encodeURIComponent(`${event.address || ""} ${event.commune_name} Somme`);
   const itineraryUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapsDestination}`;
 
-  // Données structurées Schema.org Event pour le référencement Google
+  const tariffLabel = formatEventTariffDetail(event);
+  const hasDescription = typeof event.description === "string" && event.description.trim().length > 0;
+
+  const offerPrice =
+    event.is_free === true
+      ? 0
+      : typeof event.price_min === "number" && Number.isFinite(event.price_min) && event.price_min > 0
+        ? event.price_min
+        : undefined;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -84,6 +114,17 @@ function EventDetailContent() {
     startDate: event.start_time ? `${event.start_date}T${event.start_time}` : event.start_date,
     endDate: event.end_time ? `${event.end_date}T${event.end_time}` : event.end_date,
     eventStatus: "https://schema.org/EventScheduled",
+    isAccessibleForFree: event.is_free === true ? true : undefined,
+    offers:
+      offerPrice !== undefined || event.official_url
+        ? {
+            "@type": "Offer",
+            price: offerPrice,
+            priceCurrency: offerPrice !== undefined ? "EUR" : undefined,
+            url: event.official_url || undefined,
+            availability: "https://schema.org/InStock",
+          }
+        : undefined,
     location: {
       "@type": "Place",
       name: event.venue_name || event.commune_name,
@@ -95,7 +136,7 @@ function EventDetailContent() {
         addressCountry: "FR",
       },
     },
-    description: event.description,
+    description: hasDescription ? event.description : undefined,
     image: event.image_url ? [event.image_url] : undefined,
     organizer: event.organizer_name
       ? { "@type": "Organization", name: event.organizer_name }
@@ -207,22 +248,20 @@ function EventDetailContent() {
               <Tag className="w-5 h-5 text-somme-sea shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-slate-900 block">Tarif</span>
-                <span className="text-slate-700">
-                  {event.is_free === true
-                    ? "Gratuit / Entrée libre"
-                    : event.price_details || "Tarif non communiqué"}
-                </span>
+                <span className="text-slate-700">{tariffLabel}</span>
               </div>
             </div>
           </div>
 
           {/* Description */}
-          <div className="mt-6">
-            <h2 className="text-lg font-bold text-slate-900 mb-2">Présentation</h2>
-            <p className="text-slate-700 leading-relaxed whitespace-pre-line">
-              {event.description}
-            </p>
-          </div>
+          {hasDescription && (
+            <div className="mt-6">
+              <h2 className="text-lg font-bold text-slate-900 mb-2">Présentation</h2>
+              <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+                {event.description}
+              </p>
+            </div>
+          )}
 
           {event.organizer_name && (
             <div className="mt-6 flex items-center gap-2 text-sm text-slate-600">
