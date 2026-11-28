@@ -107,6 +107,32 @@ function formatEventDateDisplay(
   };
 }
 
+function formatEventTariffDisplay(event: EventItem): string {
+  const rawInfo =
+    typeof (event as EventItem & { price_info?: string | null }).price_info === "string"
+      ? (event as EventItem & { price_info?: string | null }).price_info!.trim()
+      : "";
+
+  if (rawInfo) {
+    return rawInfo;
+  }
+
+  if (event.is_free === true) {
+    return "Entrée libre";
+  }
+
+  const priceMin = (event as EventItem & { price_min?: number | null }).price_min;
+  if (typeof priceMin === "number" && Number.isFinite(priceMin) && priceMin > 0) {
+    return `À partir de ${priceMin} €`;
+  }
+
+  if (event.price_details && event.price_details.trim()) {
+    return event.price_details.trim();
+  }
+
+  return "Tarif non précisé";
+}
+
 function normalizeText(value: string): string {
   return String(value || "")
     .normalize("NFD")
@@ -417,7 +443,7 @@ export default function HomePage() {
         const matchText =
           ev.title.toLowerCase().includes(q) ||
           ev.commune_name.toLowerCase().includes(q) ||
-          ev.description.toLowerCase().includes(q);
+          (ev.description || "").toLowerCase().includes(q);
         if (!matchText) return false;
       }
 
@@ -772,6 +798,7 @@ export default function HomePage() {
 function EventCard({ event, featured = false }: { event: EventItem; featured?: boolean }) {
   const dateDisplay = formatEventDateDisplay(event.start_date, event.end_date);
   const mainCategory = event.event_categories?.[0]?.categories?.name;
+  const tariffDisplay = formatEventTariffDisplay(event);
 
   return (
     <article
@@ -840,20 +867,18 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
         </div>
 
         <p className="text-sm text-slate-600 mt-3 line-clamp-2 flex-1">
-          {event.description}
+          {event.description || ""}
         </p>
 
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-xs text-slate-500 flex items-center gap-1">
-            <Tag className="w-3.5 h-3.5" />
-            {event.is_free === true
-              ? "Entrée libre"
-              : event.price_details || "Tarif non précisé"}
+        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <span className="text-xs text-slate-500 flex items-center gap-1 line-clamp-1">
+            <Tag className="w-3.5 h-3.5 shrink-0" />
+            {tariffDisplay}
           </span>
 
           <Link
             href={`/evenement?slug=${encodeURIComponent(event.slug)}`}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-somme-sea hover:text-somme-lagoon transition"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-somme-sea hover:text-somme-lagoon transition shrink-0"
           >
             Détails <ArrowRight className="w-4 h-4" />
           </Link>
