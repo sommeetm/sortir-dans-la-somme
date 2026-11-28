@@ -974,4 +974,3 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
     </article>
   );
 }
-```[cite: 5]
