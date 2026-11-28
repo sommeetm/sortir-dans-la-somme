@@ -9,6 +9,7 @@ import {
   Search,
   Sparkles,
   Tag,
+  Info,
   Users,
   Filter,
   ArrowRight,
@@ -34,6 +35,12 @@ interface Category {
 type DateFilterType = "all" | "today" | "tomorrow" | "weekend" | "week" | "month";
 type FreeFilterType = "all" | "free" | "paid";
 type EnvFilterType = "all" | "indoor" | "outdoor";
+type TariffDisplayKind = "price" | "info" | "none";
+
+interface TariffBadgeData {
+  kind: TariffDisplayKind;
+  text: string;
+}
 
 const LONG_EVENT_THRESHOLD_DAYS = 30;
 const INITIAL_VISIBLE_COUNT = 24;
@@ -107,30 +114,73 @@ function formatEventDateDisplay(
   };
 }
 
-function formatEventTariffDisplay(event: EventItem): string {
-  const rawInfo =
-    typeof (event as EventItem & { price_info?: string | null }).price_info === "string"
-      ? (event as EventItem & { price_info?: string | null }).price_info!.trim()
-      : "";
+function cleanTariffText(raw: string): string {
+  return raw
+    .replace(/^\s*fr\s+/i, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*\|\s*/g, " • ")
+    .trim();
+}
 
-  if (rawInfo) {
-    return rawInfo;
+function isCleanPriceLabel(text: string): boolean {
+  if (!text) return false;
+  const hasLongListOrNoise =
+    text.length > 48 ||
+    /,\s*etudiants|,|beneficiaires|personnes agees|en savoir plus|billetterie agendas|plans des salles|visitez le|production exclusive|venir a/i.test(
+      text
+    );
+  if (hasLongListOrNoise) return false;
+
+  return /(\d+(?:[.,]\d{1,2})?\s*(?:€|eur)|\bgratuit\b|\bentree libre\b|\bentrée libre\b)/i.test(
+    text
+  );
+}
+
+function resolveTariffDisplay(event: EventItem): TariffBadgeData {
+  const extEvent = event as EventItem & {
+    price_info?: string | null;
+    price_min?: number | null;
+  };
+
+  const raw =
+    (typeof extEvent.price_info === "string" && extEvent.price_info.trim()) ||
+    (typeof event.price_details === "string" && event.price_details.trim()) ||
+    "";
+
+  const cleaned = cleanTariffText(raw);
+
+  if (cleaned && isCleanPriceLabel(cleaned)) {
+    return { kind: "price", text: cleaned };
   }
 
   if (event.is_free === true) {
-    return "Entrée libre";
+    return { kind: "price", text: "Entrée libre" };
   }
 
-  const priceMin = (event as EventItem & { price_min?: number | null }).price_min;
-  if (typeof priceMin === "number" && Number.isFinite(priceMin) && priceMin > 0) {
-    return `À partir de ${priceMin} €`;
+  if (
+    typeof extEvent.price_min === "number" &&
+    Number.isFinite(extEvent.price_min) &&
+    extEvent.price_min > 0
+  ) {
+    return { kind: "price", text: `À partir de ${extEvent.price_min} €` };
   }
 
-  if (event.price_details && event.price_details.trim()) {
-    return event.price_details.trim();
+  if (cleaned) {
+    const isWebMenuNoise =
+      /billetterie agendas|plans des salles|visitez le|production exclusive|en savoir plus|venir a/i.test(
+        cleaned
+      );
+
+    if (isWebMenuNoise) {
+      return { kind: "info", text: "Voir billetterie / infos" };
+    }
+
+    const shortInfo =
+      cleaned.length > 52 ? `${cleaned.slice(0, 49).trimEnd()}…` : cleaned;
+    return { kind: "info", text: shortInfo };
   }
 
-  return "Tarif non précisé";
+  return { kind: "none", text: "Tarif non précisé" };
 }
 
 function normalizeText(value: string): string {
@@ -798,7 +848,7 @@ export default function HomePage() {
 function EventCard({ event, featured = false }: { event: EventItem; featured?: boolean }) {
   const dateDisplay = formatEventDateDisplay(event.start_date, event.end_date);
   const mainCategory = event.event_categories?.[0]?.categories?.name;
-  const tariffDisplay = formatEventTariffDisplay(event);
+  const tariff = resolveTariffDisplay(event);
 
   return (
     <article
@@ -871,9 +921,22 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
         </p>
 
         <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <span className="text-xs text-slate-500 flex items-center gap-1 line-clamp-1">
-            <Tag className="w-3.5 h-3.5 shrink-0" />
-            {tariffDisplay}
+          <span
+            className={`text-xs flex items-center gap-1.5 min-w-0 ${
+              tariff.kind === "price"
+                ? "text-slate-700 font-medium"
+                : tariff.kind === "info"
+                  ? "text-slate-500"
+                  : "text-slate-400"
+            }`}
+            title={tariff.text}
+          >
+            {tariff.kind === "price" ? (
+              <Tag className="w-3.5 h-3.5 text-somme-sea shrink-0" />
+            ) : (
+              <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            )}
+            <span className="truncate">{tariff.text}</span>
           </span>
 
           <Link
@@ -887,3 +950,4 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
     </article>
   );
 }
+```[cite: 5]
