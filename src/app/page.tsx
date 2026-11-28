@@ -116,20 +116,39 @@ function formatEventDateDisplay(
 
 function cleanTariffText(raw: string): string {
   return raw
-    .replace(/^\s*fr\s+/i, "")
+    .replace(/^\s*fr\b[:\s-]*/i, "")
     .replace(/\s+/g, " ")
     .replace(/\s*\|\s*/g, " • ")
     .trim();
 }
 
-function isCleanPriceLabel(text: string): boolean {
-  if (!text) return false;
-  const hasLongListOrNoise =
-    text.length > 48 ||
-    /,\s*etudiants|,|beneficiaires|personnes agees|en savoir plus|billetterie agendas|plans des salles|visitez le|production exclusive|venir a/i.test(
+function extractMinEuroAmount(text: string): string | null {
+  const matches = [...text.matchAll(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)\b/gi)];
+  let minVal: number | null = null;
+  let minRaw: string | null = null;
+
+  for (const m of matches) {
+    const num = Number.parseFloat(m[1].replace(",", "."));
+    if (Number.isFinite(num) && num >= 0 && num < 10000) {
+      if (minVal === null || num < minVal) {
+        minVal = num;
+        minRaw = m[1].replace(".", ",");
+      }
+    }
+  }
+
+  return minRaw;
+}
+
+function isShortCleanPrice(text: string): boolean {
+  if (!text || text.length > 36) return false;
+  if (
+    /,|enfants|etudiants|eleves|beneficiaires|demandeurs|personnes|groupes|conventionnee|reduit|special|billetterie|en savoir plus|plans des salles|visitez le|production exclusive|venir a/i.test(
       text
-    );
-  if (hasLongListOrNoise) return false;
+    )
+  ) {
+    return false;
+  }
 
   return /(\d+(?:[.,]\d{1,2})?\s*(?:€|eur)|\bgratuit\b|\bentree libre\b|\bentrée libre\b)/i.test(
     text
@@ -149,7 +168,7 @@ function resolveTariffDisplay(event: EventItem): TariffBadgeData {
 
   const cleaned = cleanTariffText(raw);
 
-  if (cleaned && isCleanPriceLabel(cleaned)) {
+  if (cleaned && isShortCleanPrice(cleaned)) {
     return { kind: "price", text: cleaned };
   }
 
@@ -175,8 +194,13 @@ function resolveTariffDisplay(event: EventItem): TariffBadgeData {
       return { kind: "info", text: "Voir billetterie / infos" };
     }
 
+    const minAmount = extractMinEuroAmount(cleaned);
+    if (minAmount) {
+      return { kind: "info", text: `Tarifs dès ${minAmount} € (conditions)` };
+    }
+
     const shortInfo =
-      cleaned.length > 52 ? `${cleaned.slice(0, 49).trimEnd()}…` : cleaned;
+      cleaned.length > 44 ? `${cleaned.slice(0, 41).trimEnd()}…` : cleaned;
     return { kind: "info", text: shortInfo };
   }
 
@@ -920,9 +944,9 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
           {event.description || ""}
         </p>
 
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
           <span
-            className={`text-xs flex items-center gap-1.5 min-w-0 ${
+            className={`text-xs flex items-center gap-1.5 min-w-0 flex-1 ${
               tariff.kind === "price"
                 ? "text-slate-700 font-medium"
                 : tariff.kind === "info"
