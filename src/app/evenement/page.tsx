@@ -38,17 +38,28 @@ function cleanTariffText(raw: string): string {
     .trim();
 }
 
+function cleanScheduleDetails(raw: string | null | undefined): string {
+  if (!raw || typeof raw !== "string") return "";
+  return raw
+    .replace(/\s*\(JSON-LD\)/gi, "")
+    .replace(/\s*\(page officielle\)/gi, "")
+    .replace(/^Source page officielle\s*-?\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function extractMinEuroAmount(text: string): string | null {
-  const matches = [...text.matchAll(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)\b/gi)];
+  const regex = /(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)\b/gi;
   let minVal: number | null = null;
   let minRaw: string | null = null;
+  let match: RegExpExecArray | null;
 
-  for (const m of matches) {
-    const num = Number.parseFloat(m[1].replace(",", "."));
+  while ((match = regex.exec(text)) !== null) {
+    const num = Number.parseFloat(match[1].replace(",", "."));
     if (Number.isFinite(num) && num >= 0 && num < 10000) {
       if (minVal === null || num < minVal) {
         minVal = num;
-        minRaw = m[1].replace(".", ",");
+        minRaw = match[1].replace(".", ",");
       }
     }
   }
@@ -193,6 +204,7 @@ function EventDetailContent() {
   const itineraryUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapsDestination}`;
 
   const tariff = resolveTariffDetail(event);
+  const cleanedSchedule = cleanScheduleDetails(event.schedule_details);
   const hasDescription =
     typeof event.description === "string" && event.description.trim().length > 0;
 
@@ -320,7 +332,7 @@ function EventDetailContent() {
               <div>
                 <span className="font-semibold text-slate-900 block">Horaires</span>
                 <span className="text-slate-700">
-                  {event.schedule_details ||
+                  {cleanedSchedule ||
                     (event.start_time
                       ? `${event.start_time.slice(0, 5)}${
                           event.end_time ? ` - ${event.end_time.slice(0, 5)}` : ""
