@@ -10,8 +10,6 @@ import {
   Sparkles,
   Tag,
   Info,
-  Users,
-  Filter,
   ArrowRight,
   Clock,
 } from "lucide-react";
@@ -27,14 +25,12 @@ const EventMap = dynamic(() => import("@/components/EventMap"), {
 });
 
 interface Category {
-  id: number;
+  id: number | string;
   slug: string;
   name: string;
 }
 
 type DateFilterType = "all" | "today" | "tomorrow" | "weekend" | "week" | "month";
-type FreeFilterType = "all" | "free" | "paid";
-type EnvFilterType = "all" | "indoor" | "outdoor";
 type TariffDisplayKind = "price" | "info" | "none";
 
 interface TariffBadgeData {
@@ -215,28 +211,40 @@ function normalizeText(value: string): string {
     .toLowerCase();
 }
 
-function getLinkedCategoryId(ec: unknown): number | undefined {
+function getLinkedCategory(
+  ec: unknown
+): { id?: number | string; slug?: string; name?: string } | undefined {
   if (!ec || typeof ec !== "object") return undefined;
-  const rel = (ec as { categories?: { id?: number } | Array<{ id?: number }> }).categories;
-  if (Array.isArray(rel)) return rel[0]?.id;
-  return rel?.id;
+  const rel = (
+    ec as {
+      categories?:
+        | { id?: number | string; slug?: string; name?: string }
+        | Array<{ id?: number | string; slug?: string; name?: string }>;
+    }
+  ).categories;
+  if (Array.isArray(rel)) return rel[0];
+  return rel;
 }
 
-const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
+const CATEGORY_KEYWORDS: Array<{ matchKey: string; label: string; keywords: string[] }> = [
   {
     matchKey: "marche",
+    label: "Marchés & Noël",
     keywords: ["marche", "noel"],
   },
   {
     matchKey: "brocante",
+    label: "Brocantes & Réderies",
     keywords: ["brocante", "rederie", "vide-grenier", "vide grenier", "bourse", "puces"],
   },
   {
     matchKey: "festival",
+    label: "Festivals & Fêtes",
     keywords: ["festival", "fete", "carnaval", "kermesse", "patronale", "corso"],
   },
   {
     matchKey: "concert",
+    label: "Concerts & Spectacles",
     keywords: [
       "concert",
       "spectacle",
@@ -254,6 +262,7 @@ const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
   },
   {
     matchKey: "exposition",
+    label: "Expositions & Culture",
     keywords: [
       "exposition",
       "expo",
@@ -271,6 +280,7 @@ const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
   },
   {
     matchKey: "patrimoine",
+    label: "Patrimoine & Visites",
     keywords: [
       "patrimoine",
       "visite",
@@ -287,12 +297,12 @@ const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
   },
   {
     matchKey: "nature",
+    label: "Nature & Balades",
     keywords: [
       "nature",
       "randonnee",
       "plein air",
       "balade",
-      "marche",
       "baie",
       "marais",
       "foret",
@@ -306,6 +316,7 @@ const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
   },
   {
     matchKey: "familial",
+    label: "Jeune public & Famille",
     keywords: [
       "familial",
       "famille",
@@ -320,6 +331,7 @@ const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
   },
   {
     matchKey: "sport",
+    label: "Sport & Courses",
     keywords: [
       "sport",
       "sportif",
@@ -340,6 +352,7 @@ const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
   },
   {
     matchKey: "gastronomie",
+    label: "Gastronomie & Terroir",
     keywords: [
       "gastronomie",
       "terroir",
@@ -357,6 +370,7 @@ const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
   },
   {
     matchKey: "salon",
+    label: "Salons & Rencontres",
     keywords: [
       "salon",
       "professionnel",
@@ -371,6 +385,7 @@ const CATEGORY_KEYWORDS: Array<{ matchKey: string; keywords: string[] }> = [
   },
   {
     matchKey: "associatif",
+    label: "Vie associative",
     keywords: [
       "associatif",
       "associative",
@@ -395,11 +410,7 @@ function detectCategoryKeyFromText(text: string): string | null {
   return null;
 }
 
-function matchesCategoryFallback(
-  ev: EventItem,
-  category?: Category,
-  allCategories: Category[] = []
-): boolean {
+function matchesCategoryFallback(ev: EventItem, category?: Category): boolean {
   if (!category) return false;
 
   const catNorm = normalizeText(`${category.slug || ""} ${category.name || ""}`);
@@ -417,7 +428,10 @@ function matchesCategoryFallback(
   }
 
   for (const group of CATEGORY_KEYWORDS) {
-    if (catNorm.includes(normalizeText(group.matchKey))) {
+    if (
+      catNorm.includes(normalizeText(group.matchKey)) ||
+      catNorm.includes(normalizeText(group.label))
+    ) {
       return group.keywords.some((kw) => normalizeText(eventText).includes(normalizeText(kw)));
     }
   }
@@ -431,21 +445,18 @@ function matchesCategoryFallback(
     return words.some((w) => normHay.includes(w));
   }
 
-  return allCategories.length === 0;
+  return false;
 }
 
 export default function HomePage() {
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [dbCategories, setDbCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCommune, setSelectedCommune] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<number | "all">("all");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [dateFilter, setDateFilter] = useState<DateFilterType>("all");
-  const [freeFilter, setFreeFilter] = useState<FreeFilterType>("all");
-  const [familyOnly, setFamilyOnly] = useState(false);
-  const [envFilter, setEnvFilter] = useState<EnvFilterType>("all");
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
 
   const basePath = process.env.NODE_ENV === "production" ? "/sortir-dans-la-somme" : "";
@@ -470,7 +481,7 @@ export default function HomePage() {
           .order("start_date", { ascending: true }),
       ]);
 
-      if (catRes.data) setCategories(catRes.data);
+      if (catRes.data) setDbCategories(catRes.data);
       if (evRes.data) setEvents(evRes.data as EventItem[]);
       setLoading(false);
     }
@@ -480,7 +491,56 @@ export default function HomePage() {
 
   useEffect(() => {
     setVisibleCount(INITIAL_VISIBLE_COUNT);
-  }, [searchQuery, selectedCommune, selectedCategory, dateFilter, freeFilter, familyOnly, envFilter]);
+  }, [searchQuery, selectedCommune, selectedCategory, dateFilter]);
+
+  const availableCategories = useMemo<Category[]>(() => {
+    const byKey = new Map<string, Category>();
+
+    for (const c of dbCategories) {
+      if (!c?.name) continue;
+      const key = String(c.id ?? c.slug ?? normalizeText(c.name));
+      byKey.set(key, {
+        id: key,
+        slug: c.slug || normalizeText(c.name).replace(/[^a-z0-9]+/g, "-"),
+        name: c.name.trim(),
+      });
+    }
+
+    for (const ev of events) {
+      for (const ec of ev.event_categories || []) {
+        const linked = getLinkedCategory(ec);
+        if (linked?.name) {
+          const key = String(linked.id ?? linked.slug ?? normalizeText(linked.name));
+          if (!byKey.has(key)) {
+            byKey.set(key, {
+              id: key,
+              slug: linked.slug || normalizeText(linked.name).replace(/[^a-z0-9]+/g, "-"),
+              name: linked.name.trim(),
+            });
+          }
+        }
+      }
+
+      const detectedKey = detectCategoryKeyFromText(`${ev.title || ""} ${ev.description || ""}`);
+      if (detectedKey) {
+        const preset = CATEGORY_KEYWORDS.find((g) => g.matchKey === detectedKey);
+        if (preset) {
+          const alreadyExists = Array.from(byKey.values()).some((existing) =>
+            normalizeText(`${existing.slug} ${existing.name}`).includes(preset.matchKey)
+          );
+          if (!alreadyExists) {
+            byKey.set(preset.matchKey, {
+              id: preset.matchKey,
+              slug: preset.matchKey,
+              name: preset.label,
+            });
+          }
+        }
+      }
+    }
+
+    return Array.from(byKey.values()).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  }, [dbCategories, events]);
 
   const availableCommunes = useMemo(() => {
     const communeSet = new Set(events.map((e) => e.commune_name).filter(Boolean));
@@ -512,6 +572,11 @@ export default function HomePage() {
     const nextWeekStr = nextWeek.toISOString().split("T")[0];
     const { satStr, sunStr } = getWeekendBounds();
 
+    const activeCategoryObj =
+      selectedCategory !== "all"
+        ? availableCategories.find((c) => String(c.id) === selectedCategory)
+        : undefined;
+
     const matches = events.filter((ev) => {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -525,11 +590,17 @@ export default function HomePage() {
       if (selectedCommune && ev.commune_name !== selectedCommune) return false;
 
       if (selectedCategory !== "all") {
-        const hasCat = ev.event_categories?.some(
-          (ec) => getLinkedCategoryId(ec) === selectedCategory
-        );
-        const activeCategoryObj = categories.find((c) => c.id === selectedCategory);
-        if (!hasCat && !matchesCategoryFallback(ev, activeCategoryObj, categories)) {
+        const hasCat = ev.event_categories?.some((ec) => {
+          const linked = getLinkedCategory(ec);
+          if (!linked) return false;
+          const linkedKey = String(linked.id ?? linked.slug ?? normalizeText(linked.name || ""));
+          return (
+            linkedKey === selectedCategory ||
+            (activeCategoryObj &&
+              normalizeText(linked.name || "") === normalizeText(activeCategoryObj.name))
+          );
+        });
+        if (!hasCat && !matchesCategoryFallback(ev, activeCategoryObj)) {
           return false;
         }
       }
@@ -553,26 +624,6 @@ export default function HomePage() {
         }
       }
 
-      if (freeFilter === "free" && ev.is_free !== true) return false;
-      if (freeFilter === "paid" && ev.is_free !== false) return false;
-
-      if (familyOnly && !ev.is_family_friendly) return false;
-
-      if (
-        envFilter === "indoor" &&
-        ev.location_environment !== "indoor" &&
-        ev.location_environment !== "both"
-      ) {
-        return false;
-      }
-      if (
-        envFilter === "outdoor" &&
-        ev.location_environment !== "outdoor" &&
-        ev.location_environment !== "both"
-      ) {
-        return false;
-      }
-
       return true;
     });
 
@@ -589,11 +640,8 @@ export default function HomePage() {
     searchQuery,
     selectedCommune,
     selectedCategory,
-    categories,
+    availableCategories,
     dateFilter,
-    freeFilter,
-    familyOnly,
-    envFilter,
   ]);
 
   const visibleEvents = useMemo(
@@ -608,9 +656,6 @@ export default function HomePage() {
 
   const hasActiveFilters =
     selectedCategory !== "all" ||
-    freeFilter !== "all" ||
-    familyOnly ||
-    envFilter !== "all" ||
     Boolean(selectedCommune) ||
     Boolean(searchQuery) ||
     dateFilter !== "all";
@@ -620,9 +665,6 @@ export default function HomePage() {
     setSelectedCommune("");
     setSelectedCategory("all");
     setDateFilter("all");
-    setFreeFilter("all");
-    setFamilyOnly(false);
-    setEnvFilter("all");
     setVisibleCount(INITIAL_VISIBLE_COUNT);
   };
 
@@ -728,11 +770,14 @@ export default function HomePage() {
           </section>
         )}
 
-        <section className="bg-white p-4 rounded-2xl border border-somme-pebble shadow-sm space-y-3">
+        <section
+          aria-label="Filtrer par type d'événement"
+          className="bg-white p-5 sm:p-6 rounded-2xl border border-somme-pebble shadow-sm space-y-4"
+        >
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <span className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-              <Filter className="w-4 h-4 text-somme-sea" /> Affiner votre recherche
-            </span>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              Type d&apos;événement
+            </h2>
             {hasActiveFilters && (
               <button
                 type="button"
@@ -744,52 +789,39 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-            <select
-              value={selectedCategory}
-              onChange={(e) =>
-                setSelectedCategory(e.target.value === "all" ? "all" : Number(e.target.value))
-              }
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("all")}
+              aria-pressed={selectedCategory === "all"}
+              className={`w-full px-4 py-3 rounded-xl text-sm font-bold text-center transition cursor-pointer ${
+                selectedCategory === "all"
+                  ? "bg-somme-sea text-white shadow-sm"
+                  : "bg-[#D8DEE9]/75 text-slate-900 hover:bg-[#D8DEE9]"
+              }`}
             >
-              <option value="all">Toutes les catégories (13)</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
+              Tous
+            </button>
+
+            {availableCategories.map((cat) => {
+              const catKey = String(cat.id);
+              const isSelected = selectedCategory === catKey;
+              return (
+                <button
+                  key={catKey}
+                  type="button"
+                  onClick={() => setSelectedCategory(isSelected ? "all" : catKey)}
+                  aria-pressed={isSelected}
+                  className={`w-full px-4 py-3 rounded-xl text-sm font-bold text-center transition cursor-pointer ${
+                    isSelected
+                      ? "bg-somme-sea text-white shadow-sm"
+                      : "bg-[#D8DEE9]/75 text-slate-900 hover:bg-[#D8DEE9]"
+                  }`}
+                >
                   {cat.name}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={freeFilter}
-              onChange={(e) => setFreeFilter(e.target.value as FreeFilterType)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"
-            >
-              <option value="all">Tarif : Tous</option>
-              <option value="free">Gratuit uniquement</option>
-              <option value="paid">Payant uniquement</option>
-            </select>
-
-            <select
-              value={envFilter}
-              onChange={(e) => setEnvFilter(e.target.value as EnvFilterType)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"
-            >
-              <option value="all">Lieu : Intérieur & Extérieur</option>
-              <option value="outdoor">En extérieur / Plein air</option>
-              <option value="indoor">En intérieur / À l’abri</option>
-            </select>
-
-            <label className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={familyOnly}
-                onChange={(e) => setFamilyOnly(e.target.checked)}
-                className="rounded text-somme-sea focus:ring-somme-sea"
-              />
-              <Users className="w-4 h-4 text-somme-marsh" />
-              <span>Sorties en famille</span>
-            </label>
+                </button>
+              );
+            })}
           </div>
         </section>
 
