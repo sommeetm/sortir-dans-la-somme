@@ -10,8 +10,11 @@ import {
   Eye,
   Trash2,
   Star,
+  Pencil,
+  Lock,
+  Search,
 } from "lucide-react";
-import { supabase, EventItem, EventStatus } from "@/lib/supabase";
+import { supabase, EventStatus } from "@/lib/supabase";
 
 export default function AdminPage() {
   const [session, setSession] = useState<any>(null);
@@ -19,23 +22,30 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
 
-  const [events, setEvents] = useState<EventItem[]>([]);
+  const [events, setEvents] = useState<any[]>([]);
   const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [showCreateForm, setShowCreateForm] = useState(false);
+
+  // État pour l'édition d'un événement existant
+  const [editingEvent, setEditingEvent] = useState<any | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   // Champs création rapide d'événement vérifié
   const [newTitle, setNewTitle] = useState("");
   const [newCommune, setNewCommune] = useState("");
+  const [newVenueName, setNewVenueName] = useState("");
   const [newAddress, setNewAddress] = useState("");
   const [newStartDate, setNewStartDate] = useState("");
   const [newEndDate, setNewEndDate] = useState("");
   const [newStartTime, setNewStartTime] = useState("");
+  const [newEndTime, setNewEndTime] = useState("");
   const [newDescription, setNewDescription] = useState("");
   const [newOfficialUrl, setNewOfficialUrl] = useState("");
   const [newImageUrl, setNewImageUrl] = useState("");
   const [newIsFree, setNewIsFree] = useState<string>("true");
-  const [newPriceDetails, setNewPriceDetails] = useState("");
+  const [newPriceInfo, setNewPriceInfo] = useState("");
   const [newCategoryId, setNewCategoryId] = useState<number>(1);
   const [saving, setSaving] = useState(false);
 
@@ -58,11 +68,11 @@ export default function AdminPage() {
       supabase
         .from("events")
         .select(`*, event_categories(categories(id, slug, name))`)
-        .order("created_at", { ascending: false }),
+        .order("start_date", { ascending: true }),
       supabase.from("categories").select("id, name").order("display_order"),
     ]);
 
-    if (evRes.data) setEvents(evRes.data as EventItem[]);
+    if (evRes.data) setEvents(evRes.data);
     if (catRes.data) {
       setCategories(catRes.data);
       if (catRes.data[0]) setNewCategoryId(catRes.data[0].id);
@@ -77,7 +87,10 @@ export default function AdminPage() {
   }
 
   async function updateStatus(id: string, status: EventStatus) {
-    await supabase.from("events").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    await supabase
+      .from("events")
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq("id", id);
     loadAdminData();
   }
 
@@ -92,11 +105,47 @@ export default function AdminPage() {
     loadAdminData();
   }
 
+  // Enregistrer les modifications d'une fiche et la verrouiller contre le cron
+  async function handleSaveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingEvent) return;
+    setSavingEdit(true);
+
+    const { error } = await supabase
+      .from("events")
+      .update({
+        title: editingEvent.title.trim(),
+        commune_name: editingEvent.commune_name.trim(),
+        venue_name: editingEvent.venue_name?.trim() || null,
+        address: editingEvent.address?.trim() || null,
+        start_date: editingEvent.start_date,
+        end_date: editingEvent.end_date || editingEvent.start_date,
+        start_time: editingEvent.start_time || null,
+        end_time: editingEvent.end_time || null,
+        schedule_details: editingEvent.schedule_details?.trim() || null,
+        is_free: editingEvent.is_free,
+        price_info: editingEvent.price_info?.trim() || null,
+        official_url: editingEvent.official_url?.trim() || null,
+        image_url: editingEvent.image_url?.trim() || null,
+        description: editingEvent.description?.trim() || "",
+        manual_override: true,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", editingEvent.id);
+
+    setSavingEdit(false);
+    if (error) {
+      alert("Erreur lors de la mise à jour : " + error.message);
+    } else {
+      setEditingEvent(null);
+      loadAdminData();
+    }
+  }
+
   async function handleCreateEvent(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
 
-    // Recherche des coordonnées GPS de la commune dans la table communes (771 communes de la Somme)
     const { data: communeMatch } = await supabase
       .from("communes")
       .select("code_insee, name, latitude, longitude")
@@ -119,17 +168,20 @@ export default function AdminPage() {
         start_date: newStartDate,
         end_date: newEndDate || newStartDate,
         start_time: newStartTime || null,
+        end_time: newEndTime || null,
         commune_insee: communeMatch?.code_insee || null,
         commune_name: communeMatch?.name || newCommune.trim(),
+        venue_name: newVenueName.trim() || null,
         address: newAddress.trim() || null,
         latitude: communeMatch?.latitude || null,
         longitude: communeMatch?.longitude || null,
         is_exact_location: false,
         is_free: newIsFree === "true" ? true : newIsFree === "false" ? false : null,
-        price_details: newPriceDetails.trim() || null,
+        price_info: newPriceInfo.trim() || null,
         image_url: newImageUrl.trim() || null,
         official_url: newOfficialUrl.trim() || null,
         status: "published",
+        manual_override: true,
       })
       .select("id")
       .single();
@@ -141,14 +193,16 @@ export default function AdminPage() {
 
       setNewTitle("");
       setNewCommune("");
+      setNewVenueName("");
       setNewAddress("");
       setNewStartDate("");
       setNewEndDate("");
       setNewStartTime("");
+      setNewEndTime("");
       setNewDescription("");
       setNewOfficialUrl("");
       setNewImageUrl("");
-      setNewPriceDetails("");
+      setNewPriceInfo("");
       setShowCreateForm(false);
       loadAdminData();
     } else if (error) {
@@ -202,7 +256,7 @@ export default function AdminPage() {
     );
   }
 
-  // Indicateurs clés du cahier des charges
+  // Indicateurs clés
   const stats = {
     published: events.filter((e) => e.status === "published").length,
     to_verify: events.filter((e) => e.status === "to_verify").length,
@@ -210,8 +264,15 @@ export default function AdminPage() {
     expired: events.filter((e) => e.status === "expired").length,
   };
 
-  const displayedEvents =
-    statusFilter === "all" ? events : events.filter((e) => e.status === statusFilter);
+  const displayedEvents = events.filter((e) => {
+    const matchesStatus = statusFilter === "all" || e.status === statusFilter;
+    const q = searchQuery.toLowerCase().trim();
+    const matchesQuery =
+      !q ||
+      e.title?.toLowerCase().includes(q) ||
+      e.commune_name?.toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
+  });
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
@@ -223,7 +284,10 @@ export default function AdminPage() {
 
         <div className="flex items-center gap-3">
           <button
-            onClick={() => setShowCreateForm(!showCreateForm)}
+            onClick={() => {
+              setEditingEvent(null);
+              setShowCreateForm(!showCreateForm);
+            }}
             className="inline-flex items-center gap-1.5 bg-somme-marsh hover:opacity-95 text-white font-semibold px-4 py-2 rounded-xl text-sm transition"
           >
             <Plus className="w-4 h-4" /> Ajouter un événement
@@ -257,6 +321,208 @@ export default function AdminPage() {
         </div>
       </div>
 
+      {/* Formulaire d'édition d'une fiche existante */}
+      {editingEvent && (
+        <form
+          onSubmit={handleSaveEdit}
+          className="bg-amber-50/40 p-6 rounded-2xl border-2 border-amber-300 shadow-sm space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-bold text-lg text-slate-900">
+              Modifier : {editingEvent.title}
+            </h2>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
+              <Lock className="w-3 h-3" /> Sera verrouillé contre l&apos;écrasement automatique
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Titre *</label>
+              <input
+                type="text"
+                required
+                value={editingEvent.title || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, title: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Commune *</label>
+              <input
+                type="text"
+                required
+                value={editingEvent.commune_name || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, commune_name: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Nom du lieu / Salle</label>
+              <input
+                type="text"
+                placeholder="ex: Place du Général Leclerc"
+                value={editingEvent.venue_name || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, venue_name: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Adresse complète</label>
+              <input
+                type="text"
+                value={editingEvent.address || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, address: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Date de début *</label>
+              <input
+                type="date"
+                required
+                value={editingEvent.start_date || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, start_date: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Date de fin</label>
+              <input
+                type="date"
+                value={editingEvent.end_date || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, end_date: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Heure de début</label>
+              <input
+                type="time"
+                value={editingEvent.start_time ? editingEvent.start_time.slice(0, 5) : ""}
+                onChange={(e) =>
+                  setEditingEvent({
+                    ...editingEvent,
+                    start_time: e.target.value ? `${e.target.value}:00` : null,
+                  })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Heure de fin</label>
+              <input
+                type="time"
+                value={editingEvent.end_time ? editingEvent.end_time.slice(0, 5) : ""}
+                onChange={(e) =>
+                  setEditingEvent({
+                    ...editingEvent,
+                    end_time: e.target.value ? `${e.target.value}:00` : null,
+                  })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Gratuité</label>
+              <select
+                value={
+                  editingEvent.is_free === true
+                    ? "true"
+                    : editingEvent.is_free === false
+                    ? "false"
+                    : "unknown"
+                }
+                onChange={(e) =>
+                  setEditingEvent({
+                    ...editingEvent,
+                    is_free:
+                      e.target.value === "true"
+                        ? true
+                        : e.target.value === "false"
+                        ? false
+                        : null,
+                  })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              >
+                <option value="true">Gratuit</option>
+                <option value="false">Payant</option>
+                <option value="unknown">Non précisé</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Libellé tarif</label>
+              <input
+                type="text"
+                placeholder="ex: Gratuit ou À partir de 12 €"
+                value={editingEvent.price_info || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, price_info: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Lien officiel</label>
+              <input
+                type="url"
+                value={editingEvent.official_url || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, official_url: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">URL de l&apos;image</label>
+              <input
+                type="url"
+                value={editingEvent.image_url || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, image_url: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs font-semibold text-slate-600 block mb-1">
+                Précisions horaires affichées sur la fiche
+              </label>
+              <input
+                type="text"
+                placeholder="ex: Dimanche 13 décembre 2026 de 10h00 à 18h00"
+                value={editingEvent.schedule_details || ""}
+                onChange={(e) =>
+                  setEditingEvent({ ...editingEvent, schedule_details: e.target.value })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Description</label>
+              <textarea
+                rows={3}
+                value={editingEvent.description || ""}
+                onChange={(e) => setEditingEvent({ ...editingEvent, description: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditingEvent(null)}
+              className="px-4 py-2 text-sm text-slate-600"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={savingEdit}
+              className="bg-somme-sea text-white font-semibold px-5 py-2 rounded-xl text-sm"
+            >
+              {savingEdit ? "Enregistrement..." : "Enregistrer et verrouiller"}
+            </button>
+          </div>
+        </form>
+      )}
+
       {/* Formulaire d'ajout manuel vérifié */}
       {showCreateForm && (
         <form
@@ -287,17 +553,24 @@ export default function AdminPage() {
             <input
               type="text"
               required
-              placeholder="Commune de la Somme (ex: Amiens, Saint-Valery-sur-Somme) *"
+              placeholder="Commune de la Somme (ex: Amiens, Nesle) *"
               value={newCommune}
               onChange={(e) => setNewCommune(e.target.value)}
               className="px-3.5 py-2 rounded-xl border border-slate-300"
             />
             <input
               type="text"
-              placeholder="Lieu ou adresse précise"
+              placeholder="Nom du lieu (ex: Place du Général Leclerc)"
+              value={newVenueName}
+              onChange={(e) => setNewVenueName(e.target.value)}
+              className="px-3.5 py-2 rounded-xl border border-slate-300"
+            />
+            <input
+              type="text"
+              placeholder="Adresse postale complète"
               value={newAddress}
               onChange={(e) => setNewAddress(e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-slate-300"
+              className="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-300"
             />
             <div>
               <label className="text-xs text-slate-500 block mb-1">Date de début *</label>
@@ -328,6 +601,15 @@ export default function AdminPage() {
               />
             </div>
             <div>
+              <label className="text-xs text-slate-500 block mb-1">Horaire de fin</label>
+              <input
+                type="time"
+                value={newEndTime}
+                onChange={(e) => setNewEndTime(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300"
+              />
+            </div>
+            <div>
               <label className="text-xs text-slate-500 block mb-1">Gratuité</label>
               <select
                 value={newIsFree}
@@ -339,26 +621,29 @@ export default function AdminPage() {
                 <option value="unknown">Non précisé</option>
               </select>
             </div>
-            <input
-              type="text"
-              placeholder="Détails tarif (ex: 5 €, gratuit -12 ans)"
-              value={newPriceDetails}
-              onChange={(e) => setNewPriceDetails(e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-slate-300"
-            />
+            <div>
+              <label className="text-xs text-slate-500 block mb-1">Détails tarif</label>
+              <input
+                type="text"
+                placeholder="ex: Gratuit ou 5 €"
+                value={newPriceInfo}
+                onChange={(e) => setNewPriceInfo(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300"
+              />
+            </div>
             <input
               type="url"
-              placeholder="Lien officiel (site web ou page Facebook) *"
+              placeholder="Lien officiel (site web ou page Facebook)"
               value={newOfficialUrl}
               onChange={(e) => setNewOfficialUrl(e.target.value)}
               className="px-3.5 py-2 rounded-xl border border-slate-300"
             />
             <input
               type="url"
-              placeholder="URL d'une photographie ou affiche libre de droits"
+              placeholder="URL d'une photo ou affiche"
               value={newImageUrl}
               onChange={(e) => setNewImageUrl(e.target.value)}
-              className="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-300"
+              className="px-3.5 py-2 rounded-xl border border-slate-300"
             />
             <textarea
               required
@@ -388,27 +673,40 @@ export default function AdminPage() {
         </form>
       )}
 
-      {/* Filtre par statut */}
-      <div className="flex flex-wrap gap-2 text-xs">
-        {[
-          { id: "all", label: `Tous (${events.length})` },
-          { id: "to_verify", label: `À vérifier (${stats.to_verify})` },
-          { id: "published", label: `Publiés (${stats.published})` },
-          { id: "cancelled", label: `Annulés (${stats.cancelled})` },
-          { id: "refused", label: "Refusés" },
-        ].map((st) => (
-          <button
-            key={st.id}
-            onClick={() => setStatusFilter(st.id)}
-            className={`px-3.5 py-1.5 rounded-full font-medium ${
-              statusFilter === st.id
-                ? "bg-somme-sea text-white"
-                : "bg-white border border-somme-pebble text-slate-700"
-            }`}
-          >
-            {st.label}
-          </button>
-        ))}
+      {/* Filtres et Recherche */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2 text-xs">
+          {[
+            { id: "all", label: `Tous (${events.length})` },
+            { id: "to_verify", label: `À vérifier (${stats.to_verify})` },
+            { id: "published", label: `Publiés (${stats.published})` },
+            { id: "cancelled", label: `Annulés (${stats.cancelled})` },
+            { id: "refused", label: "Refusés" },
+          ].map((st) => (
+            <button
+              key={st.id}
+              onClick={() => setStatusFilter(st.id)}
+              className={`px-3.5 py-1.5 rounded-full font-medium ${
+                statusFilter === st.id
+                  ? "bg-somme-sea text-white"
+                  : "bg-white border border-somme-pebble text-slate-700"
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full sm:w-64">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            placeholder="Rechercher titre ou ville..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-1.5 text-sm rounded-xl border border-slate-300 bg-white"
+          />
+        </div>
       </div>
 
       {/* Tableau de modération */}
@@ -426,7 +724,17 @@ export default function AdminPage() {
             {displayedEvents.map((ev) => (
               <tr key={ev.id} className="hover:bg-slate-50/70">
                 <td className="p-4">
-                  <div className="font-semibold text-slate-900">{ev.title}</div>
+                  <div className="flex items-center gap-2 font-semibold text-slate-900">
+                    <span>{ev.title}</span>
+                    {ev.manual_override && (
+                      <span
+                        title="Fiche verrouillée manuellement (protégée du cron)"
+                        className="inline-flex items-center text-amber-600"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                  </div>
                   {ev.quality_alerts?.length > 0 && (
                     <div className="flex items-center gap-1 text-xs text-amber-600 mt-1">
                       <AlertTriangle className="w-3.5 h-3.5" />
@@ -436,7 +744,9 @@ export default function AdminPage() {
                 </td>
                 <td className="p-4 text-slate-600">
                   <div className="font-medium text-slate-800">{ev.commune_name}</div>
-                  <div className="text-xs">{ev.start_date}</div>
+                  <div className="text-xs">
+                    {ev.start_date} {ev.start_time ? `· ${ev.start_time.slice(0, 5)}` : ""}
+                  </div>
                 </td>
                 <td className="p-4">
                   <span
@@ -453,6 +763,17 @@ export default function AdminPage() {
                 </td>
                 <td className="p-4">
                   <div className="flex items-center justify-end gap-2">
+                    <button
+                      title="Modifier la fiche"
+                      onClick={() => {
+                        setShowCreateForm(false);
+                        setEditingEvent(ev);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
                     <button
                       title="Mettre à la une (À ne pas manquer)"
                       onClick={() => toggleFeatured(ev.id, ev.is_featured)}
