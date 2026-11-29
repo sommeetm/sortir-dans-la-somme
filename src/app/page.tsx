@@ -208,7 +208,8 @@ function normalizeText(value: string): string {
   return String(value || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+    .toLowerCase()
+    .trim();
 }
 
 function getLinkedCategory(
@@ -226,223 +227,85 @@ function getLinkedCategory(
   return rel;
 }
 
-const CATEGORY_KEYWORDS: Array<{ matchKey: string; label: string; keywords: string[] }> = [
+// Règles ciblées (uniquement sur le titre + début de description) quand event_categories est vide
+const STRICT_CATEGORY_RULES: Array<{
+  matchAny: string[];
+  titleOrLeadRegex: RegExp;
+  excludeRegex?: RegExp;
+}> = [
   {
-    matchKey: "marche",
-    label: "Marchés & Noël",
-    keywords: ["marche", "noel"],
+    matchAny: ["sport", "sportif"],
+    titleOrLeadRegex:
+      /\b(trail|marathon|semi-marathon|course a pied|tournoi|match|championnat|competition sportive|judo|karate|tennis|football|rugby|basket|cyclisme|vtt|natation|athlé|athletisme|randonnee pedestre|marche nordique)\b/i,
+    excludeRegex: /\b(noel|feeries|theatre|concert|exposition|musee|chateau)\b/i,
   },
   {
-    matchKey: "brocante",
-    label: "Brocantes & Réderies",
-    keywords: ["brocante", "rederie", "vide-grenier", "vide grenier", "bourse", "puces"],
+    matchAny: ["concert", "spectacle"],
+    titleOrLeadRegex:
+      /\b(concert|spectacle|theatre|one man|humour|danse|cirque|chorale|opera|recital|musique)\b/i,
   },
   {
-    matchKey: "festival",
-    label: "Festivals & Fêtes",
-    keywords: ["festival", "fete", "carnaval", "kermesse", "patronale", "corso"],
+    matchAny: ["exposition", "culturel"],
+    titleOrLeadRegex:
+      /\b(exposition|expo|galerie|vernissage|conference|projection|cinema|salon du livre)\b/i,
   },
   {
-    matchKey: "concert",
-    label: "Concerts & Spectacles",
-    keywords: [
-      "concert",
-      "spectacle",
-      "theatre",
-      "musique",
-      "danse",
-      "cirque",
-      "humour",
-      "one man",
-      "chorale",
-      "opera",
-      "dj",
-      "recital",
-    ],
+    matchAny: ["festival", "fete"],
+    titleOrLeadRegex:
+      /\b(festival|fete patronale|fete locale|carnaval|kermesse|corso)\b/i,
   },
   {
-    matchKey: "exposition",
-    label: "Expositions & Culture",
-    keywords: [
-      "exposition",
-      "expo",
-      "culturel",
-      "culturelle",
-      "galerie",
-      "art",
-      "vernissage",
-      "cinema",
-      "projection",
-      "conference",
-      "atelier culturel",
-      "salon du livre",
-    ],
+    matchAny: ["marche", "noel"],
+    titleOrLeadRegex:
+      /\b(marche de noel|marche artisanal|marche aux fleurs|marche du terroir|feeries de noel)\b/i,
   },
   {
-    matchKey: "patrimoine",
-    label: "Patrimoine & Visites",
-    keywords: [
-      "patrimoine",
-      "visite",
-      "monument",
-      "musee",
-      "chateau",
-      "abbaye",
-      "cathedrale",
-      "histoire",
-      "archive",
-      "eglise",
-      "beffroi",
-    ],
+    matchAny: ["nature", "plein air", "randonnee"],
+    titleOrLeadRegex:
+      /\b(randonnee|balade nature|sortie nature|baie de somme|marais|reserve naturelle|observation des oiseaux)\b/i,
   },
   {
-    matchKey: "nature",
-    label: "Nature & Balades",
-    keywords: [
-      "nature",
-      "randonnee",
-      "plein air",
-      "balade",
-      "baie",
-      "marais",
-      "foret",
-      "littoral",
-      "oiseau",
-      "faune",
-      "flore",
-      "jardin",
-      "botanique",
-    ],
+    matchAny: ["patrimoine", "monument", "visite"],
+    titleOrLeadRegex:
+      /\b(visite guidee|patrimoine|monument|chateau|abbaye|cathedrale|beffroi|musee)\b/i,
   },
   {
-    matchKey: "familial",
-    label: "Jeune public & Famille",
-    keywords: [
-      "familial",
-      "famille",
-      "enfant",
-      "jeunesse",
-      "ludique",
-      "conte",
-      "atelier enfant",
-      "pere noel",
-      "chasse aux oeufs",
-    ],
+    matchAny: ["gastronomie", "terroir"],
+    titleOrLeadRegex:
+      /\b(gastronomie|terroir|degustation|producteurs|saveurs|biere|cidre)\b/i,
   },
   {
-    matchKey: "sport",
-    label: "Sport & Courses",
-    keywords: [
-      "sport",
-      "sportif",
-      "course",
-      "trail",
-      "marathon",
-      "tournoi",
-      "match",
-      "velo",
-      "vtt",
-      "natation",
-      "football",
-      "rugby",
-      "basket",
-      "judo",
-      "randonnee pedestre",
-    ],
+    matchAny: ["associatif", "association"],
+    titleOrLeadRegex:
+      /\b(telethon|loto|bingo|assemblee generale|benevoles|associatif)\b/i,
   },
   {
-    matchKey: "gastronomie",
-    label: "Gastronomie & Terroir",
-    keywords: [
-      "gastronomie",
-      "terroir",
-      "degustation",
-      "culinaire",
-      "chef",
-      "saveur",
-      "producteur",
-      "biere",
-      "cidre",
-      "vin",
-      "repas",
-      "gourmand",
-    ],
-  },
-  {
-    matchKey: "salon",
-    label: "Salons & Rencontres",
-    keywords: [
-      "salon",
-      "professionnel",
-      "forum",
-      "colloque",
-      "seminaire",
-      "emploi",
-      "entrepreneuriat",
-      "congres",
-      "formation",
-    ],
-  },
-  {
-    matchKey: "associatif",
-    label: "Vie associative",
-    keywords: [
-      "associatif",
-      "associative",
-      "association",
-      "loto",
-      "bingo",
-      "telethon",
-      "benevol",
-      "assemblee",
-      "solidaire",
-    ],
+    matchAny: ["salon", "professionnel"],
+    titleOrLeadRegex:
+      /\b(salon|forum|colloque|seminaire|emploi|congres)\b/i,
   },
 ];
 
-function detectCategoryKeyFromText(text: string): string | null {
-  const norm = normalizeText(text);
-  for (const group of CATEGORY_KEYWORDS) {
-    if (group.keywords.some((kw) => norm.includes(normalizeText(kw)))) {
-      return group.matchKey;
-    }
-  }
-  return null;
-}
-
-function matchesCategoryFallback(ev: EventItem, category?: Category): boolean {
+function matchesStrictCategoryFallback(ev: EventItem, category?: Category): boolean {
   if (!category) return false;
 
+  // Si l'événement a déjà des catégories liées en base, on ne devine pas d'autre catégorie
+  if (ev.event_categories && ev.event_categories.length > 0) {
+    return false;
+  }
+
   const catNorm = normalizeText(`${category.slug || ""} ${category.name || ""}`);
-  const eventText = `${ev.title || ""} ${ev.description || ""}`;
-  const eventDetectedKey = detectCategoryKeyFromText(eventText);
+  const titleNorm = normalizeText(ev.title || "");
+  const leadNorm = normalizeText((ev.description || "").slice(0, 220));
+  const combined = `${titleNorm} — ${leadNorm}`;
 
-  const isAutres =
-    catNorm.includes("autre") || catNorm.includes("other") || catNorm.includes("divers");
-
-  if (isAutres) {
-    if (ev.event_categories && ev.event_categories.length > 0) {
-      return false;
+  for (const rule of STRICT_CATEGORY_RULES) {
+    if (rule.matchAny.some((token) => catNorm.includes(token))) {
+      if (rule.excludeRegex && rule.excludeRegex.test(titleNorm)) {
+        return false;
+      }
+      return rule.titleOrLeadRegex.test(combined);
     }
-    return eventDetectedKey === null;
-  }
-
-  for (const group of CATEGORY_KEYWORDS) {
-    if (
-      catNorm.includes(normalizeText(group.matchKey)) ||
-      catNorm.includes(normalizeText(group.label))
-    ) {
-      return group.keywords.some((kw) => normalizeText(eventText).includes(normalizeText(kw)));
-    }
-  }
-
-  const words = catNorm
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 4 && !["et", "les", "des", "pour", "avec", "dans"].includes(w));
-
-  if (words.length > 0) {
-    const normHay = normalizeText(eventText);
-    return words.some((w) => normHay.includes(w));
   }
 
   return false;
@@ -493,54 +356,25 @@ export default function HomePage() {
     setVisibleCount(INITIAL_VISIBLE_COUNT);
   }, [searchQuery, selectedCommune, selectedCategory, dateFilter]);
 
+  // Utilise uniquement les catégories existantes dans la table `categories` de la base
   const availableCategories = useMemo<Category[]>(() => {
-    const byKey = new Map<string, Category>();
+    const seen = new Set<string>();
+    const list: Category[] = [];
 
     for (const c of dbCategories) {
       if (!c?.name) continue;
       const key = String(c.id ?? c.slug ?? normalizeText(c.name));
-      byKey.set(key, {
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push({
         id: key,
         slug: c.slug || normalizeText(c.name).replace(/[^a-z0-9]+/g, "-"),
         name: c.name.trim(),
       });
     }
 
-    for (const ev of events) {
-      for (const ec of ev.event_categories || []) {
-        const linked = getLinkedCategory(ec);
-        if (linked?.name) {
-          const key = String(linked.id ?? linked.slug ?? normalizeText(linked.name));
-          if (!byKey.has(key)) {
-            byKey.set(key, {
-              id: key,
-              slug: linked.slug || normalizeText(linked.name).replace(/[^a-z0-9]+/g, "-"),
-              name: linked.name.trim(),
-            });
-          }
-        }
-      }
-
-      const detectedKey = detectCategoryKeyFromText(`${ev.title || ""} ${ev.description || ""}`);
-      if (detectedKey) {
-        const preset = CATEGORY_KEYWORDS.find((g) => g.matchKey === detectedKey);
-        if (preset) {
-          const alreadyExists = Array.from(byKey.values()).some((existing) =>
-            normalizeText(`${existing.slug} ${existing.name}`).includes(preset.matchKey)
-          );
-          if (!alreadyExists) {
-            byKey.set(preset.matchKey, {
-              id: preset.matchKey,
-              slug: preset.matchKey,
-              name: preset.label,
-            });
-          }
-        }
-      }
-    }
-
-    return Array.from(byKey.values()).sort((a, b) => a.name.localeCompare(b.name, "fr"));
-  }, [dbCategories, events]);
+    return list;
+  }, [dbCategories]);
 
   const availableCommunes = useMemo(() => {
     const communeSet = new Set(events.map((e) => e.commune_name).filter(Boolean));
@@ -590,7 +424,7 @@ export default function HomePage() {
       if (selectedCommune && ev.commune_name !== selectedCommune) return false;
 
       if (selectedCategory !== "all") {
-        const hasCat = ev.event_categories?.some((ec) => {
+        const hasExplicitCat = ev.event_categories?.some((ec) => {
           const linked = getLinkedCategory(ec);
           if (!linked) return false;
           const linkedKey = String(linked.id ?? linked.slug ?? normalizeText(linked.name || ""));
@@ -600,7 +434,11 @@ export default function HomePage() {
               normalizeText(linked.name || "") === normalizeText(activeCategoryObj.name))
           );
         });
-        if (!hasCat && !matchesCategoryFallback(ev, activeCategoryObj)) {
+
+        const hasCategoryLinks = Boolean(ev.event_categories && ev.event_categories.length > 0);
+        if (hasCategoryLinks) {
+          if (!hasExplicitCat) return false;
+        } else if (!matchesStrictCategoryFallback(ev, activeCategoryObj)) {
           return false;
         }
       }
