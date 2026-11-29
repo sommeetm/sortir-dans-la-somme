@@ -16,8 +16,7 @@ import {
 } from "lucide-react";
 import { supabase, EventItem } from "@/lib/supabase";
 
-const SUPABASE_FUNCTIONS_BASE_URL =
-  "https://rrqnzphqrizsjldgeoap.supabase.co/functions/v1";
+const SHARE_WORKER_URL = "https://og-somme.somme-etm.workers.dev";
 
 function formatFullDateRange(startStr: string, endStr: string): string {
   const start = new Date(`${String(startStr || "").slice(0, 10)}T12:00:00`);
@@ -128,9 +127,7 @@ function EventDetailContent() {
       ? `https://www.google.com/maps/dir/?api=1&destination=${itineraryTarget}`
       : `https://www.google.com/maps/search/?api=1&query=${itineraryTarget}`;
 
-  const ogShareUrl = `${SUPABASE_FUNCTIONS_BASE_URL}/og-event?slug=${encodeURIComponent(
-    event.slug
-  )}`;
+  const ogShareUrl = `${SHARE_WORKER_URL}?slug=${encodeURIComponent(event.slug)}`;
 
   const facebookShareHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
     ogShareUrl
