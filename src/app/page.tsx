@@ -123,16 +123,17 @@ function cleanTariffText(raw: string): string {
 }
 
 function extractMinEuroAmount(text: string): string | null {
-  const matches = [...text.matchAll(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)\b/gi)];
+  const regex = /(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)\b/gi;
   let minVal: number | null = null;
   let minRaw: string | null = null;
+  let match: RegExpExecArray | null;
 
-  for (const m of matches) {
-    const num = Number.parseFloat(m[1].replace(",", "."));
+  while ((match = regex.exec(text)) !== null) {
+    const num = Number.parseFloat(match[1].replace(",", "."));
     if (Number.isFinite(num) && num >= 0 && num < 10000) {
       if (minVal === null || num < minVal) {
         minVal = num;
-        minRaw = m[1].replace(".", ",");
+        minRaw = match[1].replace(".", ",");
       }
     }
   }
