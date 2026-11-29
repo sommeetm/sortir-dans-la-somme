@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -15,6 +16,15 @@ import {
   Info,
 } from "lucide-react";
 import { supabase, EventItem } from "@/lib/supabase";
+
+const EventMap = dynamic(() => import("@/components/EventMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[250px] sm:h-[290px] rounded-2xl bg-slate-100 animate-pulse flex items-center justify-center text-xs text-slate-400">
+      Chargement de la carte...
+    </div>
+  ),
+});
 
 const SHARE_WORKER_URL = "https://og-somme.somme-etm.workers.dev";
 
@@ -115,17 +125,21 @@ function EventDetailContent() {
       })
       .filter(Boolean) || [];
 
-  const itineraryTarget =
-    event.latitude && event.longitude
-      ? `${event.latitude},${event.longitude}`
-      : encodeURIComponent(
-          `${event.venue_name || ""} ${event.address || ""} ${event.commune_name} Somme France`.trim()
-        );
+  const hasCoords =
+    typeof event.latitude === "number" &&
+    typeof event.longitude === "number" &&
+    !Number.isNaN(event.latitude) &&
+    !Number.isNaN(event.longitude);
 
-  const itineraryUrl =
-    event.latitude && event.longitude
-      ? `https://www.google.com/maps/dir/?api=1&destination=${itineraryTarget}`
-      : `https://www.google.com/maps/search/?api=1&query=${itineraryTarget}`;
+  const itineraryTarget = hasCoords
+    ? `${event.latitude},${event.longitude}`
+    : encodeURIComponent(
+        `${event.venue_name || ""} ${event.address || ""} ${event.commune_name} Somme France`.trim()
+      );
+
+  const itineraryUrl = hasCoords
+    ? `https://www.google.com/maps/dir/?api=1&destination=${itineraryTarget}`
+    : `https://www.google.com/maps/search/?api=1&query=${itineraryTarget}`;
 
   const ogShareUrl = `${SHARE_WORKER_URL}?slug=${encodeURIComponent(event.slug)}`;
 
@@ -239,6 +253,15 @@ function EventDetailContent() {
           {event.description && (
             <div className="mt-6 prose prose-slate max-w-none text-slate-700 whitespace-pre-line leading-relaxed">
               {event.description}
+            </div>
+          )}
+
+          {hasCoords && (
+            <div className="mt-6">
+              <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5 mb-2.5">
+                <MapPin className="w-4 h-4 text-somme-sea" /> Localisation sur la carte
+              </h2>
+              <EventMap events={[event]} singleEventMode />
             </div>
           )}
 
