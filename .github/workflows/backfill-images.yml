@@ -11,6 +11,9 @@ on:
         description: "Nombre d'événements par lot"
         required: true
         default: "20"
+  schedule:
+    # Exécution automatique toutes les 6 heures (00h, 06h, 12h, 18h UTC)
+    - cron: "0 */6 * * *"
 
 jobs:
   backfill:
@@ -32,6 +35,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
-          DRY_RUN: ${{ inputs.dry_run }}
-          BATCH_SIZE: ${{ inputs.batch_size }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          BATCH_SIZE: ${{ inputs.batch_size || '20' }}
         run: npx --yes tsx scripts/backfill-images.ts
