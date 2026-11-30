@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -363,7 +363,19 @@ export default function HomePage() {
   const [dateFilter, setDateFilter] = useState<DateFilterType>("all");
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
 
+  const eventsSectionRef = useRef<HTMLElement | null>(null);
+
   const basePath = process.env.NODE_ENV === "production" ? "/sortir-dans-la-somme" : "";
+
+  const handleSelectCategory = (nextCategory: string) => {
+    setSelectedCategory(nextCategory);
+    requestAnimationFrame(() => {
+      eventsSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -689,7 +701,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
             <button
               type="button"
-              onClick={() => setSelectedCategory("all")}
+              onClick={() => handleSelectCategory("all")}
               aria-pressed={selectedCategory === "all"}
               className={`w-full min-w-0 px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-center leading-snug break-words flex items-center justify-center transition cursor-pointer ${
                 selectedCategory === "all"
@@ -707,7 +719,7 @@ export default function HomePage() {
                 <button
                   key={catKey}
                   type="button"
-                  onClick={() => setSelectedCategory(isSelected ? "all" : catKey)}
+                  onClick={() => handleSelectCategory(isSelected ? "all" : catKey)}
                   aria-pressed={isSelected}
                   className={`w-full min-w-0 px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-center leading-snug break-words flex items-center justify-center transition cursor-pointer ${
                     isSelected
@@ -722,7 +734,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section>
+        <section ref={eventsSectionRef} className="scroll-mt-24">
           <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
             <h2 className="text-xl font-bold text-slate-900">
               Prochains événements ({filteredEvents.length})
