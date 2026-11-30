@@ -12,6 +12,8 @@ import {
   MapPin,
   Tag,
   ShieldCheck,
+  ImagePlus,
+  X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -24,8 +26,44 @@ interface SimilarEvent {
   status: string;
 }
 
+const STORAGE_BUCKET = "events-images";
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 Mo
+const ALLOWED_IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+function formatDateCompact(dateStr: string): string {
+  const digits = String(dateStr || "").replace(/\D/g, "").slice(0, 8);
+  return digits.length === 8 ? digits : "00000000";
+}
+
+function sanitizePart(raw: string, maxLen = 60): string {
+  return String(raw || "")
+    .replace(/[\\/:*?"<>|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLen)
+    .trim();
+}
+
+function buildPosterFileName(
+  startDate: string,
+  commune: string,
+  title: string,
+  mimeType: string
+): string {
+  const ext = ALLOWED_IMAGE_TYPES[mimeType] || "jpg";
+  const yyyymmdd = formatDateCompact(startDate);
+  const cleanCommune = sanitizePart(commune, 40) || "Somme";
+  const cleanTitle = sanitizePart(title, 65) || "Evenement";
+  return `${yyyymmdd}-${cleanCommune}-${cleanTitle}.${ext}`;
+}
+
 export default function ProposerEvenementPage() {
   const mountedAtRef = useRef<number>(Date.now());
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
   const [categoryId, setCategoryId] = useState<string>("");
@@ -42,6 +80,10 @@ export default function ProposerEvenementPage() {
   const [priceInfo, setPriceInfo] = useState("");
   const [description, setDescription] = useState("");
   const [organizerContact, setOrganizerContact] = useState("");
+
+  // Visuel / affiche déposé par l'utilisateur
+  const [posterFile, setPosterFile] = useState<File | null>(null);
+  const [posterPreviewUrl, setPosterPreviewUrl] = useState<string | null>(null);
 
   // Anti-bot : champ piège (honeypot)
   const [honeypotWebsite, setHoneypotWebsite] = useState("");
@@ -69,11 +111,90 @@ export default function ProposerEvenementPage() {
       });
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (posterPreviewUrl) {
+        URL.revokeObjectURL(posterPreviewUrl);
+      }
+    };
+  }, [posterPreviewUrl]);
+
   // Réinitialise l'alerte doublon si l'utilisateur modifie les champs clés
   useEffect(() => {
     setSimilarEvents([]);
     setConfirmDistinct(false);
   }, [title, commune, startDate, endDate]);
+
+  function handlePosterChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setErrorMsg("");
+    const file = e.target.files?.[0] || null;
+
+    if (!file) {
+      clearPoster();
+      return;
+    }
+
+    if (!ALLOWED_IMAGE_TYPES[file.type]) {
+      setErrorMsg("Format d'image non autorisé. Utilisez uniquement un fichier JPG, PNG ou WEBP.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      setErrorMsg("L'affiche dépasse la taille maximale autorisée de 5 Mo.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (posterPreviewUrl) {
+      URL.revokeObjectURL(posterPreviewUrl);
+    }
+
+    setPosterFile(file);
+    setPosterPreviewUrl(URL.createObjectURL(file));
+  }
+
+  function clearPoster() {
+    if (posterPreviewUrl) {
+      URL.revokeObjectURL(posterPreviewUrl);
+    }
+    setPosterFile(null);
+    setPosterPreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
+
+  async function uploadPosterIfNeeded(resolvedCommune: string): Promise<string | null> {
+    if (!posterFile) return null;
+
+    const baseFileName = buildPosterFileName(
+      startDate,
+      resolvedCommune,
+      title,
+      posterFile.type
+    );
+
+    const { error: uploadError } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .upload(baseFileName, posterFile, {
+        contentType: posterFile.type,
+        cacheControl: "3600",
+        upsert: false,
+      });
+
+    if (uploadError) {
+      throw new Error(
+        `Impossible d'envoyer l'affiche (${uploadError.message}). Vérifiez que le fichier n'existe pas déjà ou réessayez.`
+      );
+    }
+
+    const { data: publicData } = supabase.storage
+      .from(STORAGE_BUCKET)
+      .getPublicUrl(baseFileName);
+
+    return publicData?.publicUrl || null;
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -105,6 +226,17 @@ export default function ProposerEvenementPage() {
       return;
     }
 
+    if (posterFile) {
+      if (!ALLOWED_IMAGE_TYPES[posterFile.type]) {
+        setErrorMsg("Format d'affiche invalide (JPG, PNG ou WEBP uniquement).");
+        return;
+      }
+      if (posterFile.size > MAX_IMAGE_SIZE_BYTES) {
+        setErrorMsg("L'affiche dépasse la limite de 5 Mo.");
+        return;
+      }
+    }
+
     setSubmitting(true);
 
     try {
@@ -131,6 +263,9 @@ export default function ProposerEvenementPage() {
         .limit(1)
         .maybeSingle();
 
+      const resolvedCommuneName = communeMatch?.name || commune.trim();
+      const uploadedImageUrl = await uploadPosterIfNeeded(resolvedCommuneName);
+
       const slug = `${title
         .toLowerCase()
         .normalize("NFD")
@@ -153,7 +288,7 @@ export default function ProposerEvenementPage() {
           start_time: startTime ? `${startTime}:00` : null,
           end_time: endTime ? `${endTime}:00` : null,
           commune_insee: communeMatch?.code_insee || null,
-          commune_name: communeMatch?.name || commune.trim(),
+          commune_name: resolvedCommuneName,
           venue_name: venueName.trim() || null,
           address: address.trim() || null,
           latitude: communeMatch?.latitude || null,
@@ -161,6 +296,7 @@ export default function ProposerEvenementPage() {
           is_exact_location: false,
           is_free: isFree === "true" ? true : isFree === "false" ? false : null,
           price_info: priceInfo.trim() || null,
+          image_url: uploadedImageUrl,
           status: "to_verify",
           manual_override: false,
         })
@@ -200,6 +336,7 @@ export default function ProposerEvenementPage() {
     setPriceInfo("");
     setDescription("");
     setOrganizerContact("");
+    clearPoster();
     setHoneypotWebsite("");
     setSimilarEvents([]);
     setConfirmDistinct(false);
@@ -210,6 +347,10 @@ export default function ProposerEvenementPage() {
 
   const inputClass =
     "w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F3] border border-somme-pebble text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-somme-lagoon transition";
+
+  const previewFileName = posterFile
+    ? buildPosterFileName(startDate || "2026-01-01", commune || "Somme", title || "Evenement", posterFile.type)
+    : null;
 
   if (submittedSuccess) {
     return (
@@ -461,10 +602,10 @@ export default function ProposerEvenementPage() {
             </div>
           </div>
 
-          {/* Bloc 4 : Tarif et présentation */}
+          {/* Bloc 4 : Tarif, affiche et présentation */}
           <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
-              <Tag className="w-4 h-4 text-somme-marsh" /> Tarif et présentation
+              <Tag className="w-4 h-4 text-somme-marsh" /> Tarif, visuel et présentation
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -495,6 +636,75 @@ export default function ProposerEvenementPage() {
                   onChange={(e) => setPriceInfo(e.target.value)}
                   className={inputClass}
                 />
+              </div>
+
+              {/* Champ d'upload d'affiche sécurisé */}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Affiche ou visuel de l&apos;événement (optionnel • JPG, PNG, WEBP • 5 Mo max)
+                </label>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePosterChange}
+                  className="hidden"
+                  id="poster-upload-input"
+                />
+
+                {!posterFile ? (
+                  <label
+                    htmlFor="poster-upload-input"
+                    className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl bg-[#FAF8F3] hover:bg-amber-50/70 border border-dashed border-somme-pebble hover:border-amber-400 cursor-pointer transition"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-white border border-somme-pebble flex items-center justify-center text-somme-sea shrink-0">
+                        <ImagePlus className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="text-xs sm:text-sm font-semibold text-slate-800">
+                          Choisir une affiche ou une photo
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          Formats acceptés : JPG, PNG, WEBP — 5 Mo maximum
+                        </div>
+                      </div>
+                    </div>
+                    <span className="px-3.5 py-2 rounded-xl bg-white border border-somme-pebble text-xs font-bold text-somme-sea shrink-0">
+                      Parcourir
+                    </span>
+                  </label>
+                ) : (
+                  <div className="p-3.5 rounded-2xl bg-[#FAF8F3] border border-somme-pebble flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {posterPreviewUrl && (
+                        <img
+                          src={posterPreviewUrl}
+                          alt="Aperçu de l'affiche"
+                          className="w-14 h-14 rounded-xl object-cover border border-somme-pebble shrink-0 bg-white"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-slate-800 truncate">
+                          {previewFileName}
+                        </div>
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                          {(posterFile.size / (1024 * 1024)).toFixed(2)} Mo • Prêt pour l&apos;envoi
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={clearPoster}
+                      className="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-600 border border-somme-pebble transition cursor-pointer shrink-0"
+                      title="Retirer le visuel"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="sm:col-span-2">
@@ -571,7 +781,7 @@ export default function ProposerEvenementPage() {
             >
               <Send className="w-4 h-4" />
               {submitting
-                ? "Vérification en cours..."
+                ? "Envoi en cours..."
                 : similarEvents.length > 0 && !confirmDistinct
                 ? "Vérifier et envoyer"
                 : "Envoyer ma proposition"}
