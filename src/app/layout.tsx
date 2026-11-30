@@ -2,7 +2,7 @@ import MapNavLink from "@/components/MapNavLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { MapPin, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import "./globals.css";
 
 const basePath = process.env.NODE_ENV === "production" ? "/sortir-dans-la-somme" : "";
@@ -11,6 +11,18 @@ export const metadata: Metadata = {
   title: "Sortir dans la Somme — Agenda des sorties et événements (80)",
   description:
     "Toutes les idées de sorties dans la Somme, au même endroit ! Marchés, réderies, festivals, patrimoine et balades nature d'Amiens à la Baie de Somme.",
+  manifest: `${basePath}/manifest.json`,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Sortir 80",
+  },
+  icons: [
+    { rel: "icon", url: `${basePath}/favicon.ico` },
+    { rel: "apple-touch-icon", url: `${basePath}/icon-192.png`, sizes: "192x192" },
+    { rel: "icon", url: `${basePath}/icon-192.png`, sizes: "192x192" },
+    { rel: "icon", url: `${basePath}/icon-512.png`, sizes: "512x512" },
+  ],
   openGraph: {
     title: "Sortir dans la Somme",
     description: "Toutes les idées de sorties dans la Somme, au même endroit !",
