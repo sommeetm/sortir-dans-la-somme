@@ -105,7 +105,7 @@ export default function AdminPage() {
     loadAdminData();
   }
 
-  // Enregistrer les modifications d'une fiche, mettre à jour la catégorie et la verrouiller contre le cron
+  // Enregistrer les modifications d'une fiche, synchroniser la catégorie et la verrouiller contre le cron
   async function handleSaveEdit(e: React.FormEvent) {
     e.preventDefault();
     if (!editingEvent) return;
@@ -139,10 +139,10 @@ export default function AdminPage() {
       return;
     }
 
-    if (
-      editingEvent.category_id &&
-      editingEvent.category_id !== editingEvent.initial_category_id
-    ) {
+    const nextCategoryId = editingEvent.category_id ?? null;
+    const prevCategoryId = editingEvent.initial_category_id ?? null;
+
+    if (nextCategoryId !== prevCategoryId) {
       const { error: delCatError } = await supabase
         .from("event_categories")
         .delete()
@@ -150,21 +150,29 @@ export default function AdminPage() {
 
       if (delCatError) {
         setSavingEdit(false);
-        alert("Événement enregistré, mais impossible de réinitialiser la catégorie : " + delCatError.message);
+        alert(
+          "Événement enregistré, mais impossible de réinitialiser la catégorie : " +
+            delCatError.message
+        );
         return;
       }
 
-      const { error: insCatError } = await supabase
-        .from("event_categories")
-        .insert({
-          event_id: editingEvent.id,
-          category_id: editingEvent.category_id,
-        });
+      if (nextCategoryId !== null) {
+        const { error: insCatError } = await supabase
+          .from("event_categories")
+          .insert({
+            event_id: editingEvent.id,
+            category_id: nextCategoryId,
+          });
 
-      if (insCatError) {
-        setSavingEdit(false);
-        alert("Événement enregistré, mais erreur lors de l'ajout de la catégorie : " + insCatError.message);
-        return;
+        if (insCatError) {
+          setSavingEdit(false);
+          alert(
+            "Événement enregistré, mais erreur lors de l'ajout de la catégorie : " +
+              insCatError.message
+          );
+          return;
+        }
       }
     }
 
@@ -400,6 +408,7 @@ export default function AdminPage() {
                 }
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
               >
+                <option value="">-- Aucune catégorie --</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -772,8 +781,7 @@ export default function AdminPage() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {displayedEvents.map((ev) => {
-              const currentCategoryId =
-                ev.event_categories?.[0]?.categories?.id ?? categories[0]?.id ?? null;
+              const currentCategoryId = ev.event_categories?.[0]?.categories?.id ?? null;
 
               return (
                 <tr key={ev.id} className="hover:bg-slate-50/70">
