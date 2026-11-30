@@ -659,27 +659,12 @@ export default function HomePage() {
           aria-label="Filtrer par type d'événement"
           className="bg-white p-5 sm:p-6 rounded-2xl border border-somme-pebble shadow-2xs space-y-4"
         >
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900">
-              Type d&apos;événement
-            </h2>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="text-xs text-somme-lagoon hover:underline font-semibold cursor-pointer"
-              >
-                Réinitialiser les filtres
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-1 sm:overflow-visible sm:grid sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSelectedCategory("all")}
               aria-pressed={selectedCategory === "all"}
-              className={`px-4 py-2.5 sm:py-3 rounded-full sm:rounded-xl text-xs sm:text-sm font-bold text-center whitespace-nowrap transition cursor-pointer ${
+              className={`w-full min-w-0 px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-center leading-snug break-words flex items-center justify-center transition cursor-pointer ${
                 selectedCategory === "all"
                   ? "bg-somme-sea text-white shadow-xs"
                   : "bg-[#FAF6EE] text-slate-800 border border-somme-pebble hover:bg-amber-50 hover:border-amber-300"
@@ -697,7 +682,7 @@ export default function HomePage() {
                   type="button"
                   onClick={() => setSelectedCategory(isSelected ? "all" : catKey)}
                   aria-pressed={isSelected}
-                  className={`px-4 py-2.5 sm:py-3 rounded-full sm:rounded-xl text-xs sm:text-sm font-bold text-center whitespace-nowrap transition cursor-pointer ${
+                  className={`w-full min-w-0 px-3.5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-center leading-snug break-words flex items-center justify-center transition cursor-pointer ${
                     isSelected
                       ? "bg-somme-sea text-white shadow-xs"
                       : "bg-[#FAF6EE] text-slate-800 border border-somme-pebble hover:bg-amber-50 hover:border-amber-300"
