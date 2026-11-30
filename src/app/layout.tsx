@@ -51,6 +51,9 @@ export default function RootLayout({
               <Link href="/" className="hover:text-sky-200 transition">
                 Agenda
               </Link>
+              <Link href="/proposer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition">
+                Proposer un événement
+              </Link>
               <MapNavLink />
               <Link
                 href="/admin"
