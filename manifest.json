@@ -1,0 +1,22 @@
+{
+  "name": "Sortir dans la Somme",
+  "short_name": "Sortir 80",
+  "description": "L'agenda des sorties, réderies, concerts et événements dans la Somme (80).",
+  "start_url": "/sortir-dans-la-somme/",
+  "scope": "/sortir-dans-la-somme/",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#1E4E68",
+  "icons": [
+    {
+      "src": "/sortir-dans-la-somme/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/sortir-dans-la-somme/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
