@@ -61,8 +61,10 @@ function formatEventDateDisplay(
 ): {
   label: string;
   isLongTerm: boolean;
-  dayNumber?: string;
-  monthShort?: string;
+  isRange: boolean;
+  badgeTop?: string;
+  badgeMain: string;
+  badgeBottom?: string;
   weekdayShort?: string;
 } {
   const start = parseLocalDate(startStr);
@@ -87,23 +89,27 @@ function formatEventDateDisplay(
     month: "short",
   });
 
-  const dayNumber = String(start.getDate());
-  const monthShort = start
-    .toLocaleDateString("fr-FR", { month: "short" })
-    .replace(".", "")
-    .toUpperCase();
-  const weekdayShort = start
-    .toLocaleDateString("fr-FR", { weekday: "short" })
-    .replace(".", "")
-    .toUpperCase();
+  const getShortMonth = (d: Date) =>
+    d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "").toUpperCase();
+
+  const getShortWeekday = (d: Date) =>
+    d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "").toUpperCase();
+
+  const startDay = String(start.getDate());
+  const startMonth = getShortMonth(start);
+  const startWeekday = getShortWeekday(start);
+
+  const endDay = String(end.getDate());
+  const endMonth = getShortMonth(end);
 
   if (diffDays === 0) {
     return {
       label: fmtWeekdayFull.format(start),
       isLongTerm: false,
-      dayNumber,
-      monthShort,
-      weekdayShort,
+      isRange: false,
+      badgeMain: startDay,
+      badgeBottom: startMonth,
+      weekdayShort: startWeekday,
     };
   }
 
@@ -111,8 +117,10 @@ function formatEventDateDisplay(
     return {
       label: `Jusqu'au ${fmtFull.format(end)}`,
       isLongTerm: true,
-      dayNumber,
-      monthShort,
+      isRange: true,
+      badgeTop: "JUSQU'AU",
+      badgeMain: endDay,
+      badgeBottom: endMonth,
     };
   }
 
@@ -123,8 +131,10 @@ function formatEventDateDisplay(
     return {
       label: `Du ${start.getDate()} au ${fmtFull.format(end)}`,
       isLongTerm: false,
-      dayNumber,
-      monthShort,
+      isRange: true,
+      badgeTop: `DU ${startDay}`,
+      badgeMain: `AU ${endDay}`,
+      badgeBottom: endMonth,
     };
   }
 
@@ -134,8 +144,10 @@ function formatEventDateDisplay(
   return {
     label: `Du ${startPart} au ${fmtFull.format(end)}`,
     isLongTerm: false,
-    dayNumber,
-    monthShort,
+    isRange: true,
+    badgeTop: `${startDay} ${startMonth}`,
+    badgeMain: "AU",
+    badgeBottom: `${endDay} ${endMonth}`,
   };
 }
 
@@ -659,6 +671,21 @@ export default function HomePage() {
           aria-label="Filtrer par type d'événement"
           className="bg-white p-5 sm:p-6 rounded-2xl border border-somme-pebble shadow-2xs space-y-4"
         >
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              Type d&apos;événement
+            </h2>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-xs text-somme-lagoon hover:underline font-semibold cursor-pointer"
+              >
+                Réinitialiser les filtres
+              </button>
+            )}
+          </div>
+
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
             <button
               type="button"
@@ -815,19 +842,41 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
 
       <div className="p-5 flex-1 flex flex-col">
         <div className="flex items-start gap-3">
-          {dateDisplay.dayNumber && dateDisplay.monthShort && (
-            <div className="w-12 shrink-0 rounded-xl bg-amber-500 text-white text-center py-1.5 px-1 shadow-2xs leading-tight">
-              <div className="text-base font-extrabold leading-none">{dateDisplay.dayNumber}</div>
-              <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5 text-amber-50">
-                {dateDisplay.monthShort}
-              </div>
-              {dateDisplay.weekdayShort && (
-                <div className="text-[9px] font-semibold uppercase tracking-wide text-amber-100/90 mt-0.5">
-                  {dateDisplay.weekdayShort}
+          <div className="w-14 shrink-0 rounded-xl bg-amber-500 text-white text-center py-1.5 px-1 shadow-2xs leading-tight flex flex-col justify-center min-h-[56px]">
+            {dateDisplay.isRange ? (
+              <>
+                {dateDisplay.badgeTop && (
+                  <div className="text-[9px] font-bold uppercase tracking-wide text-amber-50 leading-none">
+                    {dateDisplay.badgeTop}
+                  </div>
+                )}
+                <div className="text-xs font-extrabold uppercase leading-tight mt-0.5">
+                  {dateDisplay.badgeMain}
                 </div>
-              )}
-            </div>
-          )}
+                {dateDisplay.badgeBottom && (
+                  <div className="text-[9px] font-bold uppercase tracking-wider text-amber-100 mt-0.5 leading-none">
+                    {dateDisplay.badgeBottom}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="text-base font-extrabold leading-none">
+                  {dateDisplay.badgeMain}
+                </div>
+                {dateDisplay.badgeBottom && (
+                  <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5 text-amber-50 leading-none">
+                    {dateDisplay.badgeBottom}
+                  </div>
+                )}
+                {dateDisplay.weekdayShort && (
+                  <div className="text-[9px] font-semibold uppercase tracking-wide text-amber-100/90 mt-0.5 leading-none">
+                    {dateDisplay.weekdayShort}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
