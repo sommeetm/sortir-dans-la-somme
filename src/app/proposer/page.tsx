@@ -2,7 +2,17 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Send, ArrowLeft, AlertTriangle } from "lucide-react";
+import {
+  CheckCircle2,
+  Send,
+  ArrowLeft,
+  AlertTriangle,
+  Sparkles,
+  Calendar,
+  MapPin,
+  Tag,
+  ShieldCheck,
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 interface SimilarEvent {
@@ -198,30 +208,38 @@ export default function ProposerEvenementPage() {
     mountedAtRef.current = Date.now();
   }
 
+  const inputClass =
+    "w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F3] border border-somme-pebble text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-somme-lagoon transition";
+
   if (submittedSuccess) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-14">
-        <div className="bg-white p-8 rounded-3xl border border-somme-pebble shadow-sm text-center space-y-4">
-          <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-          <h1 className="text-2xl font-extrabold text-slate-900">Proposition envoyée !</h1>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            Merci pour votre contribution. Votre événement a bien été transmis pour vérification et
-            sera publié prochainement sur <strong>Sortir dans la Somme</strong>.
-          </p>
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={resetForm}
-              className="px-4 py-2.5 rounded-xl bg-somme-sea text-white text-sm font-semibold"
-            >
-              Proposer un autre événement
-            </button>
-            <Link
-              href="/"
-              className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50"
-            >
-              Retour à l&apos;agenda
-            </Link>
+      <div className="bg-gradient-to-b from-sky-100/60 via-[#FBF7EE] to-[#F6F3EC] min-h-full">
+        <div className="max-w-xl mx-auto px-4 py-14">
+          <div className="bg-white p-8 rounded-3xl border border-somme-pebble shadow-xs text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-8 h-8 text-emerald-600" />
+            </div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Proposition envoyée !</h1>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Merci pour votre contribution locale. Votre événement a bien été transmis pour
+              vérification et sera publié prochainement sur{" "}
+              <strong className="text-somme-sea">Sortir dans la Somme</strong>.
+            </p>
+            <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition shadow-2xs cursor-pointer"
+              >
+                Proposer un autre événement
+              </button>
+              <Link
+                href="/"
+                className="px-5 py-2.5 rounded-xl bg-[#FAF6EE] hover:bg-amber-50 border border-somme-pebble text-slate-700 text-sm font-semibold transition"
+              >
+                Retour à l&apos;agenda
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -229,281 +247,338 @@ export default function ProposerEvenementPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
-      <div>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 mb-3"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Retour à l&apos;agenda
-        </Link>
-        <h1 className="text-2xl font-extrabold text-slate-900">
-          Proposer un événement dans la Somme
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Vous organisez une manifestation, un concert, une brocante ou un marché ? Remplissez ce
-          formulaire rapide : votre fiche sera relue avant publication.
-        </p>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-6 rounded-3xl border border-somme-pebble shadow-sm space-y-4 text-sm"
-      >
-        {/* Champ honeypot caché aux humains */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: "-9999px",
-            width: "1px",
-            height: "1px",
-            overflow: "hidden",
-          }}
-        >
-          <label htmlFor="website_fax_check">Site web de secours</label>
-          <input
-            id="website_fax_check"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypotWebsite}
-            onChange={(e) => setHoneypotWebsite(e.target.value)}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Nom de l&apos;événement *
-            </label>
-            <input
-              type="text"
-              required
-              maxLength={140}
-              placeholder="ex: Marché de Noël, Concert d'hiver..."
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Commune (80) *
-            </label>
-            <input
-              type="text"
-              required
-              maxLength={100}
-              placeholder="ex: Abbeville, Albert, Rue..."
-              value={commune}
-              onChange={(e) => setCommune(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Catégorie *
-            </label>
-            <select
-              required
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white"
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Date de début *
-            </label>
-            <input
-              type="date"
-              required
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Date de fin (si plusieurs jours)
-            </label>
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Heure de début
-            </label>
-            <input
-              type="time"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Heure de fin
-            </label>
-            <input
-              type="time"
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Lieu / Salle / Place
-            </label>
-            <input
-              type="text"
-              maxLength={140}
-              placeholder="ex: Salle des fêtes, Place du Marché..."
-              value={venueName}
-              onChange={(e) => setVenueName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Adresse (optionnel)
-            </label>
-            <input
-              type="text"
-              maxLength={180}
-              placeholder="ex: Rue des Halles"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Tarif
-            </label>
-            <select
-              value={isFree}
-              onChange={(e) => setIsFree(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white"
-            >
-              <option value="true">Gratuit / Entrée libre</option>
-              <option value="false">Payant</option>
-              <option value="unknown">Non précisé</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Précision tarifaire (optionnel)
-            </label>
-            <input
-              type="text"
-              maxLength={100}
-              placeholder="ex: 5 €, participation libre..."
-              value={priceInfo}
-              onChange={(e) => setPriceInfo(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Description de l&apos;événement *
-            </label>
-            <textarea
-              required
-              rows={4}
-              maxLength={1500}
-              placeholder="Animations, programme, buvette, restauration, infos pratiques..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Contact organisateur ou lien de l&apos;affiche (optionnel)
-            </label>
-            <input
-              type="text"
-              maxLength={200}
-              placeholder="Téléphone, e-mail ou lien Facebook / site de l'organisateur"
-              value={organizerContact}
-              onChange={(e) => setOrganizerContact(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"
-            />
-          </div>
-        </div>
-
-        {/* Alerte en cas d'événement similaire déjà présent */}
-        {similarEvents.length > 0 && (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5">
-            <div className="flex items-center gap-2 text-amber-900 font-semibold text-xs">
-              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-              <span>Un ou plusieurs événements similaires existent déjà :</span>
-            </div>
-            <ul className="space-y-1 text-xs text-amber-950 list-disc pl-5">
-              {similarEvents.map((sim) => (
-                <li key={sim.id}>
-                  <strong>{sim.title}</strong> — {sim.commune_name} ({sim.start_date}
-                  {sim.end_date && sim.end_date !== sim.start_date ? ` au ${sim.end_date}` : ""})
-                </li>
-              ))}
-            </ul>
-            <label className="flex items-center gap-2 text-xs text-amber-950 pt-1 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={confirmDistinct}
-                onChange={(e) => setConfirmDistinct(e.target.checked)}
-                className="rounded border-amber-400"
-              />
-              <span>
-                Je confirme qu&apos;il s&apos;agit bien d&apos;un événement distinct à soumettre pour
-                vérification.
-              </span>
-            </label>
-          </div>
-        )}
-
-        {errorMsg && <p className="text-xs font-medium text-red-600">{errorMsg}</p>}
-
-        <div className="pt-2 flex justify-end">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex items-center gap-2 bg-somme-sea hover:bg-somme-lagoon text-white font-semibold px-6 py-3 rounded-xl text-sm transition disabled:opacity-60"
+    <div className="bg-gradient-to-b from-sky-100/70 via-[#FBF7EE] to-[#F6F3EC] min-h-full pb-12">
+      {/* Bandeau d'accueil chaleureux */}
+      <section className="border-b border-somme-pebble/80 pt-7 pb-7 px-4">
+        <div className="max-w-2xl mx-auto">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-somme-sea hover:text-somme-lagoon bg-white/90 hover:bg-white border border-somme-pebble px-3 py-1.5 rounded-xl shadow-2xs transition mb-4"
           >
-            <Send className="w-4 h-4" />
-            {submitting
-              ? "Vérification en cours..."
-              : similarEvents.length > 0 && !confirmDistinct
-              ? "Vérifier et envoyer"
-              : "Envoyer ma proposition"}
-          </button>
+            <ArrowLeft className="w-3.5 h-3.5" /> Retour à l&apos;agenda
+          </Link>
+
+          <div className="inline-flex items-center gap-1.5 bg-white/90 border border-somme-pebble text-somme-sea text-xs font-semibold px-3 py-1 rounded-full shadow-2xs mb-2.5 ml-2">
+            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <span>100 % gratuit • Sans inscription</span>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-somme-sea tracking-tight">
+            Proposer un événement dans la Somme
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 mt-1.5 leading-relaxed">
+            Vous organisez une réderie, un concert, un marché, une expo ou une animation locale ?
+            Partagez votre date en quelques clics : elle sera relue et publiée gratuitement.
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-700">
+            <span className="inline-flex items-center gap-1.5 bg-white/85 border border-somme-pebble/80 px-3 py-1.5 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5 text-somme-marsh" /> Relecture humaine avant mise en ligne
+            </span>
+            <span className="inline-flex items-center gap-1.5 bg-white/85 border border-somme-pebble/80 px-3 py-1.5 rounded-full">
+              <MapPin className="w-3.5 h-3.5 text-somme-lagoon" /> Toutes communes du 80
+            </span>
+          </div>
         </div>
-      </form>
+      </section>
+
+      <div className="max-w-2xl mx-auto px-4 mt-7">
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white p-6 sm:p-7 rounded-3xl border border-somme-pebble shadow-xs space-y-6 text-sm"
+        >
+          {/* Champ honeypot caché aux humains */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "-9999px",
+              width: "1px",
+              height: "1px",
+              overflow: "hidden",
+            }}
+          >
+            <label htmlFor="website_fax_check">Site web de secours</label>
+            <input
+              id="website_fax_check"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypotWebsite}
+              onChange={(e) => setHoneypotWebsite(e.target.value)}
+            />
+          </div>
+
+          {/* Bloc 1 : L'essentiel */}
+          <div className="space-y-4">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-amber-500" /> L&apos;essentiel
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Nom de l&apos;événement *
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={140}
+                  placeholder="ex: Marché de Noël, Réderie du Printemps, Concert d'hiver..."
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Commune (80) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={100}
+                  placeholder="ex: Abbeville, Albert, Rue, Saint-Valery..."
+                  value={commune}
+                  onChange={(e) => setCommune(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Catégorie *
+                </label>
+                <select
+                  required
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className={inputClass}
+                >
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Bloc 2 : Dates et horaires */}
+          <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
+              <Calendar className="w-4 h-4 text-amber-500" /> Dates et horaires
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Date de début *
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Date de fin (si plusieurs jours)
+                </label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Heure de début
+                </label>
+                <input
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Heure de fin
+                </label>
+                <input
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Bloc 3 : Lieu */}
+          <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-somme-lagoon" /> Lieu du rendez-vous
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Lieu / Salle / Place
+                </label>
+                <input
+                  type="text"
+                  maxLength={140}
+                  placeholder="ex: Salle des fêtes, Place du Marché..."
+                  value={venueName}
+                  onChange={(e) => setVenueName(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Adresse (optionnel)
+                </label>
+                <input
+                  type="text"
+                  maxLength={180}
+                  placeholder="ex: Rue des Halles"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Bloc 4 : Tarif et présentation */}
+          <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
+              <Tag className="w-4 h-4 text-somme-marsh" /> Tarif et présentation
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Tarif
+                </label>
+                <select
+                  value={isFree}
+                  onChange={(e) => setIsFree(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="true">Gratuit / Entrée libre</option>
+                  <option value="false">Payant</option>
+                  <option value="unknown">Non précisé</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Précision tarifaire (optionnel)
+                </label>
+                <input
+                  type="text"
+                  maxLength={100}
+                  placeholder="ex: 5 €, participation libre..."
+                  value={priceInfo}
+                  onChange={(e) => setPriceInfo(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Description de l&apos;événement *
+                </label>
+                <textarea
+                  required
+                  rows={4}
+                  maxLength={1500}
+                  placeholder="Animations, programme, buvette, restauration, infos pratiques..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Contact organisateur ou lien de l&apos;affiche (optionnel)
+                </label>
+                <input
+                  type="text"
+                  maxLength={200}
+                  placeholder="Téléphone, e-mail ou lien Facebook / site de l'organisateur"
+                  value={organizerContact}
+                  onChange={(e) => setOrganizerContact(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Alerte en cas d'événement similaire déjà présent */}
+          {similarEvents.length > 0 && (
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5">
+              <div className="flex items-center gap-2 text-amber-900 font-semibold text-xs">
+                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+                <span>Un ou plusieurs événements similaires existent déjà :</span>
+              </div>
+              <ul className="space-y-1 text-xs text-amber-950 list-disc pl-5">
+                {similarEvents.map((sim) => (
+                  <li key={sim.id}>
+                    <strong>{sim.title}</strong> — {sim.commune_name} ({sim.start_date}
+                    {sim.end_date && sim.end_date !== sim.start_date ? ` au ${sim.end_date}` : ""})
+                  </li>
+                ))}
+              </ul>
+              <label className="flex items-center gap-2 text-xs text-amber-950 pt-1 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={confirmDistinct}
+                  onChange={(e) => setConfirmDistinct(e.target.checked)}
+                  className="rounded border-amber-400"
+                />
+                <span>
+                  Je confirme qu&apos;il s&apos;agit bien d&apos;un événement distinct à soumettre pour
+                  vérification.
+                </span>
+              </label>
+            </div>
+          )}
+
+          {errorMsg && <p className="text-xs font-semibold text-red-600">{errorMsg}</p>}
+
+          <div className="pt-3 border-t border-somme-pebble/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-xs text-slate-500">
+              Votre proposition est enregistrée en attente de relecture avant publication.
+            </p>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-xl text-sm transition shadow-2xs disabled:opacity-60 cursor-pointer shrink-0"
+            >
+              <Send className="w-4 h-4" />
+              {submitting
+                ? "Vérification en cours..."
+                : similarEvents.length > 0 && !confirmDistinct
+                ? "Vérifier et envoyer"
+                : "Envoyer ma proposition"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
