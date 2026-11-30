@@ -14,6 +14,8 @@ import {
   ShieldCheck,
   ImagePlus,
   X,
+  Megaphone,
+  MessageCircle,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -423,7 +425,56 @@ export default function ProposerEvenementPage() {
         </div>
       </section>
 
-      <div className="max-w-2xl mx-auto px-4 mt-7">
+      <div className="max-w-2xl mx-auto px-4 mt-7 space-y-6">
+        {/* Encart de réassurance et pacte de visibilité */}
+        <div className="bg-gradient-to-br from-sky-50 via-white to-amber-50/60 border border-somme-pebble rounded-3xl p-5 sm:p-6 shadow-xs space-y-4 text-sm">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-somme-sea text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <Megaphone className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-somme-sea leading-snug">
+                Une visibilité concrète auprès des habitants de la Somme
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                Cet agenda est directement propulsé par la communauté{" "}
+                <span className="font-semibold text-slate-800">
+                  Somme, entre Terre &amp; Mer
+                </span>{" "}
+                afin de donner un vrai écho aux initiatives locales.
+              </p>
+            </div>
+          </div>
+
+          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-slate-700">
+            <li className="flex items-start gap-2 bg-white/90 border border-somme-pebble/80 rounded-xl p-3">
+              <CheckCircle2 className="w-4 h-4 text-somme-marsh shrink-0 mt-0.5" />
+              <span>
+                <strong className="text-slate-900">100 % gratuit</strong> pour les associations, communes et organisateurs locaux
+              </span>
+            </li>
+            <li className="flex items-start gap-2 bg-white/90 border border-somme-pebble/80 rounded-xl p-3">
+              <CheckCircle2 className="w-4 h-4 text-somme-marsh shrink-0 mt-0.5" />
+              <span>
+                <strong className="text-slate-900">Fiche complète + carte</strong> de la Somme après relecture rapide
+              </span>
+            </li>
+            <li className="flex items-start gap-2 bg-white/90 border border-somme-pebble/80 rounded-xl p-3">
+              <CheckCircle2 className="w-4 h-4 text-somme-marsh shrink-0 mt-0.5" />
+              <span>
+                <strong className="text-slate-900">Relais Facebook</strong> sur la page <em>Somme, entre Terre &amp; Mer</em>
+              </span>
+            </li>
+          </ul>
+
+          <div className="pt-3 border-t border-somme-pebble/70 flex items-start sm:items-center gap-2 text-xs text-slate-600">
+            <MessageCircle className="w-4 h-4 text-somme-lagoon shrink-0 mt-0.5 sm:mt-0" />
+            <span>
+              Pas le temps de remplir le formulaire ? Envoyez-nous simplement votre affiche en message privé sur Facebook, on s&apos;occupe de la mise en ligne !
+            </span>
+          </div>
+        </div>
+
         <form
           onSubmit={handleSubmit}
           className="bg-white p-6 sm:p-7 rounded-3xl border border-somme-pebble shadow-xs space-y-6 text-sm"
