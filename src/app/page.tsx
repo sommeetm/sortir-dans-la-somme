@@ -846,15 +846,15 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
             {dateDisplay.isRange ? (
               <>
                 {dateDisplay.badgeTop && (
-                  <div className="text-[9px] font-bold uppercase tracking-wide text-amber-50 leading-none">
+                  <div className="text-[11px] font-extrabold uppercase tracking-tight text-amber-50 leading-tight">
                     {dateDisplay.badgeTop}
                   </div>
                 )}
-                <div className="text-xs font-extrabold uppercase leading-tight mt-0.5">
+                <div className="text-[11px] font-extrabold uppercase tracking-tight text-white leading-tight mt-0.5">
                   {dateDisplay.badgeMain}
                 </div>
                 {dateDisplay.badgeBottom && (
-                  <div className="text-[9px] font-bold uppercase tracking-wider text-amber-100 mt-0.5 leading-none">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-100 mt-0.5 leading-none">
                     {dateDisplay.badgeBottom}
                   </div>
                 )}
