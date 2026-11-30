@@ -118,8 +118,8 @@ function formatEventDateDisplay(
       label: `Jusqu'au ${fmtFull.format(end)}`,
       isLongTerm: true,
       isRange: true,
-      badgeTop: "JUSQU'AU",
-      badgeMain: endDay,
+      badgeTop: "JUSQU'",
+      badgeMain: `AU ${endDay}`,
       badgeBottom: endMonth,
     };
   }
@@ -842,35 +842,35 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
 
       <div className="p-5 flex-1 flex flex-col">
         <div className="flex items-start gap-3">
-          <div className="w-14 shrink-0 rounded-xl bg-amber-500 text-white text-center py-1.5 px-1 shadow-2xs leading-tight flex flex-col justify-center min-h-[56px]">
+          <div className="w-16 shrink-0 overflow-hidden rounded-xl bg-amber-500 text-white text-center py-1.5 px-1 shadow-2xs leading-tight flex flex-col justify-center min-h-[58px]">
             {dateDisplay.isRange ? (
               <>
                 {dateDisplay.badgeTop && (
-                  <div className="text-[11px] font-extrabold uppercase tracking-tight text-amber-50 leading-tight">
+                  <div className="text-[10px] font-extrabold uppercase tracking-tight text-amber-50 leading-tight whitespace-nowrap">
                     {dateDisplay.badgeTop}
                   </div>
                 )}
-                <div className="text-[11px] font-extrabold uppercase tracking-tight text-white leading-tight mt-0.5">
+                <div className="text-[11px] font-extrabold uppercase tracking-tight text-white leading-tight mt-0.5 whitespace-nowrap">
                   {dateDisplay.badgeMain}
                 </div>
                 {dateDisplay.badgeBottom && (
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-100 mt-0.5 leading-none">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-100 mt-0.5 leading-none whitespace-nowrap">
                     {dateDisplay.badgeBottom}
                   </div>
                 )}
               </>
             ) : (
               <>
-                <div className="text-base font-extrabold leading-none">
+                <div className="text-base font-extrabold leading-none whitespace-nowrap">
                   {dateDisplay.badgeMain}
                 </div>
                 {dateDisplay.badgeBottom && (
-                  <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5 text-amber-50 leading-none">
+                  <div className="text-[10px] font-bold uppercase tracking-wider mt-0.5 text-amber-50 leading-none whitespace-nowrap">
                     {dateDisplay.badgeBottom}
                   </div>
                 )}
                 {dateDisplay.weekdayShort && (
-                  <div className="text-[9px] font-semibold uppercase tracking-wide text-amber-100/90 mt-0.5 leading-none">
+                  <div className="text-[9px] font-semibold uppercase tracking-wide text-amber-100/90 mt-0.5 leading-none whitespace-nowrap">
                     {dateDisplay.weekdayShort}
                   </div>
                 )}
