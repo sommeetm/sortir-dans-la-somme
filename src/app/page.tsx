@@ -559,6 +559,28 @@ export default function HomePage() {
     setVisibleCount(INITIAL_VISIBLE_COUNT);
   };
 
+  const activeCategoryName = useMemo(() => {
+    if (selectedCategory === "all") return null;
+    return availableCategories.find((c) => String(c.id) === selectedCategory)?.name || null;
+  }, [selectedCategory, availableCategories]);
+
+  const dateFilterLabels: Record<Exclude<DateFilterType, "all">, string> = {
+    today: "aujourd'hui",
+    tomorrow: "demain",
+    weekend: "ce week-end",
+    week: "cette semaine",
+    month: "ce mois-ci",
+  };
+
+  const resultsContextText = useMemo(() => {
+    const parts: string[] = [];
+    if (activeCategoryName) parts.push(`pour le thème « ${activeCategoryName} »`);
+    if (selectedCommune) parts.push(`à ${selectedCommune}`);
+    if (dateFilter !== "all") parts.push(dateFilterLabels[dateFilter]);
+    if (searchQuery.trim()) parts.push(`contenant « ${searchQuery.trim()} »`);
+    return parts.join(" • ");
+  }, [activeCategoryName, selectedCommune, dateFilter, searchQuery]);
+
   return (
     <div>
       {/* Hero lumineux Baie de Somme */}
@@ -736,9 +758,24 @@ export default function HomePage() {
 
         <section ref={eventsSectionRef} className="scroll-mt-24">
           <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
-            <h2 className="text-xl font-bold text-slate-900">
-              Prochains événements ({filteredEvents.length})
-            </h2>
+            <div className="flex items-center flex-wrap gap-2">
+              <h2 className="text-xl font-bold text-slate-900">
+                Prochains événements ({filteredEvents.length})
+                {resultsContextText && (
+                  <span className="font-semibold text-somme-sea"> {resultsContextText}</span>
+                )}
+              </h2>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="text-xs font-semibold text-somme-lagoon hover:text-somme-sea bg-white border border-somme-pebble px-2.5 py-1 rounded-full transition cursor-pointer"
+                >
+                  Effacer les filtres
+                </button>
+              )}
+            </div>
+
             {filteredEvents.length > 0 && (
               <span className="text-xs text-slate-500">
                 {visibleEvents.length} affichés sur {filteredEvents.length}
