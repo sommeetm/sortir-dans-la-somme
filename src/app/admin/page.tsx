@@ -105,7 +105,7 @@ export default function AdminPage() {
     loadAdminData();
   }
 
-  // Enregistrer les modifications d'une fiche et la verrouiller contre le cron
+  // Enregistrer les modifications d'une fiche, mettre à jour la catégorie et la verrouiller contre le cron
   async function handleSaveEdit(e: React.FormEvent) {
     e.preventDefault();
     if (!editingEvent) return;
@@ -133,13 +133,44 @@ export default function AdminPage() {
       })
       .eq("id", editingEvent.id);
 
-    setSavingEdit(false);
     if (error) {
+      setSavingEdit(false);
       alert("Erreur lors de la mise à jour : " + error.message);
-    } else {
-      setEditingEvent(null);
-      loadAdminData();
+      return;
     }
+
+    if (
+      editingEvent.category_id &&
+      editingEvent.category_id !== editingEvent.initial_category_id
+    ) {
+      const { error: delCatError } = await supabase
+        .from("event_categories")
+        .delete()
+        .eq("event_id", editingEvent.id);
+
+      if (delCatError) {
+        setSavingEdit(false);
+        alert("Événement enregistré, mais impossible de réinitialiser la catégorie : " + delCatError.message);
+        return;
+      }
+
+      const { error: insCatError } = await supabase
+        .from("event_categories")
+        .insert({
+          event_id: editingEvent.id,
+          category_id: editingEvent.category_id,
+        });
+
+      if (insCatError) {
+        setSavingEdit(false);
+        alert("Événement enregistré, mais erreur lors de l'ajout de la catégorie : " + insCatError.message);
+        return;
+      }
+    }
+
+    setSavingEdit(false);
+    setEditingEvent(null);
+    loadAdminData();
   }
 
   async function handleCreateEvent(e: React.FormEvent) {
@@ -356,6 +387,25 @@ export default function AdminPage() {
                 onChange={(e) => setEditingEvent({ ...editingEvent, commune_name: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
               />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Catégorie</label>
+              <select
+                value={editingEvent.category_id ?? ""}
+                onChange={(e) =>
+                  setEditingEvent({
+                    ...editingEvent,
+                    category_id: e.target.value ? Number(e.target.value) : null,
+                  })
+                }
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="text-xs font-semibold text-slate-600 block mb-1">Nom du lieu / Salle</label>
@@ -721,106 +771,115 @@ export default function AdminPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {displayedEvents.map((ev) => (
-              <tr key={ev.id} className="hover:bg-slate-50/70">
-                <td className="p-4">
-                  <div className="flex items-center gap-2 font-semibold text-slate-900">
-                    <span>{ev.title}</span>
-                    {ev.manual_override && (
-                      <span
-                        title="Fiche verrouillée manuellement (protégée du cron)"
-                        className="inline-flex items-center text-amber-600"
-                      >
-                        <Lock className="w-3.5 h-3.5" />
-                      </span>
-                    )}
-                  </div>
-                  {ev.quality_alerts?.length > 0 && (
-                    <div className="flex items-center gap-1 text-xs text-amber-600 mt-1">
-                      <AlertTriangle className="w-3.5 h-3.5" />
-                      <span>Alertes : {ev.quality_alerts.join(", ")}</span>
+            {displayedEvents.map((ev) => {
+              const currentCategoryId =
+                ev.event_categories?.[0]?.categories?.id ?? categories[0]?.id ?? null;
+
+              return (
+                <tr key={ev.id} className="hover:bg-slate-50/70">
+                  <td className="p-4">
+                    <div className="flex items-center gap-2 font-semibold text-slate-900">
+                      <span>{ev.title}</span>
+                      {ev.manual_override && (
+                        <span
+                          title="Fiche verrouillée manuellement (protégée du cron)"
+                          className="inline-flex items-center text-amber-600"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                        </span>
+                      )}
                     </div>
-                  )}
-                </td>
-                <td className="p-4 text-slate-600">
-                  <div className="font-medium text-slate-800">{ev.commune_name}</div>
-                  <div className="text-xs">
-                    {ev.start_date} {ev.start_time ? `· ${ev.start_time.slice(0, 5)}` : ""}
-                  </div>
-                </td>
-                <td className="p-4">
-                  <span
-                    className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${
-                      ev.status === "published"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : ev.status === "to_verify"
-                        ? "bg-amber-100 text-amber-800"
-                        : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {ev.status}
-                  </span>
-                </td>
-                <td className="p-4">
-                  <div className="flex items-center justify-end gap-2">
-                    <button
-                      title="Modifier la fiche"
-                      onClick={() => {
-                        setShowCreateForm(false);
-                        setEditingEvent(ev);
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100"
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </button>
-                    <button
-                      title="Mettre à la une (À ne pas manquer)"
-                      onClick={() => toggleFeatured(ev.id, ev.is_featured)}
-                      className={`p-1.5 rounded-lg border ${
-                        ev.is_featured
-                          ? "bg-amber-50 border-amber-300 text-amber-600"
-                          : "border-slate-200 text-slate-400"
+                    {ev.quality_alerts?.length > 0 && (
+                      <div className="flex items-center gap-1 text-xs text-amber-600 mt-1">
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        <span>Alertes : {ev.quality_alerts.join(", ")}</span>
+                      </div>
+                    )}
+                  </td>
+                  <td className="p-4 text-slate-600">
+                    <div className="font-medium text-slate-800">{ev.commune_name}</div>
+                    <div className="text-xs">
+                      {ev.start_date} {ev.start_time ? `· ${ev.start_time.slice(0, 5)}` : ""}
+                    </div>
+                  </td>
+                  <td className="p-4">
+                    <span
+                      className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${
+                        ev.status === "published"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : ev.status === "to_verify"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-slate-100 text-slate-700"
                       }`}
                     >
-                      <Star className="w-4 h-4" />
-                    </button>
-                    {ev.status !== "published" && (
+                      {ev.status}
+                    </span>
+                  </td>
+                  <td className="p-4">
+                    <div className="flex items-center justify-end gap-2">
                       <button
-                        title="Valider et publier"
-                        onClick={() => updateStatus(ev.id, "published")}
-                        className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                        title="Modifier la fiche"
+                        onClick={() => {
+                          setShowCreateForm(false);
+                          setEditingEvent({
+                            ...ev,
+                            category_id: currentCategoryId,
+                            initial_category_id: currentCategoryId,
+                          });
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100"
                       >
-                        <CheckCircle2 className="w-4 h-4" />
+                        <Pencil className="w-4 h-4" />
                       </button>
-                    )}
-                    {ev.status === "published" && (
                       <button
-                        title="Repasser en vérification"
-                        onClick={() => updateStatus(ev.id, "to_verify")}
-                        className="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100"
+                        title="Mettre à la une (À ne pas manquer)"
+                        onClick={() => toggleFeatured(ev.id, ev.is_featured)}
+                        className={`p-1.5 rounded-lg border ${
+                          ev.is_featured
+                            ? "bg-amber-50 border-amber-300 text-amber-600"
+                            : "border-slate-200 text-slate-400"
+                        }`}
                       >
-                        <Eye className="w-4 h-4" />
+                        <Star className="w-4 h-4" />
                       </button>
-                    )}
-                    <button
-                      title="Marquer comme annulé"
-                      onClick={() => updateStatus(ev.id, "cancelled")}
-                      className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    >
-                      <XCircle className="w-4 h-4" />
-                    </button>
-                    <button
-                      title="Supprimer"
-                      onClick={() => deleteEvent(ev.id)}
-                      className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {ev.status !== "published" && (
+                        <button
+                          title="Valider et publier"
+                          onClick={() => updateStatus(ev.id, "published")}
+                          className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                        >
+                          <CheckCircle2 className="w-4 h-4" />
+                        </button>
+                      )}
+                      {ev.status === "published" && (
+                        <button
+                          title="Repasser en vérification"
+                          onClick={() => updateStatus(ev.id, "to_verify")}
+                          className="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                      )}
+                      <button
+                        title="Marquer comme annulé"
+                        onClick={() => updateStatus(ev.id, "cancelled")}
+                        className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      >
+                        <XCircle className="w-4 h-4" />
+                      </button>
+                      <button
+                        title="Supprimer"
+                        onClick={() => deleteEvent(ev.id)}
+                        className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
