@@ -11,9 +11,6 @@ export const metadata: Metadata = {
   title: "Sortir dans la Somme — Agenda des sorties et événements (80)",
   description:
     "Toutes les idées de sorties dans la Somme, au même endroit ! Marchés, réderies, festivals, patrimoine et balades nature d'Amiens à la Baie de Somme.",
-  export const metadata: Metadata = {
-  title: "Sortir dans la Somme — Agenda des sorties du 80",
-  description: "...",
   verification: {
     google: "_JZqGviYTb6rZVDThPKG3JfbbMaurKDmZCglxwhg-w4",
   },
