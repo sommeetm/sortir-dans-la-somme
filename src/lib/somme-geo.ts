@@ -155,3 +155,24 @@ export function downloadEventsIcs(
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+export async function reverseGeocodeFrance(
+  lat: number,
+  lng: number
+): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://api-adresse.data.gouv.fr/reverse/?lon=${lng}&lat=${lat}&limit=1`
+    );
+    if (!res.ok) return "Position actuelle";
+    const data = await res.json();
+    const feature = data?.features?.[0];
+    if (!feature) return "Position actuelle";
+
+    const props = feature.properties;
+    // Priorité : libellé complet (rue + ville), sinon nom de la commune
+    return props.label || props.city || "Position actuelle";
+  } catch {
+    return "Position actuelle";
+  }
+}
