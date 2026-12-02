@@ -15,6 +15,7 @@ import {
   Filter,
   ChevronDown,
   ChevronUp,
+  Compass,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import {
@@ -294,21 +295,30 @@ export default function CeWeekEndPage() {
               <ArrowLeft className="w-3.5 h-3.5" /> Tous les événements
             </Link>
 
-            <button
-              type="button"
-              onClick={handleShare}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition cursor-pointer"
-            >
-              {copiedUrl ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-300" /> Lien copié
-                </>
-              ) : (
-                <>
-                  <Share2 className="w-3.5 h-3.5" /> Partager cette sélection
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Link
+                href="/autour-de-moi"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 hover:bg-amber-500/30 text-xs font-semibold text-amber-200 transition"
+              >
+                <Compass className="w-3.5 h-3.5" /> Autour de chez moi
+              </Link>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition cursor-pointer"
+              >
+                {copiedUrl ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-300" /> Lien copié
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-3.5 h-3.5" /> Partager cette sélection
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
