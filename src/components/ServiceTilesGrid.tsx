@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import {
+  ArrowUpRight,
   Calendar,
-  ChevronRight,
   Compass,
   Dices,
   PlusCircle,
@@ -15,26 +15,49 @@ import { SOMME_SERVICE_TILES, SommeServiceTile, TileIconKey } from "@/lib/somme-
 function TileIcon({ icon }: { icon: TileIconKey }) {
   switch (icon) {
     case "sparkles":
-      return <Sparkles className="w-5 h-5" />;
+      return <Sparkles className="w-6 h-6" />;
     case "compass":
-      return <Compass className="w-5 h-5" />;
+      return <Compass className="w-6 h-6" />;
     case "umbrella":
-      return <Umbrella className="w-5 h-5" />;
+      return <Umbrella className="w-6 h-6" />;
     case "dices":
-      return <Dices className="w-5 h-5" />;
+      return <Dices className="w-6 h-6" />;
     case "calendar":
-      return <Calendar className="w-5 h-5" />;
+      return <Calendar className="w-6 h-6" />;
     case "plus":
-      return <PlusCircle className="w-5 h-5" />;
+      return <PlusCircle className="w-6 h-6" />;
   }
 }
 
-const TONE_CLASSES: Record<SommeServiceTile["tone"], string> = {
-  amber: "bg-amber-100 text-amber-800 border-amber-200",
-  sea: "bg-somme-sea/10 text-somme-sea border-somme-sea/20",
-  lagoon: "bg-sky-100 text-sky-900 border-sky-200",
-  emerald: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  slate: "bg-slate-100 text-slate-800 border-slate-200",
+const BENTO_STYLES: Record<
+  SommeServiceTile["tone"],
+  { card: string; iconBox: string; badge: string }
+> = {
+  amber: {
+    card: "bg-gradient-to-br from-amber-50/95 via-white to-orange-50/75 border-amber-200/80 hover:border-amber-400",
+    iconBox: "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm shadow-amber-500/25",
+    badge: "bg-amber-950 text-amber-200",
+  },
+  sea: {
+    card: "bg-gradient-to-br from-blue-50/95 via-white to-indigo-50/75 border-blue-200/80 hover:border-blue-400",
+    iconBox: "bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-600/25",
+    badge: "bg-slate-900 text-blue-200",
+  },
+  lagoon: {
+    card: "bg-gradient-to-br from-cyan-50/95 via-white to-sky-50/75 border-cyan-200/80 hover:border-cyan-400",
+    iconBox: "bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-sm shadow-cyan-500/25",
+    badge: "bg-cyan-950 text-cyan-200",
+  },
+  emerald: {
+    card: "bg-gradient-to-br from-emerald-50/95 via-white to-teal-50/75 border-emerald-200/80 hover:border-emerald-400",
+    iconBox: "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25",
+    badge: "bg-emerald-950 text-emerald-200",
+  },
+  slate: {
+    card: "bg-white/95 border-slate-200/90 hover:border-slate-400",
+    iconBox: "bg-slate-900 text-white shadow-sm",
+    badge: "bg-slate-100 text-slate-800 border border-slate-200",
+  },
 };
 
 export function ServiceTilesGrid({
@@ -43,38 +66,47 @@ export function ServiceTilesGrid({
   tiles?: SommeServiceTile[];
 }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-      {tiles.map((tile) => (
-        <Link
-          key={tile.id}
-          href={tile.href}
-          className="group bg-white rounded-2xl border border-somme-pebble hover:border-somme-sea p-4 sm:p-5 flex items-center gap-3.5 shadow-2xs hover:shadow-md transition active:scale-[0.99]"
-        >
-          <div
-            className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${
-              TONE_CLASSES[tile.tone]
-            }`}
-          >
-            <TileIcon icon={tile.icon} />
-          </div>
+    <div className="grid grid-cols-1 md:grid-cols-6 gap-4 sm:gap-5">
+      {tiles.map((tile, index) => {
+        const spanClass = index < 2 ? "md:col-span-3" : "md:col-span-2";
+        const style = BENTO_STYLES[tile.tone];
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-somme-sea transition leading-snug">
+        return (
+          <Link
+            key={tile.id}
+            href={tile.href}
+            className={`group relative overflow-hidden rounded-3xl border backdrop-blur-md p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] ${spanClass} ${style.card}`}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${style.iconBox}`}
+              >
+                <TileIcon icon={tile.icon} />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span
+                  className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${style.badge}`}
+                >
+                  {tile.badge}
+                </span>
+                <span className="w-8 h-8 rounded-full bg-white/90 border border-slate-200/80 flex items-center justify-center text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <h2 className="font-black text-lg sm:text-xl text-slate-950 tracking-tight leading-snug">
                 {tile.title}
               </h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF8F3] border border-somme-pebble text-slate-600">
-                {tile.badge}
-              </span>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                {tile.description}
+              </p>
             </div>
-            <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
-              {tile.description}
-            </p>
-          </div>
-
-          <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-somme-sea group-hover:translate-x-0.5 transition shrink-0" />
-        </Link>
-      ))}
+          </Link>
+        );
+      })}
     </div>
   );
 }
