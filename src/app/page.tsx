@@ -621,13 +621,23 @@ export default function HomePage() {
               </p>
             </div>
 
-            <Link
-              href="/proposer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition shrink-0 self-start md:self-auto"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              Proposer un événement
-            </Link>
+            <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start md:self-auto">
+              <Link
+                href="/ce-week-end"
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-somme-sea hover:bg-somme-lagoon active:scale-[0.99] text-white font-bold text-sm shadow-sm transition"
+              >
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                Ce week-end
+              </Link>
+
+              <Link
+                href="/proposer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition"
+              >
+                <Plus className="w-4 h-4 stroke-[2.5]" />
+                Proposer un événement
+              </Link>
+            </div>
           </div>
 
           {/* Barre de recherche et filtres */}
@@ -682,7 +692,6 @@ export default function HomePage() {
               { id: "all", label: "Tout l'agenda" },
               { id: "today", label: "Aujourd'hui" },
               { id: "tomorrow", label: "Demain" },
-              { id: "weekend", label: "Ce week-end" },
               { id: "week", label: "Cette semaine" },
               { id: "month", label: "Ce mois-ci" },
             ].map((tab) => (
@@ -699,6 +708,14 @@ export default function HomePage() {
                 {tab.label}
               </button>
             ))}
+
+            <Link
+              href="/ce-week-end"
+              className="px-4 py-2 rounded-full font-bold whitespace-nowrap bg-amber-100/90 text-amber-950 border border-amber-300 hover:bg-amber-200/80 transition inline-flex items-center gap-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              Sélection du week-end
+            </Link>
           </div>
         </div>
       </section>
