@@ -1,5 +1,5 @@
 "use client";
-import { ServiceHubBar } from "@/components/ServiceHubBar";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -15,7 +15,6 @@ import {
   Filter,
   ChevronDown,
   ChevronUp,
-  Compass,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import {
@@ -24,6 +23,7 @@ import {
   createEmptySectorGroups,
   fetchDynamicCommuneSectorMap,
 } from "@/lib/somme-sectors";
+import { ServiceHubBar } from "@/components/ServiceHubBar";
 
 interface WeekendEvent {
   id: string;
@@ -289,23 +289,29 @@ export default function CeWeekEndPage() {
         <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 space-y-5">
           <ServiceHubBar />
 
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={handleShare}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition cursor-pointer"
-          >
-            {copiedUrl ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-300" /> Lien copié
-              </>
-            ) : (
-              <>
-                <Share2 className="w-3.5 h-3.5" /> Partager cette sélection
-              </>
-            )}
-          </button>
-        </div>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-white transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Tous les événements
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition cursor-pointer"
+            >
+              {copiedUrl ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-300" /> Lien copié
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-3.5 h-3.5" /> Partager cette sélection
+                </>
+              )}
+            </button>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
