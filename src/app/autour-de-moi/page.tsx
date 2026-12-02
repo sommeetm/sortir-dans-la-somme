@@ -1,10 +1,7 @@
 "use client";
-import { downloadEventsIcs, haversineKm, reverseGeocodeFrance } from "@/lib/somme-geo";
-import { ServiceHubBar } from "@/components/ServiceHubBar";
+
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   Bookmark,
   BookmarkCheck,
   Calendar,
@@ -18,7 +15,6 @@ import {
   LocateFixed,
   Navigation,
   Share2,
-  Sparkles,
   Tag,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -28,7 +24,9 @@ import {
   downloadEventsIcs,
   estimateDriveMinutes,
   haversineKm,
+  reverseGeocodeFrance,
 } from "@/lib/somme-geo";
+import { ServiceHubBar } from "@/components/ServiceHubBar";
 
 interface RadarEvent {
   id: string;
@@ -191,7 +189,11 @@ export default function AutourDeMoiPage() {
       const rawOrigin = localStorage.getItem(STORAGE_ORIGIN_KEY);
       if (rawOrigin) {
         const parsed = JSON.parse(rawOrigin) as CommunePoint;
-        if (parsed?.name && Number.isFinite(parsed.lat) && Number.isFinite(parsed.lng)) {
+        if (
+          parsed?.name &&
+          Number.isFinite(parsed.lat) &&
+          Number.isFinite(parsed.lng)
+        ) {
           setOrigin(parsed);
           setCommuneQuery(parsed.name);
         }
@@ -304,18 +306,26 @@ export default function AutourDeMoiPage() {
     }
     setGeoLoading(true);
     setGeoError(null);
+    setCommuneQuery("Recherche de l'adresse...");
+
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const pt: CommunePoint = {
-          name: "Ma position actuelle",
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-        };
-        selectCommune(pt);
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const resolvedLabel = await reverseGeocodeFrance(latitude, longitude);
+        const finalLabel =
+          resolvedLabel === "Position actuelle"
+            ? "Ma position actuelle"
+            : resolvedLabel;
+        selectCommune({
+          name: finalLabel,
+          lat: latitude,
+          lng: longitude,
+        });
         setGeoLoading(false);
       },
       () => {
         setGeoLoading(false);
+        setCommuneQuery(origin.name);
         setGeoError(
           "Accès à la position refusé. Choisissez simplement votre commune ci-dessous."
         );
@@ -398,7 +408,9 @@ export default function AutourDeMoiPage() {
     if (savedEventsList.length === 0) return;
     const lines = savedEventsList.map((ev) => {
       const dateTxt = formatDateShort(ev.start_date, ev.end_date);
-      const timeTxt = ev.start_time ? ` (${ev.start_time.slice(0, 5).replace(":", "h")})` : "";
+      const timeTxt = ev.start_time
+        ? ` (${ev.start_time.slice(0, 5).replace(":", "h")})`
+        : "";
       return `• ${ev.title} — ${ev.commune_name} • ${dateTxt}${timeTxt}`;
     });
     const message = `Mes idées de sorties dans la Somme :\n\n${lines.join(
