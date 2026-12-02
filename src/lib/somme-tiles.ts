@@ -69,7 +69,7 @@ export const SOMME_SERVICE_TILES: SommeServiceTile[] = [
     shortMobileLabel: "Tout l'agenda",
     badge: "Catalogue",
     description: "Parcourir l'ensemble des événements publiés dans le département.",
-    href: "/agenda",
+    href: "/",
     icon: "calendar",
     tone: "slate",
   },
