@@ -13,6 +13,8 @@ import {
   Share2,
   Check,
   Filter,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import {
@@ -36,6 +38,7 @@ interface WeekendEvent {
   is_free: boolean;
   price_info: string | null;
   image_url: string | null;
+  official_url: string | null;
   source_url: string | null;
   event_categories?: Array<{
     categories: {
@@ -47,6 +50,48 @@ interface WeekendEvent {
 }
 
 type TargetRange = "this-weekend" | "next-weekend";
+
+function ExpandableDescription({
+  text,
+  threshold = 135,
+}: {
+  text: string;
+  threshold?: number;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const cleanText = text.trim();
+  if (!cleanText) return null;
+
+  const isLong = cleanText.length > threshold;
+
+  return (
+    <div>
+      <p
+        className={`text-xs text-slate-600 leading-relaxed whitespace-pre-line ${
+          expanded ? "" : "line-clamp-3"
+        }`}
+      >
+        {cleanText}
+      </p>
+
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+          className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-somme-sea hover:underline cursor-pointer"
+        >
+          <span>{expanded ? "Réduire" : "Lire la suite"}</span>
+          {expanded ? (
+            <ChevronUp className="w-3.5 h-3.5" />
+          ) : (
+            <ChevronDown className="w-3.5 h-3.5" />
+          )}
+        </button>
+      )}
+    </div>
+  );
+}
 
 function getLocalIsoDate(d = new Date()): string {
   const year = d.getFullYear();
@@ -174,6 +219,7 @@ export default function CeWeekEndPage() {
           is_free,
           price_info,
           image_url,
+          official_url,
           source_url,
           event_categories (
             categories ( id, slug, name )
@@ -400,7 +446,7 @@ export default function CeWeekEndPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
                   {list.map((ev) => {
                     const timeStr = formatTimeRange(ev.start_time, ev.end_time);
                     const dateBadge = formatEventDateBadge(
@@ -413,6 +459,7 @@ export default function CeWeekEndPage() {
                       ev.event_categories
                         ?.map((ec) => ec.categories?.name)
                         .filter(Boolean) || [];
+                    const infoUrl = ev.official_url || ev.source_url;
 
                     return (
                       <article
@@ -470,9 +517,7 @@ export default function CeWeekEndPage() {
                           )}
 
                           {ev.description && (
-                            <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
-                              {ev.description}
-                            </p>
+                            <ExpandableDescription text={ev.description} />
                           )}
 
                           {cats.length > 0 && (
@@ -496,9 +541,9 @@ export default function CeWeekEndPage() {
                                 : ev.price_info || "Voir infos"}
                             </span>
 
-                            {ev.source_url && (
+                            {infoUrl && (
                               <a
-                                href={ev.source_url}
+                                href={infoUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 text-xs font-bold text-somme-sea hover:underline shrink-0"
