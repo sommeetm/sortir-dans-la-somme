@@ -1,5 +1,5 @@
 "use client";
-import { ServiceHubBar } from "@/components/ServiceHubBar";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -10,14 +10,12 @@ import {
   CalendarPlus,
   Check,
   Clock,
-  Compass,
   Dices,
   ExternalLink,
   MapPin,
   Share2,
   Sparkles,
   Tag,
-  Umbrella,
   Wallet,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -27,6 +25,7 @@ import {
   fetchDynamicCommuneSectorMap,
 } from "@/lib/somme-sectors";
 import { downloadEventsIcs } from "@/lib/somme-geo";
+import { ServiceHubBar } from "@/components/ServiceHubBar";
 
 interface SurpriseEvent {
   id: string;
@@ -205,7 +204,6 @@ export default function SortieSurprisePage() {
     });
   }, [events, whenChoice, budgetCap, selectedSector, sectorMap]);
 
-  // Sélection automatique dès que les critères changent
   useEffect(() => {
     if (eligibleEvents.length === 0) {
       setPickedId(null);
@@ -290,6 +288,14 @@ export default function SortieSurprisePage() {
       <div className="bg-somme-sea text-white">
         <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10 space-y-5">
           <ServiceHubBar />
+
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-white transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Retour à l&apos;accueil
+            </Link>
           </div>
 
           <div>
