@@ -418,21 +418,7 @@ export default function AutourDeMoiPage() {
       {/* En-tête Radar */}
       <div className="bg-somme-sea text-white">
         <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 space-y-5">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-white transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> Retour à l&apos;accueil
-            </Link>
-
-            <Link
-              href="/ce-week-end"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Sélection ce week-end
-            </Link>
-          </div>
+          <ServiceHubBar />
 
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold mb-3">
