@@ -5,23 +5,17 @@ import { usePathname } from "next/navigation";
 import { LayoutGrid } from "lucide-react";
 import { SOMME_SERVICE_TILES } from "@/lib/somme-tiles";
 
-export function ServiceHubBar({
-  hubHref = "/",
-  hubLabel = "Tous les services",
-}: {
-  hubHref?: string;
-  hubLabel?: string;
-}) {
+export function ServiceHubBar() {
   const pathname = usePathname();
 
   return (
     <div className="flex items-center justify-between gap-3">
       <Link
-        href={hubHref}
+        href="/services"
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition shrink-0"
       >
         <LayoutGrid className="w-3.5 h-3.5 text-amber-300" />
-        <span>{hubLabel}</span>
+        <span>Tous les services</span>
       </Link>
 
       <nav
