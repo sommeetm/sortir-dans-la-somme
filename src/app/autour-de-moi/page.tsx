@@ -1,4 +1,5 @@
 "use client";
+import { downloadEventsIcs, haversineKm, reverseGeocodeFrance } from "@/lib/somme-geo";
 import { ServiceHubBar } from "@/components/ServiceHubBar";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
