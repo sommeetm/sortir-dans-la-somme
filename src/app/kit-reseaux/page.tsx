@@ -15,7 +15,12 @@ import {
   Square,
 } from "lucide-react";
 import { supabase, EventItem } from "@/lib/supabase";
-import { SECTORS, classifySector } from "@/lib/somme-sectors";
+import {
+  SECTORS,
+  classifySector,
+  createEmptySectorGroups,
+  fetchDynamicCommuneSectorMap,
+} from "@/lib/somme-sectors";
 
 type PostMode = "no-link" | "with-link";
 type TargetRange = "this-weekend" | "next-weekend";
@@ -97,6 +102,7 @@ function formatShortWhen(
 
 export default function KitReseauxPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [sectorMap, setSectorMap] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [targetRange, setTargetRange] = useState<TargetRange>("this-weekend");
   const [postMode, setPostMode] = useState<PostMode>("no-link");
@@ -110,6 +116,10 @@ export default function KitReseauxPage() {
     () => getWeekendDates(targetRange === "next-weekend" ? 1 : 0),
     [targetRange]
   );
+
+  useEffect(() => {
+    fetchDynamicCommuneSectorMap().then(setSectorMap);
+  }, []);
 
   useEffect(() => {
     async function loadWeekendEvents() {
@@ -158,18 +168,12 @@ export default function KitReseauxPage() {
 
   const generatedPost = useMemo(() => {
     const active = events.filter((ev) => selectedIds[String(ev.id)]);
-
-    const grouped: Record<string, EventItem[]> = {
-      littoral: [],
-      "ponthieu-vimeu": [],
-      amienois: [],
-      "santerre-haute-somme": [],
-      autres: [],
-    };
+    const grouped = createEmptySectorGroups<EventItem>();
 
     for (const ev of active) {
-      const sec = classifySector(ev.commune_name);
-      grouped[sec].push(ev);
+      const sec = classifySector(ev.commune_name, null, sectorMap);
+      const targetBucket = grouped[sec] ?? grouped.autres;
+      targetBucket.push(ev);
     }
 
     const lines: string[] = [];
@@ -227,7 +231,7 @@ export default function KitReseauxPage() {
     );
 
     return lines.join("\n");
-  }, [events, selectedIds, weekend, postMode]);
+  }, [events, selectedIds, weekend, postMode, sectorMap]);
 
   useEffect(() => {
     setCustomText(generatedPost);
