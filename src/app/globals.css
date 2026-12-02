@@ -5,6 +5,7 @@
 @import "leaflet/dist/leaflet.css";
 
 body {
-  background-color: #F6F3EC;
-  color: #1E293B;
+  background-color: #F5F5F7;
+  color: #0F172A;
+  -webkit-font-smoothing: antialiased;
 }
