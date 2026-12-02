@@ -38,7 +38,7 @@ export const SECTORS: SectorConfig[] = [
   },
   {
     id: "ponthieu-vimeu",
-    label: "Abbeville, Ponthieu-Vimeu & Nord",
+    label: "Ponthieu & Vimeu",
     emoji: "🌾",
     postalCodes: [
       "80100", // Abbeville
@@ -121,8 +121,8 @@ export const SECTORS: SectorConfig[] = [
     ],
   },
   {
-    id: "amienois",
-    label: "Amiens & Vallée de la Somme",
+    id: "amienois-val-de-somme",
+    label: "Amiens & Val de Somme",
     emoji: "🌿",
     postalCodes: [
       "80000", "80080", "80090", // Amiens
@@ -159,8 +159,8 @@ export const SECTORS: SectorConfig[] = [
     ],
   },
   {
-    id: "sud-somme",
-    label: "Sud de la Somme",
+    id: "val-de-noye-avre",
+    label: "Val de Noye & Avre",
     emoji: "🌳",
     postalCodes: [
       "80110", // Moreuil, Berteaucourt-lès-Thennes, Aubercourt, Demuin, Hangard, Ignaucourt, Mézières-en-Santerre, Thennes
@@ -252,19 +252,16 @@ export function classifySector(
 ): string {
   const norm = normalizeCommune(communeName);
 
-  // 1. Dictionnaire dynamique alimenté depuis la base Supabase
   if (dynamicMap && norm && dynamicMap[norm]) {
     return dynamicMap[norm];
   }
 
-  // 2. Correspondance directe sur les listes de communes de référence
   for (const sector of SECTORS) {
     if (sector.communes.some((c) => normalizeCommune(c) === norm)) {
       return sector.id;
     }
   }
 
-  // 3. Correspondance dynamique par code postal (couvre l'ensemble des 772 communes du 80)
   const cleanCp = String(postalCode || "").trim();
   if (cleanCp) {
     for (const sector of SECTORS) {
