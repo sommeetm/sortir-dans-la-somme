@@ -41,7 +41,6 @@ export const SECTORS: SectorConfig[] = [
       "Friaucourt",
       "Woignarue",
       "Ponthoile",
-      "Nouvion",
     ],
   },
   {
@@ -76,6 +75,8 @@ export const SECTORS: SectorConfig[] = [
       "Gamaches",
       "Saint-Riquier",
       "Crécy-en-Ponthieu",
+      "Nouvion",
+      "Nouvion-en-Ponthieu",
       "Doullens",
       "Long",
       "Maisnières",
