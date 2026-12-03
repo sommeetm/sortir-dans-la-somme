@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "Toutes les idées de sorties dans la Somme, au même endroit ! Marchés, réderies, festivals, patrimoine et balades nature d'Amiens à la Baie de Somme.",
   verification: {
-    google: "_JZqGviYTb6rZVDThPKG3JfbbMaurKDmZCglxwhg-w4",
+    google: "7u2h4GsglDdPAkCuoAa5sa3riQjx_7AYCAu-Y_o-xwg",
   },
   manifest: `/manifest.json`,
   appleWebApp: {
