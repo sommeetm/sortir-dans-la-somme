@@ -268,6 +268,8 @@ export default function ProposerEvenementPage() {
       const resolvedCommuneName = communeMatch?.name || commune.trim();
       const uploadedImageUrl = await uploadPosterIfNeeded(resolvedCommuneName);
 
+      const eventId = crypto.randomUUID();
+
       const slug = `${title
         .toLowerCase()
         .normalize("NFD")
@@ -279,39 +281,36 @@ export default function ProposerEvenementPage() {
         ? `${description.trim()}\n\nContact organisateur : ${organizerContact.trim()}`
         : description.trim();
 
-      const { data: created, error: insertError } = await supabase
-        .from("events")
-        .insert({
-          slug,
-          title: title.trim(),
-          description: finalDescription,
-          start_date: startDate,
-          end_date: endDate || startDate,
-          start_time: startTime ? `${startTime}:00` : null,
-          end_time: endTime ? `${endTime}:00` : null,
-          commune_insee: communeMatch?.code_insee || null,
-          commune_name: resolvedCommuneName,
-          venue_name: venueName.trim() || null,
-          address: address.trim() || null,
-          latitude: communeMatch?.latitude || null,
-          longitude: communeMatch?.longitude || null,
-          is_exact_location: false,
-          is_free: isFree === "true" ? true : isFree === "false" ? false : null,
-          price_info: priceInfo.trim() || null,
-          image_url: uploadedImageUrl,
-          status: "to_verify",
-          manual_override: false,
-        })
-        .select("id")
-        .single();
+      const { error: insertError } = await supabase.from("events").insert({
+        id: eventId,
+        slug,
+        title: title.trim(),
+        description: finalDescription,
+        start_date: startDate,
+        end_date: endDate || startDate,
+        start_time: startTime ? `${startTime}:00` : null,
+        end_time: endTime ? `${endTime}:00` : null,
+        commune_insee: communeMatch?.code_insee || null,
+        commune_name: resolvedCommuneName,
+        venue_name: venueName.trim() || null,
+        address: address.trim() || null,
+        latitude: communeMatch?.latitude || null,
+        longitude: communeMatch?.longitude || null,
+        is_exact_location: false,
+        is_free: isFree === "true" ? true : isFree === "false" ? false : null,
+        price_info: priceInfo.trim() || null,
+        image_url: uploadedImageUrl,
+        status: "to_verify",
+        manual_override: false,
+      });
 
-      if (insertError || !created) {
-        throw new Error(insertError?.message || "Impossible d'enregistrer l'événement.");
+      if (insertError) {
+        throw new Error(insertError.message || "Impossible d'enregistrer l'événement.");
       }
 
       if (categoryId) {
         await supabase.from("event_categories").insert({
-          event_id: created.id,
+          event_id: eventId,
           category_id: Number(categoryId),
         });
       }
@@ -391,7 +390,6 @@ export default function ProposerEvenementPage() {
 
   return (
     <div className="bg-gradient-to-b from-sky-100/70 via-[#FBF7EE] to-[#F6F3EC] min-h-full pb-12">
-      {/* Bandeau d'accueil chaleureux */}
       <section className="border-b border-somme-pebble/80 pt-7 pb-7 px-4">
         <div className="max-w-2xl mx-auto">
           <Link
@@ -426,7 +424,6 @@ export default function ProposerEvenementPage() {
       </section>
 
       <div className="max-w-2xl mx-auto px-4 mt-7 space-y-6">
-        {/* Encart de réassurance et pacte de visibilité */}
         <div className="bg-gradient-to-br from-sky-50 via-white to-amber-50/60 border border-somme-pebble rounded-3xl p-5 sm:p-6 shadow-xs space-y-4 text-sm">
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-somme-sea text-white flex items-center justify-center shrink-0 shadow-2xs">
@@ -479,7 +476,6 @@ export default function ProposerEvenementPage() {
           onSubmit={handleSubmit}
           className="bg-white p-6 sm:p-7 rounded-3xl border border-somme-pebble shadow-xs space-y-6 text-sm"
         >
-          {/* Champ honeypot caché aux humains */}
           <div
             aria-hidden="true"
             style={{
@@ -501,7 +497,6 @@ export default function ProposerEvenementPage() {
             />
           </div>
 
-          {/* Bloc 1 : L'essentiel */}
           <div className="space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-amber-500" /> L&apos;essentiel
@@ -558,7 +553,6 @@ export default function ProposerEvenementPage() {
             </div>
           </div>
 
-          {/* Bloc 2 : Dates et horaires */}
           <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-amber-500" /> Dates et horaires
@@ -616,7 +610,6 @@ export default function ProposerEvenementPage() {
             </div>
           </div>
 
-          {/* Bloc 3 : Lieu */}
           <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-somme-lagoon" /> Lieu du rendez-vous
@@ -653,7 +646,6 @@ export default function ProposerEvenementPage() {
             </div>
           </div>
 
-          {/* Bloc 4 : Tarif, affiche et présentation */}
           <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
               <Tag className="w-4 h-4 text-somme-marsh" /> Tarif, visuel et présentation
@@ -689,7 +681,6 @@ export default function ProposerEvenementPage() {
                 />
               </div>
 
-              {/* Champ d'upload d'affiche sécurisé */}
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Affiche ou visuel de l&apos;événement (optionnel • JPG, PNG, WEBP • 5 Mo max)
@@ -789,7 +780,6 @@ export default function ProposerEvenementPage() {
             </div>
           </div>
 
-          {/* Alerte en cas d'événement similaire déjà présent */}
           {similarEvents.length > 0 && (
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5">
               <div className="flex items-center gap-2 text-amber-900 font-semibold text-xs">
