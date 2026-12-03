@@ -94,7 +94,7 @@ function formatShortWhen(
     return "Sam. & Dim.";
   }
 
-  // Événement déjà en cours avant le week-end ou couvrant tout le week-end : pas besoin de le répéter
+  // Événement déjà en cours avant le week-end ou couvrant tout le week-end
   if (start < friStr && end >= friStr) {
     return null;
   }
@@ -182,8 +182,10 @@ export default function KitReseauxPage() {
     const grouped = createEmptySectorGroups<EventItem>();
 
     for (const ev of active) {
-      const sec = classifySector(ev.commune_name, null, sectorMap);
-      const targetBucket = grouped[sec] ?? grouped.autres;
+      const cp =
+        (ev as EventItem & { postal_code?: string | null }).postal_code ?? null;
+      const sec = classifySector(ev.commune_name, cp, sectorMap);
+      const targetBucket = grouped[sec] ?? grouped[SECTORS[0].id];
       targetBucket.push(ev);
     }
 
@@ -196,20 +198,12 @@ export default function KitReseauxPage() {
       "Associations, marchés, concerts, brocantes ou balades : voici notre sélection de sorties locales près de chez vous dans le 80 👇"
     );
 
-    const allSections: Array<{ id: string; title: string }> = [
-      ...SECTORS.map((s) => ({
-        id: s.id,
-        title: `${s.emoji} ${s.label.toUpperCase()}`,
-      })),
-      { id: "autres", title: "📌 AUTRES COMMUNES DE LA SOMME" },
-    ];
-
-    for (const section of allSections) {
-      const list = grouped[section.id];
+    for (const sector of SECTORS) {
+      const list = grouped[sector.id];
       if (!list || list.length === 0) continue;
 
       lines.push("");
-      lines.push(section.title);
+      lines.push(`${sector.emoji} ${sector.label.toUpperCase()}`);
       for (const ev of list) {
         const when = formatShortWhen(
           ev,
