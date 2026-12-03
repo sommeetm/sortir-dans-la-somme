@@ -204,7 +204,7 @@ export default function KitReseauxPage() {
     const grouped = createEmptySectorGroups<EventItem>();
 
     for (const ev of active) {
-      const sec = classifySector(ev.commune_name, null, sectorMap);
+      const sec = classifySector(ev.commune_name, null, sectorMap, ev.address);
       const targetBucket = grouped[sec] ?? grouped[SECTORS[0].id];
       targetBucket.push(ev);
     }
