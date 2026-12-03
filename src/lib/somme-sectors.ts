@@ -14,14 +14,14 @@ export const SECTORS: SectorConfig[] = [
     label: "Littoral & Baie de Somme",
     emoji: "🌊",
     postalCodes: [
-      "80120", // Rue, Fort-Mahon-Plage, Quend, Favières, Villers-sur-Authie
-      "80230", // Saint-Valery-sur-Somme, Brutelles, Lanchères, Pendé
-      "80350", // Mers-les-Bains
-      "80410", // Cayeux-sur-Mer
-      "80460", // Ault, Friaucourt, Woignarue
-      "80550", // Le Crotoy
-      "80860", // Noyelles-sur-Mer, Ponthoile, Nouvion
-      "80880", // Saint-Quentin-la-Motte-Croix-au-Bailly
+      "80120",
+      "80230",
+      "80350",
+      "80410",
+      "80460",
+      "80550",
+      "80860",
+      "80880",
     ],
     communes: [
       "Mers-les-Bains",
@@ -34,6 +34,14 @@ export const SECTORS: SectorConfig[] = [
       "Quend",
       "Le Crotoy",
       "Noyelles-sur-Mer",
+      "Favières",
+      "Villers-sur-Authie",
+      "Lanchères",
+      "Pendé",
+      "Friaucourt",
+      "Woignarue",
+      "Ponthoile",
+      "Nouvion",
     ],
   },
   {
@@ -41,27 +49,27 @@ export const SECTORS: SectorConfig[] = [
     label: "Ponthieu & Vimeu",
     emoji: "🌾",
     postalCodes: [
-      "80100", // Abbeville
-      "80130", // Friville-Escarbotin, Béthencourt-sur-Mer, Tully
-      "80132", // Buigny-Saint-Maclou, Caours, Drucat, Grand-Laviers, Huchenneville, Mareuil-Caubert, Neufmoulin, Vauchelles-les-Quesnoy
-      "80135", // Saint-Riquier, Millencourt-en-Ponthieu, Oneux
-      "80140", // Oisemont, Forceville-en-Vimeu, Saint-Maxent, Senarpont, Mouflières
-      "80150", // Crécy-en-Ponthieu, Fontaine-sur-Maye, Machiel, Machy, Vitz-sur-Authie
-      "80210", // Feuquières-en-Vimeu, Acheux-en-Vimeu, Chépy, Franleu, Mons-Boubert, Tours-en-Vimeu, Valines
-      "80220", // Gamaches, Bouillancourt-en-Séry, Maisnières, Tilloy-Floriville
-      "80270", // Airaines, Allery, Bettencourt-Rivière, Laleu, Métigny, Quesnoy-sur-Airaines
-      "80370", // Bernaville, Candas, Gorges, Maizicourt, Prouville
-      "80490", // Hallencourt, Bailleul, Citerne, Doudelainville, Frucourt, Huppy, Limeux, Liercourt, Sorel-en-Vimeu
-      "80510", // Long, Cocquerel, Fontaine-sur-Somme, Pont-Remy
-      "80520", // Woincourt, Dargnies, Embreville, Méneslies, Yzengremer
-      "80570", // Dargnies, Embreville
-      "80580", // Épagne-Épagnette, Eaucourt-sur-Somme, Bray-lès-Mareuil, Erondelle
-      "80600", // Doullens, Authieule, Beauquesne, Beauval, Bouquemaison, Gézaincourt, Lucheux, Terramesnil
-      "80690", // Ailly-le-Haut-Clocher, Brucamps, Ergnies, Francières, Gorenflos, Longvillers
-      "80750", // Candas
-      "80770", // Beauchamps
-      "80870", // Moyenneville, Béhen, Tœufles
-      "80960", // Saint-Blimont
+      "80100",
+      "80130",
+      "80132",
+      "80135",
+      "80140",
+      "80150",
+      "80210",
+      "80220",
+      "80270",
+      "80370",
+      "80490",
+      "80510",
+      "80520",
+      "80570",
+      "80580",
+      "80600",
+      "80690",
+      "80750",
+      "80770",
+      "80870",
+      "80960",
     ],
     communes: [
       "Abbeville",
@@ -71,6 +79,7 @@ export const SECTORS: SectorConfig[] = [
       "Doullens",
       "Long",
       "Maisnières",
+      "Maisnières-en-Vimeu",
       "Vitz-sur-Authie",
       "Friville-Escarbotin",
       "Feuquières-en-Vimeu",
@@ -82,6 +91,17 @@ export const SECTORS: SectorConfig[] = [
       "Beauval",
       "Beauquesne",
       "Pont-Remy",
+      "Bouillancourt-en-Séry",
+      "Beauchamps",
+      "Biencourt",
+      "Béthencourt-sur-Mer",
+      "Tully",
+      "Woincourt",
+      "Dargnies",
+      "Embreville",
+      "Saint-Blimont",
+      "Moyenneville",
+      "Candas",
     ],
   },
   {
@@ -89,13 +109,13 @@ export const SECTORS: SectorConfig[] = [
     label: "Val de Nièvre",
     emoji: "🏞️",
     postalCodes: [
-      "80310", // Hangest-sur-Somme, Bourdon, Yzeux, Belloy-sur-Somme, La Chaussée-Tirancourt, Picquigny, Crouy-Saint-Pierre
-      "80420", // Flixecourt, Ville-le-Marclet
-      "80610", // Bettencourt-Saint-Ouen, Saint-Ouen
-      "80620", // Domart-en-Ponthieu, Berteaucourt-les-Dames, Saint-Léger-lès-Domart, Franqueville, Lanches-Saint-Hilaire
-      "80650", // Vignacourt
-      "80670", // Canaples, Halloy-lès-Pernois, Pernois, Havernas, Bonneville, Fieffes-Montrelet
-      "80830", // L'Étoile, Bouchon, Condé-Folie
+      "80310",
+      "80420",
+      "80610",
+      "80620",
+      "80650",
+      "80670",
+      "80830",
     ],
     communes: [
       "Flixecourt",
@@ -118,6 +138,7 @@ export const SECTORS: SectorConfig[] = [
       "Picquigny",
       "La Chaussée-Tirancourt",
       "Crouy-Saint-Pierre",
+      "Belloy-sur-Somme",
     ],
   },
   {
@@ -125,16 +146,18 @@ export const SECTORS: SectorConfig[] = [
     label: "Amiens & Val de Somme",
     emoji: "🌿",
     postalCodes: [
-      "80000", "80080", "80090", // Amiens
-      "80260", // Poulainville, Allonville, Bertangles, Cardonnette, Coisy, Flesselles, Mirvaux, Molliens-au-Bois, Montonvillers, Naours, Pierregot, Rainneville, Rubempré, Saint-Gratien, Talmas, Villers-Bocage
-      "80330", // Longueau, Cagny
-      "80440", // Boves, Blangy-Tronville, Cottenchy, Dommartin, Fouencamps, Glisy, Hailles, Sains-en-Amiénois, Thézy-Glimont
-      "80450", // Camon, Lamotte-Brebière
-      "80470", // Ailly-sur-Somme, Argœuves, Breilly, Dreuil-lès-Amiens, Ferrières, Saint-Sauveur, Saveuse
-      "80480", // Salouël, Bacouel-sur-Selle, Dury, Pont-de-Metz, Saleux, Vers-sur-Selle
-      "80560", // Acheux-en-Amiénois, Authie, Bayencourt, Bertrancourt, Bus-lès-Artois, Coigneux, Colincamps, Courcelles-au-Bois, Englebelmer, Forceville, Harponville, Hédauville, Léalvillers, Louvencourt, Mailly-Maillet, Marieux, Puchevillers, Raincheval, Saint-Léger-lès-Authie, Toutencourt, Varennes, Vauchelles-lès-Authie
-      "80680", // Sains-en-Amiénois, Estrées-sur-Noye, Grattepanche, Hébécourt, Rumigny, Saint-Fuscien
-      "80800", // Corbie, Aubigny, Bonnay, Daours, Fouilloy, Franvillers, Hamelet, Heilly, Lahoussoye, Lamotte-Warfusée, Marcelcave, Méricourt-l'Abbé, Ribemont-sur-Ancre, Sailly-Laurette, Sailly-le-Sec, Treux, Vaire-sous-Corbie, Vaux-sur-Somme, Vecquemont, Villers-Bretonneux
+      "80000",
+      "80080",
+      "80090",
+      "80260",
+      "80330",
+      "80440",
+      "80450",
+      "80470",
+      "80480",
+      "80560",
+      "80680",
+      "80800",
     ],
     communes: [
       "Amiens",
@@ -156,6 +179,8 @@ export const SECTORS: SectorConfig[] = [
       "Saint-Fuscien",
       "Pont-de-Metz",
       "Saleux",
+      "Cagny",
+      "Flesselles",
     ],
   },
   {
@@ -163,14 +188,14 @@ export const SECTORS: SectorConfig[] = [
     label: "Val de Noye & Avre",
     emoji: "🌳",
     postalCodes: [
-      "80110", // Moreuil, Berteaucourt-lès-Thennes, Aubercourt, Demuin, Hangard, Ignaucourt, Mézières-en-Santerre, Thennes
-      "80160", // Conty, Essertaux, Flers-sur-Noye, Fransures, Lœuilly, Nampty, Ô-de-Selle, Plachy-Buyon, Prouzel
-      "80250", // Ailly-sur-Noye, Chaussoy-Epagny, Louvrechy, Mailly-Raineval, Quiry-le-Sec, Sourdon
-      "80290", // Poix-de-Picardie, Croixrault, Éplessier, Famechon, Moyencourt-lès-Poix
-      "80500", // Montdidier, Assainvillers, Ayencourt, Becquigny, Bouillancourt-la-Bataille, Boussicourt, Cantigny, Courtemanche, Davenescourt, Erches, Ételfay, Faverolles, Fescamps, Fignières, Fontaine-sous-Montdidier, Gratibus, Grivillers, Guerbigny, Hargicourt, Laboissière-en-Santerre, Lignières, Malpart, Marestmontiers, Marquivillers, Mesnil-Saint-Georges, Piennes-Onvillers, Remaugies, Rollot, Rubescourt, Villers-Tournelle, Warsy
-      "80540", // Molliens-Dreuil, Bovelles, Briquemesnil-Floxicourt, Camps-en-Amiénois, Cavillon, Clairy-Saulchoix, Creuse, Fluy, Guignemicourt, Oissy, Pissy, Revelles, Riencourt, Saisseval, Seux
-      "80640", // Hornoy-le-Bourg, Aumont, Beaucamps-le-Jeune, Beaucamps-le-Vieux, Brocourt, Lafresguimont-Saint-Martin, Liomer, Méricourt-en-Vimeu, Saint-Germain-sur-Bresle
-      "80710", // Quevauvillers, Courcelles-sous-Moyencourt, Fresnoy-au-Val
+      "80110",
+      "80160",
+      "80250",
+      "80290",
+      "80500",
+      "80540",
+      "80640",
+      "80710",
     ],
     communes: [
       "Conty",
@@ -195,18 +220,18 @@ export const SECTORS: SectorConfig[] = [
     label: "Santerre & Haute-Somme",
     emoji: "🌻",
     postalCodes: [
-      "80170", // Rosières-en-Santerre, Bayonvillers, Beaufort-en-Santerre, Caix, Chilly, Folies, Fouquescourt, Fransart, Guillaucourt, Hallu, Harbonnières, Maucourt, Méharicourt, Punchy, Rouvroy-en-Santerre, Vrély, Warvillers, Wiencourt-l'Équipée
-      "80190", // Nesle, Béthencourt-sur-Somme, Billancourt, Breuil, Cizancourt, Épénancourt, Falvy, Languevoisin-Quiquery, Licourt, Mesnil-Saint-Nicaise, Morchain, Moyencourt, Offoy, Pargny, Potte, Quiquery, Rouy-le-Grand, Rouy-le-Petit, Saint-Christ-Briost, Voyennes
-      "80200", // Péronne, Allaines, Barleux, Biaches, Bouvincourt-en-Vermandois, Brie, Buire-Courcelles, Bussu, Cartigny, Cléry-sur-Somme, Doingt, Estrées-Deniécourt, Feuillères, Flaucourt, Hancourt, Herbécourt, Mesnil-Bruntel, Mons-en-Chaussée, Poeuilly, Tincourt-Boucly, Villers-Carbonnel, Vraignes-en-Vermandois
-      "80240", // Roisel, Bernes, Driencourt, Épehy, Guyencourt-Saulcourt, Hervilly, Hesbécourt, Heudicourt, Liéramont, Longavesnes, Marquaix, Pœuilly, Ronssoy, Sorel, Templeux-la-Fosse, Templeux-le-Guérard, Villers-Faucon
-      "80300", // Albert, Aveluy, Bazentin, Bécordel-Bécourt, Bouzincourt, Buire-sur-l'Ancre, Carnoy-Mametz, Contalmaison, Courcelette, Dernancourt, Fricourt, Grandcourt, Irles, Laviéville, Méaulte, Mesnil-Martinsart, Millencourt, Miraumont, Ovillers-la-Boisselle, Pozières, Pys, Senlis-le-Sec, Thiepval, Ville-sur-Ancre
-      "80320", // Chaulnes, Ablaincourt-Pressoir, Berny-en-Santerre, Fresnes-Mazancourt, Hyencourt-le-Grand, Lihons, Marchélepot-Misery, Omiécourt, Pertain, Puzeaux, Vermandovillers
-      "80340", // Bray-sur-Somme, Cappy, Chuignes, Chuignolles, Éclusier-Vaux, Étinehem-Méricourt, Fontaine-lès-Cappy, Frise, La Neuville-lès-Bray, Morcourt, Proyart, Suzanne
-      "80360", // Combles, Bouchavesnes-Bergen, Cléry-sur-Somme, Curlu, Équancourt, Fins, Flers, Ginchy, Gueudecourt, Guillemont, Hardecourt-aux-Bois, Hem-Monacu, Lesbœufs, Longueval, Maricourt, Maurepas, Moislains, Montauban-de-Picardie, Rancourt, Sailly-Saillisel
-      "80400", // Ham, Athies, Brouchy, Croix-Moligneaux, Douilly, Ennemain, Eppeville, Esmery-Hallon, Hombleux, Matigny, Monchy-Lagache, Muille-Villette, Quivières, Sancourt, Ugny-l'Équipée, Villecourt, Y
-      "80700", // Roye, Andechy, Armancourt, Balâtre, Beuvraignes, Biarre, Carrépuis, Champien, Crémery, Cressy-Omencourt, Damery, Dancourt-Popincourt, L'Échelle-Saint-Aurin, Ercheu, Étalon, Fonches-Fonchette, Fresnoy-lès-Roye, Goyencourt, Gruny, Hattencourt, Herly, Laucourt, Liancourt-Fosse, Marché-Allouarde, Moyencourt, Parvillers-le-Quesnoy, Rethonvillers, Roiglise, Saint-Mard, Tilloloy, Verpillières, Villers-lès-Roye
-      "80740", // Épehy, Ronssoy
-      "80910", // Arvillers, Bouchoir, Erches, Folies, Hangest-en-Santerre, Le Quesnel
+      "80170",
+      "80190",
+      "80200",
+      "80240",
+      "80300",
+      "80320",
+      "80340",
+      "80360",
+      "80400",
+      "80700",
+      "80740",
+      "80910",
     ],
     communes: [
       "Péronne",
@@ -223,9 +248,15 @@ export const SECTORS: SectorConfig[] = [
       "Combles",
       "Roisel",
       "Épehy",
+      "Moislains",
+      "Cléry-sur-Somme",
+      "Cappy",
+      "Flers",
     ],
   },
 ];
+
+const DEFAULT_SECTOR_ID = "amienois-val-de-somme";
 
 export function normalizeCommune(name: string): string {
   return String(name || "")
@@ -238,7 +269,7 @@ export function normalizeCommune(name: string): string {
 }
 
 export function createEmptySectorGroups<T>(): Record<string, T[]> {
-  const groups: Record<string, T[]> = { autres: [] };
+  const groups: Record<string, T[]> = {};
   for (const s of SECTORS) {
     groups[s.id] = [];
   }
@@ -271,7 +302,7 @@ export function classifySector(
     }
   }
 
-  return "autres";
+  return DEFAULT_SECTOR_ID;
 }
 
 export async function fetchDynamicCommuneSectorMap(): Promise<
