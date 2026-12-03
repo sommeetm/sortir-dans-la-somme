@@ -83,15 +83,26 @@ function formatShortWhen(
   satStr: string,
   sunStr: string
 ): string {
+  const start = ev.start_date;
   const end = ev.end_date || ev.start_date;
-  if (ev.start_date === friStr && end === friStr) return "Ven.";
-  if (ev.start_date === satStr && end === satStr) return "Sam.";
-  if (ev.start_date === sunStr && end === sunStr) return "Dim.";
-  if (ev.start_date <= satStr && end >= sunStr && ev.start_date >= friStr) {
+
+  if (start === friStr && end === friStr) return "Ven.";
+  if (start === satStr && end === satStr) return "Sam.";
+  if (start === sunStr && end === sunStr) return "Dim.";
+
+  if (start === satStr && end >= sunStr) {
     return "Sam. & Dim.";
   }
 
-  const [y, m, d] = ev.start_date.split("-").map(Number);
+  // Événement déjà en cours avant le week-end ou couvrant tout le week-end
+  if (start < friStr && end >= friStr) {
+    return "Ce week-end";
+  }
+  if (start <= friStr && end >= sunStr) {
+    return "Ce week-end";
+  }
+
+  const [y, m, d] = start.split("-").map(Number);
   const dt = new Date(y, (m || 1) - 1, d || 1);
   return dt.toLocaleDateString("fr-FR", {
     weekday: "short",
