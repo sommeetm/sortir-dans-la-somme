@@ -12,9 +12,7 @@ export default function MapNavLink() {
       return;
     }
 
-    const basePath =
-      process.env.NODE_ENV === "production" ? "/sortir-dans-la-somme" : "";
-    window.location.assign(`${basePath}/#carte`);
+    window.location.assign("/#carte");
   };
 
   return (
