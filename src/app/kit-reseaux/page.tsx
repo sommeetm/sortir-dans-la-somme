@@ -25,6 +25,28 @@ import {
 type PostMode = "no-link" | "with-link";
 type TargetRange = "this-weekend" | "next-weekend";
 
+function toFacebookBold(text: string): string {
+  return Array.from(text)
+    .map((char) => {
+      const code = char.codePointAt(0)!;
+      // A-Z -> Mathematical Sans-Serif Bold Capital (U+1D5D4)
+      if (code >= 65 && code <= 90) {
+        return String.fromCodePoint(0x1d5d4 + (code - 65));
+      }
+      // a-z -> Mathematical Sans-Serif Bold Small (U+1D5EE)
+      if (code >= 97 && code <= 122) {
+        return String.fromCodePoint(0x1d5ee + (code - 97));
+      }
+      // 0-9 -> Mathematical Sans-Serif Bold Digits (U+1D7EC)
+      if (code >= 48 && code <= 57) {
+        return String.fromCodePoint(0x1d7ec + (code - 48));
+      }
+      // Conserve les accents (é, è, à, ç...), espaces et ponctuations tels quels
+      return char;
+    })
+    .join("");
+}
+
 function getLocalIsoDate(d = new Date()): string {
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, "0");
@@ -182,20 +204,20 @@ export default function KitReseauxPage() {
     const grouped = createEmptySectorGroups<EventItem>();
 
     for (const ev of active) {
-      const cp =
-        (ev as EventItem & { postal_code?: string | null }).postal_code ?? null;
-      const sec = classifySector(ev.commune_name, cp, sectorMap);
+      const sec = classifySector(ev.commune_name, null, sectorMap);
       const targetBucket = grouped[sec] ?? grouped[SECTORS[0].id];
       targetBucket.push(ev);
     }
 
     const lines: string[] = [];
     lines.push(
-      `📍 QUE FAIRE DANS LA SOMME CE WEEK-END ? (${weekend.labelRange})`
+      `📍 ${toFacebookBold(
+        "LES IDÉES SORTIES DE CE WEEK-END DANS LA SOMME"
+      )} (${weekend.labelRange})`
     );
     lines.push("");
     lines.push(
-      "Associations, marchés, concerts, brocantes ou balades : voici notre sélection de sorties locales près de chez vous dans le 80 👇"
+      "Associations, marchés, concerts, brocantes ou balades : voici notre sélection de sorties locales près de chez vous dans la Somme 👇"
     );
 
     for (const sector of SECTORS) {
@@ -212,8 +234,9 @@ export default function KitReseauxPage() {
           weekend.sunStr
         );
         const whenPart = when ? ` (${when})` : "";
+        const boldTitle = toFacebookBold(ev.title.trim());
         const freeTag = ev.is_free ? " • Gratuit" : "";
-        lines.push(`• ${ev.commune_name}${whenPart} : ${ev.title}${freeTag}`);
+        lines.push(`• ${ev.commune_name}${whenPart} : ${boldTitle}${freeTag}`);
       }
     }
 
@@ -223,7 +246,7 @@ export default function KitReseauxPage() {
         "🔎 Horaires complets, adresses précises, carte interactive et détails : retrouvez tout l’agenda « Sortir dans la Somme » via le lien épinglé en haut de notre page !"
       );
       lines.push(
-        "📣 Vous organisez un événement associatif ou communal dans le 80 ? Signalez-le gratuitement sur l’agenda !"
+        "📣 Vous organisez un événement associatif ou communal dans la Somme ? Signalez-le gratuitement sur l’agenda !"
       );
     } else {
       lines.push(
@@ -233,7 +256,7 @@ export default function KitReseauxPage() {
 
     lines.push("");
     lines.push(
-      "#Somme #SortirDansLaSomme #SommeEntreTerreEtMer #HautsDeFrance #VieLocale #80"
+      "#Somme #SortirDansLaSomme #SommeEntreTerreEtMer #HautsDeFrance #VieLocale"
     );
 
     return lines.join("\n");
