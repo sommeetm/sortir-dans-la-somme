@@ -143,7 +143,7 @@ export default function KitReseauxPage() {
   const [customText, setCustomText] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const siteUrl = "https://sommeetm.github.io/sortir-dans-la-somme/";
+  const siteUrl = "https://sortirdanslasomme.toutpres.org/";
 
   const weekend = useMemo(
     () => getWeekendDates(targetRange === "next-weekend" ? 1 : 0),
