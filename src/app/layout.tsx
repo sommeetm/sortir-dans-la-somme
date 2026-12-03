@@ -6,6 +6,7 @@ import { ShieldCheck, Smartphone } from "lucide-react";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("[https://sortir-dans-la-somme.toutpres.org](https://sortir-dans-la-somme.toutpres.org)"),
   title: "Sortir dans la Somme — Agenda des sorties et événements (80)",
   description:
     "Toutes les idées de sorties dans la Somme, au même endroit ! Marchés, réderies, festivals, patrimoine et balades nature d'Amiens à la Baie de Somme.",
