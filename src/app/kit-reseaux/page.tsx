@@ -82,7 +82,7 @@ function formatShortWhen(
   friStr: string,
   satStr: string,
   sunStr: string
-): string {
+): string | null {
   const start = ev.start_date;
   const end = ev.end_date || ev.start_date;
 
@@ -94,12 +94,12 @@ function formatShortWhen(
     return "Sam. & Dim.";
   }
 
-  // Événement déjà en cours avant le week-end ou couvrant tout le week-end
+  // Événement déjà en cours avant le week-end ou couvrant tout le week-end : pas besoin de le répéter
   if (start < friStr && end >= friStr) {
-    return "Ce week-end";
+    return null;
   }
   if (start <= friStr && end >= sunStr) {
-    return "Ce week-end";
+    return null;
   }
 
   const [y, m, d] = start.split("-").map(Number);
@@ -217,8 +217,9 @@ export default function KitReseauxPage() {
           weekend.satStr,
           weekend.sunStr
         );
+        const whenPart = when ? ` (${when})` : "";
         const freeTag = ev.is_free ? " • Gratuit" : "";
-        lines.push(`• ${ev.commune_name} (${when}) : ${ev.title}${freeTag}`);
+        lines.push(`• ${ev.commune_name}${whenPart} : ${ev.title}${freeTag}`);
       }
     }
 
