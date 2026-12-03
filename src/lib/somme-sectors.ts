@@ -269,6 +269,15 @@ export function normalizeCommune(name: string): string {
     .trim();
 }
 
+export function extractSommePostalCode(...texts: Array<string | null | undefined>): string | null {
+  for (const t of texts) {
+    if (!t) continue;
+    const match = String(t).match(/\b(80\d{3})\b/);
+    if (match) return match[1];
+  }
+  return null;
+}
+
 export function createEmptySectorGroups<T>(): Record<string, T[]> {
   const groups: Record<string, T[]> = {};
   for (const s of SECTORS) {
@@ -280,21 +289,25 @@ export function createEmptySectorGroups<T>(): Record<string, T[]> {
 export function classifySector(
   communeName: string,
   postalCode?: string | null,
-  dynamicMap?: Record<string, string>
+  dynamicMap?: Record<string, string>,
+  address?: string | null
 ): string {
   const norm = normalizeCommune(communeName);
 
+  // 1. Priorité à la table dynamique Supabase (si la commune y est enregistrée)
   if (dynamicMap && norm && dynamicMap[norm]) {
     return dynamicMap[norm];
   }
 
+  // 2. Correspondance exacte sur les communes listées (gère les exceptions de CP)
   for (const sector of SECTORS) {
     if (sector.communes.some((c) => normalizeCommune(c) === norm)) {
       return sector.id;
     }
   }
 
-  const cleanCp = String(postalCode || "").trim();
+  // 3. Extraction automatique du code postal 80xxx (colonne, adresse ou nom)
+  const cleanCp = extractSommePostalCode(postalCode, address, communeName);
   if (cleanCp) {
     for (const sector of SECTORS) {
       if (sector.postalCodes.includes(cleanCp)) {
@@ -321,10 +334,11 @@ export async function fetchDynamicCommuneSectorMap(): Promise<
     const rawCp = String(
       row.postal_code ?? row.code_postal ?? row.cp ?? ""
     ).trim();
+    const explicitSector = String(row.sector_id ?? row.secteur ?? "").trim();
 
     if (!rawName) continue;
     const norm = normalizeCommune(rawName);
-    map[norm] = classifySector(rawName, rawCp);
+    map[norm] = explicitSector || classifySector(rawName, rawCp);
   }
   return map;
 }
