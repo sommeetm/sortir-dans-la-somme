@@ -280,7 +280,6 @@ function getLinkedCategory(
   return rel;
 }
 
-// Règles ciblées (uniquement sur le titre + début de description) quand event_categories est vide
 const STRICT_CATEGORY_RULES: Array<{
   matchAny: string[];
   titleOrLeadRegex: RegExp;
@@ -375,8 +374,6 @@ export default function HomePage() {
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
 
   const eventsSectionRef = useRef<HTMLElement | null>(null);
-
-  const basePath = process.env.NODE_ENV === "production" ? "/sortir-dans-la-somme" : "";
 
   const handleSelectCategory = (nextCategory: string) => {
     setSelectedCategory(nextCategory);
@@ -600,7 +597,6 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero lumineux Baie de Somme */}
       <section className="bg-gradient-to-b from-sky-100/80 via-[#FBF7EE] to-[#F6F3EC] border-b border-somme-pebble/80 text-slate-900 pt-8 pb-8 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
@@ -640,7 +636,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Barre de recherche et filtres */}
           <div className="mt-6 bg-white rounded-2xl p-3 shadow-sm border border-somme-pebble text-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <div className="sm:col-span-5 flex items-center gap-2 px-3 py-2.5 bg-[#FAF8F3] rounded-xl border border-somme-pebble/70 focus-within:border-somme-lagoon focus-within:bg-white transition">
               <Search className="w-4 h-4 text-somme-lagoon shrink-0" />
@@ -686,7 +681,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Puces de filtres rapides (défilantes sur mobile) */}
           <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs">
             {[
               { id: "all", label: "Tout l'agenda" },
@@ -868,7 +862,7 @@ export default function HomePage() {
               Cliquez sur un marqueur pour découvrir l’événement et accéder à sa fiche complète.
             </p>
           </div>
-          <EventMap events={filteredEvents} basePath={basePath} />
+          <EventMap events={filteredEvents} />
         </section>
       </div>
     </div>
