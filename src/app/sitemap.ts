@@ -3,8 +3,14 @@ import { SOMME_SERVICE_TILES } from "@/lib/somme-tiles";
 
 export const dynamic = "force-static";
 
+function normalizeWithTrailingSlash(path: string): string {
+  if (!path || path === "/") return "/";
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return clean.endsWith("/") ? clean : `${clean}/`;
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://sommeetm.github.io/sortir-dans-la-somme";
+  const baseUrl = "https://sortirdanslasomme.toutpres.org";
   const lastModified = new Date();
 
   const fixedRoutes: MetadataRoute.Sitemap = [
@@ -15,41 +21,49 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${baseUrl}/services`,
+      url: `${baseUrl}/services/`,
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/carte`,
+      url: `${baseUrl}/carte/`,
       lastModified,
       changeFrequency: "daily",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/proposer`,
+      url: `${baseUrl}/proposer/`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/installer`,
+      url: `${baseUrl}/installer/`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.5,
     },
   ];
 
-  const existingPaths = new Set(["/", "/services", "/carte", "/proposer", "/installer"]);
+  const existingPaths = new Set([
+    "/",
+    "/services/",
+    "/carte/",
+    "/proposer/",
+    "/installer/",
+  ]);
 
-  const serviceTileRoutes: MetadataRoute.Sitemap = SOMME_SERVICE_TILES.filter(
-    (tile) => !existingPaths.has(tile.href)
-  ).map((tile) => ({
-    url: `${baseUrl}${tile.href}`,
-    lastModified,
-    changeFrequency: "daily",
-    priority: 0.85,
-  }));
+  const serviceTileRoutes: MetadataRoute.Sitemap = SOMME_SERVICE_TILES.map(
+    (tile) => normalizeWithTrailingSlash(tile.href)
+  )
+    .filter((href) => !existingPaths.has(href))
+    .map((href) => ({
+      url: `${baseUrl}${href}`,
+      lastModified,
+      changeFrequency: "daily",
+      priority: 0.85,
+    }));
 
   return [...fixedRoutes, ...serviceTileRoutes];
 }
