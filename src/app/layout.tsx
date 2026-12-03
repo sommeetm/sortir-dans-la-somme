@@ -5,8 +5,6 @@ import Script from "next/script";
 import { ShieldCheck, Smartphone } from "lucide-react";
 import "./globals.css";
 
-const basePath = process.env.NODE_ENV === "production" ? "/sortir-dans-la-somme" : "";
-
 export const metadata: Metadata = {
   title: "Sortir dans la Somme — Agenda des sorties et événements (80)",
   description:
@@ -14,17 +12,17 @@ export const metadata: Metadata = {
   verification: {
     google: "_JZqGviYTb6rZVDThPKG3JfbbMaurKDmZCglxwhg-w4",
   },
-  manifest: `${basePath}/manifest.json`,
+  manifest: `/manifest.json`,
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "Sortir 80",
   },
   icons: [
-    { rel: "icon", url: `${basePath}/favicon.ico` },
-    { rel: "apple-touch-icon", url: `${basePath}/icon-192.png`, sizes: "192x192" },
-    { rel: "icon", url: `${basePath}/icon-192.png`, sizes: "192x192" },
-    { rel: "icon", url: `${basePath}/icon-512.png`, sizes: "512x512" },
+    { rel: "icon", url: `/favicon.ico` },
+    { rel: "apple-touch-icon", url: `/icon-192.png`, sizes: "192x192" },
+    { rel: "icon", url: `/icon-192.png`, sizes: "192x192" },
+    { rel: "icon", url: `/icon-512.png`, sizes: "512x512" },
   ],
   openGraph: {
     title: "Sortir dans la Somme",
@@ -47,7 +45,7 @@ export default function RootLayout({
             <Link href="/" className="flex items-center gap-3 group">
               <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-white ring-2 ring-white/80 shadow-sm shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                 <img
-                  src={`${basePath}/logo-somme-terre-mer.jpg`}
+                  src={`/logo-somme-terre-mer.jpg`}
                   alt="Logo Somme, entre Terre & Mer"
                   className="w-full h-full object-cover scale-[1.06]"
                 />
