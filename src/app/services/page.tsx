@@ -88,7 +88,7 @@ export default function ServicesHubPage() {
           </div>
 
           <Link
-            href="/"
+            href="/proposer/"
             className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold text-center transition shrink-0 shadow-sm"
           >
             Proposer un événement
