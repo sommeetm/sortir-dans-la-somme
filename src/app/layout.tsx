@@ -6,7 +6,7 @@ import { ShieldCheck, Smartphone } from "lucide-react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sortir-dans-la-somme.toutpres.org"),
+  metadataBase: new URL("https://sortirdanslasomme.toutpres.org"),
   title: "Sortir dans la Somme — Agenda des sorties et événements (80)",
   description:
     "Toutes les idées de sorties dans la Somme, au même endroit ! Marchés, réderies, festivals, patrimoine et balades nature d'Amiens à la Baie de Somme.",
@@ -66,14 +66,14 @@ export default function RootLayout({
                 Agenda
               </Link>
               <Link
-                href="/proposer"
+                href="/proposer/"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition"
               >
                 Proposer un événement
               </Link>
               <MapNavLink />
               <Link
-                href="/admin"
+                href="/admin/"
                 className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition"
               >
                 <ShieldCheck className="w-3.5 h-3.5" /> Admin
@@ -101,7 +101,7 @@ export default function RootLayout({
             </div>
             <div className="flex flex-col sm:items-end gap-2.5 text-xs text-slate-400">
               <Link
-                href="/installer"
+                href="/installer/"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-sky-200 border border-slate-700 font-medium transition"
               >
                 <Smartphone className="w-3.5 h-3.5" />
