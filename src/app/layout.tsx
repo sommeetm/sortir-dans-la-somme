@@ -2,7 +2,7 @@ import MapNavLink from "@/components/MapNavLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { ShieldCheck, Smartphone } from "lucide-react";
+import { CloudRain, Compass, Sparkles, Smartphone } from "lucide-react";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -61,19 +61,38 @@ export default function RootLayout({
               </div>
             </Link>
 
-            <nav className="flex items-center gap-4 text-sm font-medium">
-              <Link href="/" className="hover:text-sky-200 transition">
+            <nav className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 text-sm font-medium">
+              <Link href="/" className="hover:text-sky-200 transition px-1.5 py-1">
                 Agenda
               </Link>
               <Link
-                href="/proposer/"
+                href="/autour-de-moi/"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition"
+              >
+                <Compass className="w-4 h-4 text-sky-200" />
+                Autour de moi
+              </Link>
+              <Link
+                href="/plan-b-meteo/"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition"
+              >
+                <CloudRain className="w-4 h-4 text-sky-200" />
+                Plan B météo
+              </Link>
+              <Link
+                href="/sortie-surprise/"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition"
+              >
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                Sortie surprise
+              </Link>
+              <Link
+                href="/proposer/"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition shadow-2xs"
               >
                 Proposer un événement
               </Link>
               <MapNavLink />
-              
-              
             </nav>
           </div>
         </header>
