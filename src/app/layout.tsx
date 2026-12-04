@@ -72,12 +72,8 @@ export default function RootLayout({
                 Proposer un événement
               </Link>
               <MapNavLink />
-              <Link
-                href="/admin/"
-                className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" /> Admin
-              </Link>
+              
+              
             </nav>
           </div>
         </header>
