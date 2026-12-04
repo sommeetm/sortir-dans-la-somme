@@ -626,13 +626,7 @@ export default function HomePage() {
                 Sortir ce week-end
               </Link>
 
-              <Link
-                href="/proposer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition"
-              >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
-                Proposer un événement
-              </Link>
+              
             </div>
           </div>
 
