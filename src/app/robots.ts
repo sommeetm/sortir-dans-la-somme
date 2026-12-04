@@ -7,8 +7,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: "/admin",
+      disallow: ["/admin", "/admin/"],
     },
-    sitemap: "https://sommeetm.github.io/sortir-dans-la-somme/sitemap.xml",
+    sitemap: "https://sortirdanslasomme.toutpres.org/sitemap.xml",
   };
 }
