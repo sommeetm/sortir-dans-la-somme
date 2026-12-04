@@ -13,6 +13,7 @@ import {
   Pencil,
   Lock,
   Search,
+  Network,
 } from "lucide-react";
 import { supabase, EventStatus } from "@/lib/supabase";
 
@@ -321,7 +322,13 @@ export default function AdminPage() {
           <p className="text-sm text-slate-500">Gestion des sorties, contrôles de fiabilité et publication</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href="/kit-reseau/"
+            className="inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 font-semibold px-3.5 py-2 rounded-xl text-sm hover:bg-slate-50 transition"
+          >
+            <Network className="w-4 h-4" /> Kit réseau
+          </a>
           <button
             onClick={() => {
               setEditingEvent(null);
