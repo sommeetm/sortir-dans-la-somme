@@ -324,7 +324,7 @@ export default function AdminPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           <a
-            href="/kit-reseau/"
+            href="/kit-reseaux/"
             className="inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 font-semibold px-3.5 py-2 rounded-xl text-sm hover:bg-slate-50 transition"
           >
             <Network className="w-4 h-4" /> Kit réseau
