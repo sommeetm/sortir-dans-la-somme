@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { EventItem } from "@/lib/supabase";
 
@@ -10,6 +10,52 @@ interface EventMapProps {
   singleEventMode?: boolean;
 }
 
+const communeCoordsCache = new Map<string, [number, number] | null>();
+
+function normalizeCommuneName(raw?: string): string {
+  if (!raw) return "";
+  return raw
+    .replace(/\([^)]*\)/g, "")
+    .replace(/\b(cedex|somme|80)\b/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function resolveCommuneCoords(communeName?: string): Promise<[number, number] | null> {
+  const cleaned = normalizeCommuneName(communeName);
+  if (!cleaned) return null;
+
+  const key = cleaned.toLowerCase();
+  if (communeCoordsCache.has(key)) {
+    return communeCoordsCache.get(key) ?? null;
+  }
+
+  try {
+    const url = `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(
+      cleaned
+    )}&codeDepartement=80&fields=nom,centre&boost=population&limit=3`;
+    const res = await fetch(url);
+    if (!res.ok) {
+      communeCoordsCache.set(key, null);
+      return null;
+    }
+    const list: Array<{ nom?: string; centre?: { coordinates?: [number, number] } }> =
+      await res.json();
+    const coords = list[0]?.centre?.coordinates;
+    if (Array.isArray(coords) && coords.length === 2) {
+      // geo.api.gouv.fr renvoie [lon, lat] -> Leaflet attend [lat, lon]
+      const latLon: [number, number] = [coords[1], coords[0]];
+      communeCoordsCache.set(key, latLon);
+      return latLon;
+    }
+  } catch {
+    // ignore
+  }
+
+  communeCoordsCache.set(key, null);
+  return null;
+}
+
 export default function EventMap({
   events,
   basePath = "",
@@ -17,11 +63,45 @@ export default function EventMap({
 }: EventMapProps) {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<L.Map | null>(null);
+  const [resolvedEvents, setResolvedEvents] = useState<EventItem[]>(events);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function hydrateMissingCoords() {
+      const enriched = await Promise.all(
+        events.map(async (ev) => {
+          const hasLat = typeof ev.latitude === "number" && !Number.isNaN(ev.latitude);
+          const hasLon = typeof ev.longitude === "number" && !Number.isNaN(ev.longitude);
+          if (hasLat && hasLon) return ev;
+
+          const coords = await resolveCommuneCoords(ev.commune_name);
+          if (!coords) return ev;
+
+          return {
+            ...ev,
+            latitude: coords[0],
+            longitude: coords[1],
+            is_exact_location: false,
+          };
+        })
+      );
+
+      if (!cancelled) {
+        setResolvedEvents(enriched);
+      }
+    }
+
+    hydrateMissingCoords();
+    return () => {
+      cancelled = true;
+    };
+  }, [events]);
 
   useEffect(() => {
     if (!mapRef.current || mapInstance.current) return;
 
-    const firstValid = events.find(
+    const firstValid = resolvedEvents.find(
       (e) => typeof e.latitude === "number" && typeof e.longitude === "number"
     );
 
@@ -59,14 +139,13 @@ export default function EventMap({
     const map = mapInstance.current;
     if (!map) return;
 
-    // Nettoyage des anciens marqueurs
     map.eachLayer((layer) => {
       if (layer instanceof L.CircleMarker) {
         map.removeLayer(layer);
       }
     });
 
-    const validEvents = events.filter(
+    const validEvents = resolvedEvents.filter(
       (e) => typeof e.latitude === "number" && typeof e.longitude === "number"
     );
 
@@ -122,13 +201,13 @@ export default function EventMap({
         </div>
       `);
     });
-  }, [events, basePath, singleEventMode]);
+  }, [resolvedEvents, basePath, singleEventMode]);
 
-  const geolocatedCount = events.filter(
+  const geolocatedCount = resolvedEvents.filter(
     (e) => typeof e.latitude === "number" && typeof e.longitude === "number"
   ).length;
 
-  const singleEvent = singleEventMode ? events[0] : null;
+  const singleEvent = singleEventMode ? resolvedEvents[0] : null;
   const singleLocationText = singleEvent
     ? [singleEvent.venue_name, singleEvent.address, singleEvent.commune_name]
         .filter(Boolean)
