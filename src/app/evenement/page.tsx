@@ -131,6 +131,8 @@ function EventDetailContent() {
     !Number.isNaN(event.latitude) &&
     !Number.isNaN(event.longitude);
 
+  const canShowMap = hasCoords || Boolean(event.commune_name?.trim());
+
   const itineraryTarget = hasCoords
     ? `${event.latitude},${event.longitude}`
     : encodeURIComponent(
@@ -257,7 +259,7 @@ function EventDetailContent() {
               </div>
             )}
 
-            {hasCoords && (
+            {canShowMap && (
               <div className="mt-7">
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5 mb-2.5">
                   <MapPin className="w-4 h-4 text-somme-sea" /> Localisation sur la carte
