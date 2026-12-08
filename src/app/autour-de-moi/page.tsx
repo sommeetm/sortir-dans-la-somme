@@ -682,7 +682,7 @@ export default function AutourDeMoiPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {nearbyEvents.map((ev) => {
               const timeStr = formatTimeRange(ev.start_time, ev.end_time);
               const dateLabel = formatDateShort(ev.start_date, ev.end_date);
@@ -702,80 +702,56 @@ export default function AutourDeMoiPage() {
               return (
                 <article
                   key={ev.id}
-                  className="bg-surface rounded-card border border-line overflow-hidden flex flex-col shadow-card transition"
+                  className="h-full bg-surface rounded-card border border-line overflow-hidden flex flex-col shadow-card transition"
                 >
-                  {ev.image_url ? (
-                    <div className="relative aspect-video bg-agenda-tint overflow-hidden">
+                  <div className="relative aspect-video bg-agenda-tint overflow-hidden shrink-0">
+                    {ev.image_url ? (
                       <img
                         src={ev.image_url}
                         alt={ev.title}
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
-                      <span className="absolute top-3 left-3 px-3 py-1 rounded-[14px] bg-primary text-white font-display text-small font-bold shadow-card">
-                        {dateLabel}
-                      </span>
-                      {distRounded !== null && (
-                        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-[14px] bg-surface text-primary font-display text-small font-extrabold shadow-card">
-                          <Navigation className="w-3.5 h-3.5 text-amber" aria-hidden />
-                          {distRounded === 0
-                            ? "Sur place"
-                            : `${distRounded} km • ~${driveMin} min`}
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+                        <Calendar className="w-8 h-8 text-primary opacity-75" aria-hidden />
+                        <span className="text-small text-primary font-display font-bold mt-1.5">
+                          {ev.commune_name}
                         </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => toggleSaveEvent(ev.id)}
-                        aria-label="Enregistrer dans mon carnet"
-                        aria-pressed={isSaved}
-                        className={`absolute top-3 right-3 min-h-11 min-w-11 flex items-center justify-center rounded-control shadow-card transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                          isSaved
-                            ? "bg-amber text-ink"
-                            : "bg-surface text-ink hover:bg-sable"
-                        }`}
-                      >
-                        {isSaved ? (
-                          <BookmarkCheck className="w-5 h-5" aria-hidden />
-                        ) : (
-                          <Bookmark className="w-5 h-5" aria-hidden />
-                        )}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="px-4 pt-4 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="px-3 py-1 rounded-[14px] bg-primary-tint text-primary font-display text-small font-bold">
-                          {dateLabel}
-                        </span>
-                        {distRounded !== null && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[14px] bg-amber-tint text-amber-ink font-display text-small font-extrabold">
-                            <Navigation className="w-3.5 h-3.5 text-agenda" aria-hidden />
-                            {distRounded === 0
-                              ? "Sur place"
-                              : `${distRounded} km • ~${driveMin} min`}
-                          </span>
-                        )}
                       </div>
+                    )}
 
-                      <button
-                        type="button"
-                        onClick={() => toggleSaveEvent(ev.id)}
-                        aria-label="Enregistrer dans mon carnet"
-                        aria-pressed={isSaved}
-                        className={`min-h-11 min-w-11 flex items-center justify-center rounded-control border transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                          isSaved
-                            ? "bg-amber text-ink border-amber"
-                            : "bg-surface text-ink border-line hover:bg-sable"
-                        }`}
-                      >
-                        {isSaved ? (
-                          <BookmarkCheck className="w-5 h-5" aria-hidden />
-                        ) : (
-                          <Bookmark className="w-5 h-5" aria-hidden />
-                        )}
-                      </button>
-                    </div>
-                  )}
+                    <span className="absolute top-3 left-3 px-3 py-1 rounded-[14px] bg-primary text-white font-display text-small font-bold shadow-card">
+                      {dateLabel}
+                    </span>
+
+                    {distRounded !== null && (
+                      <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-[14px] bg-surface text-primary font-display text-small font-extrabold shadow-card">
+                        <Navigation className="w-3.5 h-3.5 text-amber" aria-hidden />
+                        {distRounded === 0
+                          ? "Sur place"
+                          : `${distRounded} km • ~${driveMin} min`}
+                      </span>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => toggleSaveEvent(ev.id)}
+                      aria-label="Enregistrer dans mon carnet"
+                      aria-pressed={isSaved}
+                      className={`absolute top-3 right-3 min-h-11 min-w-11 flex items-center justify-center rounded-control shadow-card transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        isSaved
+                          ? "bg-amber text-ink"
+                          : "bg-surface text-ink hover:bg-sable"
+                      }`}
+                    >
+                      {isSaved ? (
+                        <BookmarkCheck className="w-5 h-5" aria-hidden />
+                      ) : (
+                        <Bookmark className="w-5 h-5" aria-hidden />
+                      )}
+                    </button>
+                  </div>
 
                   <div className="p-4 flex-1 flex flex-col space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
