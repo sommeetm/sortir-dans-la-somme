@@ -76,18 +76,18 @@ function ExpandableDescription({
     <div>
       <p
         className={`text-small text-ink-soft leading-relaxed whitespace-pre-line ${
-          expanded ? "" : "line-clamp-3"
+          expanded ? "" : "line-clamp-3 min-h-[60px]"
         }`}
       >
         {cleanText}
       </p>
 
-      {isLong && (
+      {isLong ? (
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
-          className="mt-1.5 min-h-11 inline-flex items-center gap-1 text-small font-display font-bold text-primary hover:underline cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="mt-1 min-h-11 inline-flex items-center gap-1 text-small font-display font-bold text-primary hover:underline cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span>{expanded ? "Réduire" : "Lire la suite"}</span>
           {expanded ? (
@@ -96,6 +96,8 @@ function ExpandableDescription({
             <ChevronDown className="w-4 h-4" aria-hidden />
           )}
         </button>
+      ) : (
+        <div className="mt-1 min-h-11" aria-hidden />
       )}
     </div>
   );
@@ -753,9 +755,9 @@ export default function AutourDeMoiPage() {
                     </button>
                   </div>
 
-                  <div className="p-4 flex-1 flex flex-col space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-small font-display font-bold text-primary">
+                  <div className="p-4 flex-1 flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between gap-2 min-h-[24px]">
+                      <span className="text-small font-display font-bold text-primary truncate">
                         {ev.commune_name}
                         {ev.venue_name ? ` — ${ev.venue_name}` : ""}
                       </span>
@@ -766,23 +768,23 @@ export default function AutourDeMoiPage() {
                       )}
                     </div>
 
-                    <h3 className="font-display font-extrabold text-card text-ink">
+                    <h3 className="font-display font-extrabold text-card text-ink line-clamp-2 min-h-[44px]">
                       {ev.title}
                     </h3>
 
-                    {timeStr && (
-                      <div className="flex items-center gap-1.5 text-small text-ink-soft">
-                        <Clock className="w-4 h-4 text-ink-soft shrink-0" aria-hidden />
-                        <span>{timeStr}</span>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-1.5 text-small text-ink-soft min-h-[20px]">
+                      <Clock className="w-4 h-4 text-ink-soft shrink-0" aria-hidden />
+                      <span>{timeStr || "Horaire non précisé"}</span>
+                    </div>
 
-                    {ev.description && (
+                    {ev.description ? (
                       <ExpandableDescription text={ev.description} />
+                    ) : (
+                      <div className="min-h-[108px]" aria-hidden />
                     )}
 
-                    {cats.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="mt-auto pt-2 space-y-3">
+                      <div className="flex flex-wrap gap-1.5 min-h-[28px] items-center">
                         {cats.map((catName) => (
                           <span
                             key={catName}
@@ -793,40 +795,40 @@ export default function AutourDeMoiPage() {
                           </span>
                         ))}
                       </div>
-                    )}
 
-                    <div className="pt-3 mt-auto border-t border-line flex items-center justify-between gap-2">
-                      <span className="text-small text-ink-soft line-clamp-1">
-                        {ev.is_free
-                          ? "Entrée libre"
-                          : ev.price_info || "Voir infos"}
-                      </span>
+                      <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
+                        <span className="text-small text-ink-soft line-clamp-1">
+                          {ev.is_free
+                            ? "Entrée libre"
+                            : ev.price_info || "Voir infos"}
+                        </span>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            downloadEventsIcs(
-                              [ev],
-                              `${ev.slug || "sortie-somme"}.ics`
-                            )
-                          }
-                          title="Ajouter cette sortie à mon agenda"
-                          className="min-h-11 px-2.5 inline-flex items-center gap-1 rounded-control text-small font-display font-bold text-ink-soft hover:text-primary hover:bg-sable transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                        >
-                          <Calendar className="w-4 h-4" aria-hidden /> + Agenda
-                        </button>
-
-                        {infoUrl && (
-                          <a
-                            href={infoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="min-h-11 px-3 inline-flex items-center gap-1 rounded-control bg-primary-tint text-primary font-display text-small font-bold hover:bg-primary/15 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              downloadEventsIcs(
+                                [ev],
+                                `${ev.slug || "sortie-somme"}.ics`
+                              )
+                            }
+                            title="Ajouter cette sortie à mon agenda"
+                            className="min-h-11 px-2.5 inline-flex items-center gap-1 rounded-control text-small font-display font-bold text-ink-soft hover:text-primary hover:bg-sable transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                           >
-                            Plus d&apos;infos <ExternalLink className="w-3.5 h-3.5" aria-hidden />
-                          </a>
-                        )}
+                            <Calendar className="w-4 h-4" aria-hidden /> + Agenda
+                          </button>
+
+                          {infoUrl && (
+                            <a
+                              href={infoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="min-h-11 px-3 inline-flex items-center gap-1 rounded-control bg-primary-tint text-primary font-display text-small font-bold hover:bg-primary/15 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            >
+                              Plus d&apos;infos <ExternalLink className="w-3.5 h-3.5" aria-hidden />
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
