@@ -601,11 +601,7 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl">
-              {!loading && (
-                <div className="inline-flex items-center gap-2 bg-surface border border-line text-primary text-small font-display font-extrabold px-3.5 py-1 rounded-full shadow-card mb-3">
-                  <span>{events.length} sorties à venir</span>
-                </div>
-              )}
+              
               <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
                 Que faire dans la Somme ?
               </h1>
