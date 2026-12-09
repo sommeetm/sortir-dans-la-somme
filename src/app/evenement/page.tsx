@@ -20,7 +20,7 @@ import { supabase, EventItem } from "@/lib/supabase";
 const EventMap = dynamic(() => import("@/components/EventMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[250px] sm:h-[290px] rounded-2xl bg-[#FAF6EE] border border-somme-pebble animate-pulse flex items-center justify-center text-xs text-slate-500">
+    <div className="w-full h-[250px] sm:h-[290px] rounded-card bg-sable border border-line animate-pulse flex items-center justify-center text-small text-ink-soft">
       Chargement de la carte...
     </div>
   ),
@@ -86,26 +86,32 @@ function EventDetailContent() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center text-slate-500">
-        Chargement de l’événement...
+      <div className="min-h-screen bg-sable">
+        <div className="max-w-4xl mx-auto px-4 py-16 text-center text-body text-ink-soft">
+          Chargement de l’événement...
+        </div>
       </div>
     );
   }
 
   if (notFound || !event) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
-        <div className="bg-white rounded-2xl border border-somme-pebble p-10 shadow-2xs">
-          <h1 className="text-xl font-bold text-slate-900">Événement introuvable</h1>
-          <p className="text-slate-600 text-sm mt-2">
-            Cet événement n’est plus disponible ou le lien est invalide.
-          </p>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 mt-6 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition shadow-2xs"
-          >
-            <ArrowLeft className="w-4 h-4" /> Retour à l’agenda
-          </Link>
+      <div className="min-h-screen bg-sable">
+        <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+          <div className="bg-surface rounded-card border border-line p-10 shadow-card">
+            <h1 className="font-display text-h1 font-extrabold text-ink">
+              Événement introuvable
+            </h1>
+            <p className="text-ink-soft text-body mt-2">
+              Cet événement n’est plus disponible ou le lien est invalide.
+            </p>
+            <Link
+              href="/"
+              className="min-h-12 inline-flex items-center justify-center gap-2 mt-6 bg-amber hover:bg-amber/90 text-ink font-display text-small font-extrabold px-5 py-2.5 rounded-control transition shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden /> Retour à l’agenda
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -159,18 +165,18 @@ function EventDetailContent() {
         : "Tarif non précisé");
 
   return (
-    <div className="bg-gradient-to-b from-sky-100/60 via-[#FBF7EE] to-[#F6F3EC] min-h-full">
+    <div className="bg-sable min-h-screen">
       <div className="max-w-4xl mx-auto px-4 py-7 sm:py-9">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-somme-sea hover:text-somme-lagoon bg-white/90 hover:bg-white border border-somme-pebble px-3.5 py-2 rounded-xl shadow-2xs transition mb-6"
+          className="min-h-11 inline-flex items-center gap-1.5 text-small font-display font-bold text-ink hover:bg-primary-tint bg-surface border border-line px-3.5 py-2 rounded-control shadow-card transition mb-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          <ArrowLeft className="w-4 h-4" /> Retour à l’agenda de la Somme
+          <ArrowLeft className="w-4 h-4 text-primary" aria-hidden /> Retour à l’agenda de la Somme
         </Link>
 
-        <article className="bg-white rounded-2xl border border-somme-pebble overflow-hidden shadow-xs">
+        <article className="bg-surface rounded-card border border-line overflow-hidden shadow-card">
           {event.image_url && (
-            <div className="h-64 sm:h-80 w-full bg-[#FAF6EE] border-b border-somme-pebble/70 overflow-hidden">
+            <div className="h-64 sm:h-80 w-full bg-sable border-b border-line overflow-hidden">
               <img
                 src={event.image_url}
                 alt={event.title}
@@ -181,36 +187,36 @@ function EventDetailContent() {
 
           <div className="p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-somme-lagoon bg-sky-50 border border-sky-200/70 px-3 py-1 rounded-full">
-                <MapPin className="w-3.5 h-3.5" /> {event.commune_name}
+              <span className="inline-flex items-center gap-1 text-small font-display font-bold text-primary bg-primary-tint border border-line px-3 py-1 rounded-full">
+                <MapPin className="w-3.5 h-3.5" aria-hidden /> {event.commune_name}
               </span>
 
               {categoryNames.map((name, idx) => (
                 <span
                   key={`${name}-${idx}`}
-                  className="text-xs font-semibold text-somme-sea bg-[#FAF6EE] border border-somme-pebble px-3 py-1 rounded-full"
+                  className="text-small font-display font-semibold text-ink bg-sable border border-line px-3 py-1 rounded-full"
                 >
                   {name}
                 </span>
               ))}
 
               {event.is_free === true && (
-                <span className="text-xs font-semibold text-white bg-somme-marsh px-3 py-1 rounded-full shadow-2xs">
+                <span className="text-small font-display font-bold text-white bg-ok px-3 py-1 rounded-full shadow-card">
                   Gratuit
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+            <h1 className="font-display text-h1 sm:text-3xl font-extrabold text-ink leading-tight">
               {event.title}
             </h1>
 
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FAF6EE] p-4 sm:p-5 rounded-2xl border border-somme-pebble text-sm">
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-sable p-4 sm:p-5 rounded-card border border-line text-small">
               <div className="flex items-start gap-2.5">
-                <Calendar className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                <Calendar className="w-4 h-4 text-agenda mt-0.5 shrink-0" aria-hidden />
                 <div>
-                  <div className="font-semibold text-slate-900">Dates</div>
-                  <div className="text-slate-600 mt-0.5">
+                  <div className="font-display font-bold text-ink">Dates</div>
+                  <div className="text-ink-soft mt-0.5">
                     {formatFullDateRange(event.start_date, event.end_date)}
                   </div>
                 </div>
@@ -218,10 +224,10 @@ function EventDetailContent() {
 
               {(event.start_time || event.end_time || extEvent.schedule_details) && (
                 <div className="flex items-start gap-2.5">
-                  <Clock className="w-4 h-4 text-somme-lagoon mt-0.5 shrink-0" />
+                  <Clock className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden />
                   <div>
-                    <div className="font-semibold text-slate-900">Horaires</div>
-                    <div className="text-slate-600 mt-0.5">
+                    <div className="font-display font-bold text-ink">Horaires</div>
+                    <div className="text-ink-soft mt-0.5">
                       {event.start_time && event.end_time
                         ? `${event.start_time.slice(0, 5)} – ${event.end_time.slice(0, 5)}`
                         : event.start_time
@@ -233,10 +239,10 @@ function EventDetailContent() {
               )}
 
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-somme-marsh mt-0.5 shrink-0" />
+                <MapPin className="w-4 h-4 text-ok mt-0.5 shrink-0" aria-hidden />
                 <div>
-                  <div className="font-semibold text-slate-900">Lieu</div>
-                  <div className="text-slate-600 mt-0.5">
+                  <div className="font-display font-bold text-ink">Lieu</div>
+                  <div className="text-ink-soft mt-0.5">
                     {[event.venue_name, event.address, event.commune_name]
                       .filter(Boolean)
                       .join(" • ")}
@@ -245,37 +251,37 @@ function EventDetailContent() {
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Tag className="w-4 h-4 text-somme-sea mt-0.5 shrink-0" />
+                <Tag className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden />
                 <div>
-                  <div className="font-semibold text-slate-900">Tarifs</div>
-                  <div className="text-slate-600 mt-0.5">{tariffText}</div>
+                  <div className="font-display font-bold text-ink">Tarifs</div>
+                  <div className="text-ink-soft mt-0.5">{tariffText}</div>
                 </div>
               </div>
             </div>
 
             {event.description && (
-              <div className="mt-6 prose prose-slate max-w-none text-slate-700 whitespace-pre-line leading-relaxed">
+              <div className="mt-6 prose prose-slate max-w-none text-body text-ink-soft whitespace-pre-line leading-relaxed">
                 {event.description}
               </div>
             )}
 
             {canShowMap && (
               <div className="mt-7">
-                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5 mb-2.5">
-                  <MapPin className="w-4 h-4 text-somme-sea" /> Localisation sur la carte
+                <h2 className="font-display text-card font-extrabold text-primary flex items-center gap-1.5 mb-2.5">
+                  <MapPin className="w-4 h-4 text-primary" aria-hidden /> Localisation sur la carte
                 </h2>
                 <EventMap events={[event]} singleEventMode />
               </div>
             )}
 
-            <div className="mt-8 pt-6 border-t border-somme-pebble flex flex-wrap gap-3">
+            <div className="mt-8 pt-6 border-t border-line flex flex-wrap gap-3">
               <a
                 href={itineraryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-somme-sea hover:bg-somme-lagoon text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-2xs"
+                className="min-h-11 inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-display font-bold px-5 py-2.5 rounded-control text-small transition shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <Navigation className="w-4 h-4" /> Voir l’itinéraire
+                <Navigation className="w-4 h-4" aria-hidden /> Voir l’itinéraire
               </a>
 
               {event.official_url && (
@@ -283,9 +289,9 @@ function EventDetailContent() {
                   href={event.official_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#FAF6EE] hover:bg-amber-50 text-slate-800 border border-somme-pebble hover:border-amber-300 font-semibold px-5 py-2.5 rounded-xl text-sm transition"
+                  className="min-h-11 inline-flex items-center gap-2 bg-sable hover:bg-primary-tint text-ink border border-line font-display font-bold px-5 py-2.5 rounded-control text-small transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
-                  <ExternalLink className="w-4 h-4 text-somme-sea" /> Site officiel / Source
+                  <ExternalLink className="w-4 h-4 text-primary" aria-hidden /> Site officiel / Source
                 </a>
               )}
 
@@ -293,14 +299,14 @@ function EventDetailContent() {
                 href={facebookShareHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#1877F2] hover:bg-[#166FE5] text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition sm:ml-auto shadow-2xs"
+                className="min-h-11 inline-flex items-center gap-2 bg-[#1877F2] hover:bg-[#166FE5] text-white font-display font-bold px-5 py-2.5 rounded-control text-small transition sm:ml-auto shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <Share2 className="w-4 h-4" /> Partager sur Facebook
+                <Share2 className="w-4 h-4" aria-hidden /> Partager sur Facebook
               </a>
             </div>
 
-            <div className="mt-6 bg-[#FAF6EE] border border-somme-pebble/80 rounded-xl p-3.5 text-xs text-slate-600 flex items-start gap-2">
-              <Info className="w-4 h-4 text-somme-lagoon shrink-0 mt-0.5" />
+            <div className="mt-6 bg-sable border border-line rounded-control p-3.5 text-small text-ink-soft flex items-start gap-2">
+              <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden />
               <span>
                 Information vérifiée auprès de la source d’origine. Avant de vous déplacer, nous vous
                 recommandons de vérifier les éventuels changements de dernière minute auprès de
@@ -318,8 +324,10 @@ export default function EventDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-4xl mx-auto px-4 py-16 text-center text-slate-500">
-          Chargement...
+        <div className="min-h-screen bg-sable">
+          <div className="max-w-4xl mx-auto px-4 py-16 text-center text-body text-ink-soft">
+            Chargement...
+          </div>
         </div>
       }
     >
