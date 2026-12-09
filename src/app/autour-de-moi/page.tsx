@@ -1,5 +1,5 @@
 "use client";
-import AllEventsButton from "@/components/AllEventsButton";
+import AgendaSubNav from "@/components/AgendaSubNav";
 import { useEffect, useMemo, useState } from "react";
 import {
   Bookmark,
@@ -442,7 +442,7 @@ export default function AutourDeMoiPage() {
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start sm:self-auto">
-            <AllEventsButton />
+            <AgendaSubNav current="nearby" />
           </div>
         </div>
       </div>
