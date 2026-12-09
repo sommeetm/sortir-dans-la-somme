@@ -12,6 +12,7 @@ import {
   Sun,
   Tag,
 } from "lucide-react";
+import AllEventsButton from "@/components/AllEventsButton";
 import { supabase } from "@/lib/supabase";
 import {
   CityForecast,
@@ -286,30 +287,34 @@ export default function PlanBMeteoPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-surface border border-line p-1.5 rounded-control shadow-card self-start flex-wrap">
-              {(
-                [
-                  { id: "today", label: "Aujourd'hui" },
-                  { id: "tomorrow", label: "Demain" },
-                  { id: "weekend", label: "Ce week-end" },
-                ] as const
-              ).map((item) => {
-                const active = dayChoice === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setDayChoice(item.id)}
-                    className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                      active
-                        ? "bg-amber text-ink shadow-card"
-                        : "text-ink hover:bg-amber-tint"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto">
+              <div className="flex items-center gap-1.5 bg-surface border border-line p-1.5 rounded-control shadow-card flex-wrap">
+                {(
+                  [
+                    { id: "today", label: "Aujourd'hui" },
+                    { id: "tomorrow", label: "Demain" },
+                    { id: "weekend", label: "Ce week-end" },
+                  ] as const
+                ).map((item) => {
+                  const active = dayChoice === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setDayChoice(item.id)}
+                      className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        active
+                          ? "bg-amber text-ink shadow-card"
+                          : "text-ink hover:bg-amber-tint"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <AllEventsButton />
             </div>
           </div>
         </div>
