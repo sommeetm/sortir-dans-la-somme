@@ -12,7 +12,7 @@ import {
   Sun,
   Tag,
 } from "lucide-react";
-import AllEventsButton from "@/components/AllEventsButton";
+import AgendaSubNav from "@/components/AgendaSubNav";
 import { supabase } from "@/lib/supabase";
 import {
   CityForecast,
@@ -276,7 +276,7 @@ export default function PlanBMeteoPage() {
     <div className="min-h-screen bg-sable">
       {/* En-tête Plan B Météo */}
       <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
-        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9">
+        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
@@ -287,36 +287,34 @@ export default function PlanBMeteoPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto">
-              <div className="flex items-center gap-1.5 bg-surface border border-line p-1.5 rounded-control shadow-card flex-wrap">
-                {(
-                  [
-                    { id: "today", label: "Aujourd'hui" },
-                    { id: "tomorrow", label: "Demain" },
-                    { id: "weekend", label: "Ce week-end" },
-                  ] as const
-                ).map((item) => {
-                  const active = dayChoice === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setDayChoice(item.id)}
-                      className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                        active
-                          ? "bg-amber text-ink shadow-card"
-                          : "text-ink hover:bg-amber-tint"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <AllEventsButton />
+            <div className="flex items-center gap-1.5 bg-surface border border-line p-1.5 rounded-control shadow-card self-start flex-wrap">
+              {(
+                [
+                  { id: "today", label: "Aujourd'hui" },
+                  { id: "tomorrow", label: "Demain" },
+                  { id: "weekend", label: "Ce week-end" },
+                ] as const
+              ).map((item) => {
+                const active = dayChoice === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setDayChoice(item.id)}
+                    className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      active
+                        ? "bg-amber text-ink shadow-card"
+                        : "text-ink hover:bg-amber-tint"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
+
+          <AgendaSubNav current="weather" />
         </div>
       </div>
 
