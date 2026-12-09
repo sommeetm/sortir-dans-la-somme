@@ -288,26 +288,26 @@ export default function CeWeekEndPage() {
       {/* En-tête éditorial */}
       <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
         <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-5">
-          <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center justify-between gap-2">
             <Link
               href="/"
-              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface hover:bg-primary-tint text-ink border border-line text-small font-display font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface hover:bg-primary-tint text-ink border border-line text-small font-display font-bold whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <ArrowLeft className="w-4 h-4 text-primary" aria-hidden /> Tous les événements
+              <ArrowLeft className="w-4 h-4 text-primary shrink-0" aria-hidden /> Tous les événements
             </Link>
 
             <button
               type="button"
               onClick={handleShare}
-              className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-surface hover:bg-amber-tint text-ink border border-line text-small font-display font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-surface hover:bg-amber-tint text-ink border border-line text-small font-display font-bold whitespace-nowrap shrink-0 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {copiedUrl ? (
                 <>
-                  <Check className="w-4 h-4 text-ok" aria-hidden /> Lien copié
+                  <Check className="w-4 h-4 text-ok shrink-0" aria-hidden /> Copié
                 </>
               ) : (
                 <>
-                  <Share2 className="w-4 h-4 text-primary" aria-hidden /> Partager cette sélection
+                  <Share2 className="w-4 h-4 text-primary shrink-0" aria-hidden /> Partager
                 </>
               )}
             </button>
