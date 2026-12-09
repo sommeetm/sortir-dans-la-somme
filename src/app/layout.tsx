@@ -77,7 +77,7 @@ export default function RootLayout({
                   href="https://toutpres.org/"
                   className={`font-display font-extrabold text-ink text-h2 leading-tight hover:text-primary transition rounded-control ${focusClass}`}
                 >
-                  Tout près !
+                  Tout près ! dans la Somme
                 </a>
                 <p className="text-small text-ink-soft truncate">
                   Toutes les idées de sorties dans la Somme, au même endroit !
