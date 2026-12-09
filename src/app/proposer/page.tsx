@@ -11,7 +11,6 @@ import {
   Calendar,
   MapPin,
   Tag,
-  ShieldCheck,
   ImagePlus,
   X,
   Megaphone,
@@ -347,7 +346,7 @@ export default function ProposerEvenementPage() {
   }
 
   const inputClass =
-    "w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F3] border border-somme-pebble text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-somme-lagoon transition";
+    "w-full min-h-11 px-3.5 py-2.5 rounded-control bg-sable border border-line text-ink placeholder:text-ink-soft focus:outline-none focus:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition";
 
   const previewFileName = posterFile
     ? buildPosterFileName(startDate || "2026-01-01", commune || "Somme", title || "Evenement", posterFile.type)
@@ -355,29 +354,29 @@ export default function ProposerEvenementPage() {
 
   if (submittedSuccess) {
     return (
-      <div className="bg-gradient-to-b from-sky-100/60 via-[#FBF7EE] to-[#F6F3EC] min-h-full">
+      <div className="bg-sable min-h-screen">
         <div className="max-w-xl mx-auto px-4 py-14">
-          <div className="bg-white p-8 rounded-3xl border border-somme-pebble shadow-xs text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-8 h-8 text-emerald-600" />
+          <div className="bg-surface p-8 rounded-card border border-line shadow-card text-center space-y-4">
+            <div className="w-14 h-14 rounded-control bg-ok/15 border border-ok/30 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-8 h-8 text-ok" aria-hidden />
             </div>
-            <h1 className="text-2xl font-extrabold text-slate-900">Proposition envoyée !</h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <h1 className="font-display text-h1 font-extrabold text-ink">Proposition envoyée !</h1>
+            <p className="text-body text-ink-soft leading-relaxed">
               Merci pour votre contribution locale. Votre événement a bien été transmis pour
               vérification et sera publié prochainement sur{" "}
-              <strong className="text-somme-sea">Sortir dans la Somme</strong>.
+              <strong className="text-primary">Sortir dans la Somme</strong>.
             </p>
             <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition shadow-2xs cursor-pointer"
+                className="min-h-12 px-5 py-2.5 rounded-control bg-amber hover:bg-amber/90 text-ink font-display text-small font-extrabold transition shadow-card cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Proposer un autre événement
               </button>
               <Link
                 href="/"
-                className="px-5 py-2.5 rounded-xl bg-[#FAF6EE] hover:bg-amber-50 border border-somme-pebble text-slate-700 text-sm font-semibold transition"
+                className="min-h-12 px-5 py-2.5 rounded-control bg-sable hover:bg-primary-tint border border-line text-ink font-display text-small font-bold inline-flex items-center justify-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Retour à l&apos;agenda
               </Link>
@@ -389,53 +388,41 @@ export default function ProposerEvenementPage() {
   }
 
   return (
-    <div className="bg-gradient-to-b from-sky-100/70 via-[#FBF7EE] to-[#F6F3EC] min-h-full pb-12">
-      <section className="border-b border-somme-pebble/80 pt-7 pb-7 px-4">
-        <div className="max-w-2xl mx-auto">
+    <div className="bg-sable min-h-screen pb-12">
+      <section className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line pt-7 pb-7 px-4">
+        <div className="max-w-2xl mx-auto space-y-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-somme-sea hover:text-somme-lagoon bg-white/90 hover:bg-white border border-somme-pebble px-3 py-1.5 rounded-xl shadow-2xs transition mb-4"
+            className="min-h-11 inline-flex items-center gap-1.5 text-small font-display font-bold text-ink hover:bg-primary-tint bg-surface border border-line px-3 py-2 rounded-control shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Retour à l&apos;agenda
+            <ArrowLeft className="w-4 h-4 text-primary" aria-hidden /> Retour à l&apos;agenda
           </Link>
 
-          <div className="inline-flex items-center gap-1.5 bg-white/90 border border-somme-pebble text-somme-sea text-xs font-semibold px-3 py-1 rounded-full shadow-2xs mb-2.5 ml-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>100 % gratuit • Sans inscription</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-somme-sea tracking-tight">
-            Proposer un événement dans la Somme
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 mt-1.5 leading-relaxed">
-            Vous organisez une réderie, un concert, un marché, une expo ou une animation locale ?
-            Partagez votre date en quelques clics : elle sera relue et publiée gratuitement.
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-700">
-            <span className="inline-flex items-center gap-1.5 bg-white/85 border border-somme-pebble/80 px-3 py-1.5 rounded-full">
-              <ShieldCheck className="w-3.5 h-3.5 text-somme-marsh" /> Relecture humaine avant mise en ligne
-            </span>
-            <span className="inline-flex items-center gap-1.5 bg-white/85 border border-somme-pebble/80 px-3 py-1.5 rounded-full">
-              <MapPin className="w-3.5 h-3.5 text-somme-lagoon" /> Toutes communes du 80
-            </span>
+          <div>
+            <h1 className="font-display text-h1 sm:text-3xl font-extrabold text-primary tracking-tight leading-tight">
+              Proposer un événement dans la Somme
+            </h1>
+            <p className="text-body text-ink-soft mt-1.5 leading-relaxed">
+              Vous organisez une réderie, un concert, un marché, une expo ou une animation locale ?
+              Partagez votre date en quelques clics : elle sera relue et publiée gratuitement.
+            </p>
           </div>
         </div>
       </section>
 
       <div className="max-w-2xl mx-auto px-4 mt-7 space-y-6">
-        <div className="bg-gradient-to-br from-sky-50 via-white to-amber-50/60 border border-somme-pebble rounded-3xl p-5 sm:p-6 shadow-xs space-y-4 text-sm">
+        <div className="bg-surface border border-line rounded-card p-5 sm:p-6 shadow-card space-y-4 text-small">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-somme-sea text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <Megaphone className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-control bg-primary text-white flex items-center justify-center shrink-0 shadow-card">
+              <Megaphone className="w-5 h-5" aria-hidden />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-somme-sea leading-snug">
+              <h2 className="font-display text-card font-extrabold text-primary leading-snug">
                 Une visibilité concrète auprès des habitants de la Somme
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+              <p className="text-body text-ink-soft mt-1 leading-relaxed">
                 Cet agenda est directement propulsé par la communauté{" "}
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-ink">
                   Somme, entre Terre &amp; Mer
                 </span>{" "}
                 afin de donner un vrai écho aux initiatives locales.
@@ -443,29 +430,29 @@ export default function ProposerEvenementPage() {
             </div>
           </div>
 
-          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-slate-700">
-            <li className="flex items-start gap-2 bg-white/90 border border-somme-pebble/80 rounded-xl p-3">
-              <CheckCircle2 className="w-4 h-4 text-somme-marsh shrink-0 mt-0.5" />
+          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-small text-ink">
+            <li className="flex items-start gap-2 bg-sable border border-line rounded-control p-3">
+              <CheckCircle2 className="w-4 h-4 text-ok shrink-0 mt-0.5" aria-hidden />
               <span>
-                <strong className="text-slate-900">100 % gratuit</strong> pour les associations, communes et organisateurs locaux
+                <strong className="font-display font-bold text-ink">100 % gratuit</strong> pour les associations, communes et organisateurs locaux
               </span>
             </li>
-            <li className="flex items-start gap-2 bg-white/90 border border-somme-pebble/80 rounded-xl p-3">
-              <CheckCircle2 className="w-4 h-4 text-somme-marsh shrink-0 mt-0.5" />
+            <li className="flex items-start gap-2 bg-sable border border-line rounded-control p-3">
+              <CheckCircle2 className="w-4 h-4 text-ok shrink-0 mt-0.5" aria-hidden />
               <span>
-                <strong className="text-slate-900">Fiche complète + carte</strong> de la Somme après relecture rapide
+                <strong className="font-display font-bold text-ink">Fiche complète + carte</strong> de la Somme après relecture rapide
               </span>
             </li>
-            <li className="flex items-start gap-2 bg-white/90 border border-somme-pebble/80 rounded-xl p-3">
-              <CheckCircle2 className="w-4 h-4 text-somme-marsh shrink-0 mt-0.5" />
+            <li className="flex items-start gap-2 bg-sable border border-line rounded-control p-3">
+              <CheckCircle2 className="w-4 h-4 text-ok shrink-0 mt-0.5" aria-hidden />
               <span>
-                <strong className="text-slate-900">Relais Facebook</strong> sur la page <em>Somme, entre Terre &amp; Mer</em>
+                <strong className="font-display font-bold text-ink">Relais Facebook</strong> sur la page <em>Somme, entre Terre &amp; Mer</em>
               </span>
             </li>
           </ul>
 
-          <div className="pt-3 border-t border-somme-pebble/70 flex items-start sm:items-center gap-2 text-xs text-slate-600">
-            <MessageCircle className="w-4 h-4 text-somme-lagoon shrink-0 mt-0.5 sm:mt-0" />
+          <div className="pt-3 border-t border-line flex items-start sm:items-center gap-2 text-small text-ink-soft">
+            <MessageCircle className="w-4 h-4 text-primary shrink-0 mt-0.5 sm:mt-0" aria-hidden />
             <span>
               Pas le temps de remplir le formulaire ? Envoyez-nous simplement votre affiche en message privé sur Facebook, on s&apos;occupe de la mise en ligne !
             </span>
@@ -474,7 +461,7 @@ export default function ProposerEvenementPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white p-6 sm:p-7 rounded-3xl border border-somme-pebble shadow-xs space-y-6 text-sm"
+          className="bg-surface p-6 sm:p-7 rounded-card border border-line shadow-card space-y-6 text-small"
         >
           <div
             aria-hidden="true"
@@ -498,16 +485,17 @@ export default function ProposerEvenementPage() {
           </div>
 
           <div className="space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-500" /> L&apos;essentiel
+            <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-agenda" aria-hidden /> L&apos;essentiel
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-title" className="block text-small font-display font-bold text-ink mb-1.5">
                   Nom de l&apos;événement *
                 </label>
                 <input
+                  id="event-title"
                   type="text"
                   required
                   maxLength={140}
@@ -519,10 +507,11 @@ export default function ProposerEvenementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-commune" className="block text-small font-display font-bold text-ink mb-1.5">
                   Commune (80) *
                 </label>
                 <input
+                  id="event-commune"
                   type="text"
                   required
                   maxLength={100}
@@ -534,10 +523,11 @@ export default function ProposerEvenementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-category" className="block text-small font-display font-bold text-ink mb-1.5">
                   Catégorie *
                 </label>
                 <select
+                  id="event-category"
                   required
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
@@ -553,17 +543,18 @@ export default function ProposerEvenementPage() {
             </div>
           </div>
 
-          <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-amber-500" /> Dates et horaires
+          <div className="pt-5 border-t border-line space-y-4">
+            <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
+              <Calendar className="w-4 h-4 text-agenda" aria-hidden /> Dates et horaires
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-start-date" className="block text-small font-display font-bold text-ink mb-1.5">
                   Date de début *
                 </label>
                 <input
+                  id="event-start-date"
                   type="date"
                   required
                   value={startDate}
@@ -573,10 +564,11 @@ export default function ProposerEvenementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-end-date" className="block text-small font-display font-bold text-ink mb-1.5">
                   Date de fin (si plusieurs jours)
                 </label>
                 <input
+                  id="event-end-date"
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
@@ -585,10 +577,11 @@ export default function ProposerEvenementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-start-time" className="block text-small font-display font-bold text-ink mb-1.5">
                   Heure de début
                 </label>
                 <input
+                  id="event-start-time"
                   type="time"
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
@@ -597,10 +590,11 @@ export default function ProposerEvenementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-end-time" className="block text-small font-display font-bold text-ink mb-1.5">
                   Heure de fin
                 </label>
                 <input
+                  id="event-end-time"
                   type="time"
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
@@ -610,17 +604,18 @@ export default function ProposerEvenementPage() {
             </div>
           </div>
 
-          <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-somme-lagoon" /> Lieu du rendez-vous
+          <div className="pt-5 border-t border-line space-y-4">
+            <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-primary" aria-hidden /> Lieu du rendez-vous
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-venue" className="block text-small font-display font-bold text-ink mb-1.5">
                   Lieu / Salle / Place
                 </label>
                 <input
+                  id="event-venue"
                   type="text"
                   maxLength={140}
                   placeholder="ex: Salle des fêtes, Place du Marché..."
@@ -631,10 +626,11 @@ export default function ProposerEvenementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-address" className="block text-small font-display font-bold text-ink mb-1.5">
                   Adresse (optionnel)
                 </label>
                 <input
+                  id="event-address"
                   type="text"
                   maxLength={180}
                   placeholder="ex: Rue des Halles"
@@ -646,17 +642,18 @@ export default function ProposerEvenementPage() {
             </div>
           </div>
 
-          <div className="pt-5 border-t border-somme-pebble/70 space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-somme-sea flex items-center gap-1.5">
-              <Tag className="w-4 h-4 text-somme-marsh" /> Tarif, visuel et présentation
+          <div className="pt-5 border-t border-line space-y-4">
+            <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
+              <Tag className="w-4 h-4 text-ok" aria-hidden /> Tarif, visuel et présentation
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-is-free" className="block text-small font-display font-bold text-ink mb-1.5">
                   Tarif
                 </label>
                 <select
+                  id="event-is-free"
                   value={isFree}
                   onChange={(e) => setIsFree(e.target.value)}
                   className={inputClass}
@@ -668,10 +665,11 @@ export default function ProposerEvenementPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-price-info" className="block text-small font-display font-bold text-ink mb-1.5">
                   Précision tarifaire (optionnel)
                 </label>
                 <input
+                  id="event-price-info"
                   type="text"
                   maxLength={100}
                   placeholder="ex: 5 €, participation libre..."
@@ -682,9 +680,9 @@ export default function ProposerEvenementPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <span className="block text-small font-display font-bold text-ink mb-1.5">
                   Affiche ou visuel de l&apos;événement (optionnel • JPG, PNG, WEBP • 5 Mo max)
-                </label>
+                </span>
 
                 <input
                   ref={fileInputRef}
@@ -698,40 +696,40 @@ export default function ProposerEvenementPage() {
                 {!posterFile ? (
                   <label
                     htmlFor="poster-upload-input"
-                    className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl bg-[#FAF8F3] hover:bg-amber-50/70 border border-dashed border-somme-pebble hover:border-amber-400 cursor-pointer transition"
+                    className="min-h-12 flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-card bg-sable hover:bg-amber-tint border border-dashed border-line hover:border-amber cursor-pointer transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white border border-somme-pebble flex items-center justify-center text-somme-sea shrink-0">
-                        <ImagePlus className="w-5 h-5" />
+                      <div className="w-10 h-10 rounded-control bg-surface border border-line flex items-center justify-center text-primary shrink-0">
+                        <ImagePlus className="w-5 h-5" aria-hidden />
                       </div>
                       <div>
-                        <div className="text-xs sm:text-sm font-semibold text-slate-800">
+                        <div className="text-small font-display font-bold text-ink">
                           Choisir une affiche ou une photo
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-small text-ink-soft">
                           Formats acceptés : JPG, PNG, WEBP — 5 Mo maximum
                         </div>
                       </div>
                     </div>
-                    <span className="px-3.5 py-2 rounded-xl bg-white border border-somme-pebble text-xs font-bold text-somme-sea shrink-0">
+                    <span className="min-h-11 px-4 py-2 rounded-control bg-surface border border-line text-small font-display font-bold text-primary inline-flex items-center shrink-0">
                       Parcourir
                     </span>
                   </label>
                 ) : (
-                  <div className="p-3.5 rounded-2xl bg-[#FAF8F3] border border-somme-pebble flex items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-card bg-sable border border-line flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       {posterPreviewUrl && (
                         <img
                           src={posterPreviewUrl}
                           alt="Aperçu de l'affiche"
-                          className="w-14 h-14 rounded-xl object-cover border border-somme-pebble shrink-0 bg-white"
+                          className="w-14 h-14 rounded-control object-cover border border-line shrink-0 bg-surface"
                         />
                       )}
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-800 truncate">
+                        <div className="text-small font-display font-bold text-ink truncate">
                           {previewFileName}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
+                        <div className="text-small text-ink-soft mt-0.5">
                           {(posterFile.size / (1024 * 1024)).toFixed(2)} Mo • Prêt pour l&apos;envoi
                         </div>
                       </div>
@@ -740,20 +738,22 @@ export default function ProposerEvenementPage() {
                     <button
                       type="button"
                       onClick={clearPoster}
-                      className="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-600 border border-somme-pebble transition cursor-pointer shrink-0"
+                      className="min-h-11 min-w-11 p-2 rounded-control bg-surface hover:bg-danger/10 text-ink-soft hover:text-danger border border-line inline-flex items-center justify-center transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       title="Retirer le visuel"
+                      aria-label="Retirer le visuel"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-4 h-4" aria-hidden />
                     </button>
                   </div>
                 )}
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-description" className="block text-small font-display font-bold text-ink mb-1.5">
                   Description de l&apos;événement *
                 </label>
                 <textarea
+                  id="event-description"
                   required
                   rows={4}
                   maxLength={1500}
@@ -765,10 +765,11 @@ export default function ProposerEvenementPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="event-organizer-contact" className="block text-small font-display font-bold text-ink mb-1.5">
                   Contact organisateur ou lien de l&apos;affiche (optionnel)
                 </label>
                 <input
+                  id="event-organizer-contact"
                   type="text"
                   maxLength={200}
                   placeholder="Téléphone, e-mail ou lien Facebook / site de l'organisateur"
@@ -781,12 +782,12 @@ export default function ProposerEvenementPage() {
           </div>
 
           {similarEvents.length > 0 && (
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5">
-              <div className="flex items-center gap-2 text-amber-900 font-semibold text-xs">
-                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+            <div className="p-4 rounded-card bg-amber-tint border border-amber space-y-2.5">
+              <div className="flex items-center gap-2 text-amber-ink font-display font-bold text-small">
+                <AlertTriangle className="w-4 h-4 text-amber-ink shrink-0" aria-hidden />
                 <span>Un ou plusieurs événements similaires existent déjà :</span>
               </div>
-              <ul className="space-y-1 text-xs text-amber-950 list-disc pl-5">
+              <ul className="space-y-1 text-small text-amber-ink list-disc pl-5">
                 {similarEvents.map((sim) => (
                   <li key={sim.id}>
                     <strong>{sim.title}</strong> — {sim.commune_name} ({sim.start_date}
@@ -794,12 +795,12 @@ export default function ProposerEvenementPage() {
                   </li>
                 ))}
               </ul>
-              <label className="flex items-center gap-2 text-xs text-amber-950 pt-1 cursor-pointer">
+              <label className="min-h-11 flex items-center gap-2 text-small text-amber-ink pt-1 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={confirmDistinct}
                   onChange={(e) => setConfirmDistinct(e.target.checked)}
-                  className="rounded border-amber-400"
+                  className="w-4 h-4 rounded border-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 />
                 <span>
                   Je confirme qu&apos;il s&apos;agit bien d&apos;un événement distinct à soumettre pour
@@ -809,18 +810,18 @@ export default function ProposerEvenementPage() {
             </div>
           )}
 
-          {errorMsg && <p className="text-xs font-semibold text-red-600">{errorMsg}</p>}
+          {errorMsg && <p className="text-small font-display font-bold text-danger">{errorMsg}</p>}
 
-          <div className="pt-3 border-t border-somme-pebble/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-xs text-slate-500">
+          <div className="pt-3 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-small text-ink-soft">
               Votre proposition est enregistrée en attente de relecture avant publication.
             </p>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-xl text-sm transition shadow-2xs disabled:opacity-60 cursor-pointer shrink-0"
+              className="min-h-12 inline-flex items-center justify-center gap-2 bg-amber hover:bg-amber/90 text-ink font-display font-extrabold px-6 py-3 rounded-control text-small transition shadow-card disabled:opacity-60 cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4" aria-hidden />
               {submitting
                 ? "Envoi en cours..."
                 : similarEvents.length > 0 && !confirmDistinct
