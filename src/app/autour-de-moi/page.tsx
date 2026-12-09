@@ -430,14 +430,20 @@ export default function AutourDeMoiPage() {
     <div className="min-h-screen bg-sable">
       {/* En-tête Radar */}
       <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
-        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9">
-          <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
-            Autour de chez moi
-          </h1>
-          <p className="text-body text-ink-soft mt-1.5">
-            Trouvez en 10 secondes les sorties à moins de {radiusKm} km de{" "}
-            <span className="font-display font-extrabold text-ink">{origin.name}</span>.
-          </p>
+        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
+              Autour de chez moi
+            </h1>
+            <p className="text-body text-ink-soft mt-1.5">
+              Trouvez en 10 secondes les sorties à moins de {radiusKm} km de{" "}
+              <span className="font-display font-extrabold text-ink">{origin.name}</span>.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start sm:self-auto">
+            <AllEventsButton />
+          </div>
         </div>
       </div>
 
