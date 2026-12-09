@@ -1,21 +1,16 @@
 "use client";
-import { ServiceHubBar } from "@/components/ServiceHubBar";
+
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   Calendar,
   ChevronDown,
   ChevronUp,
   Clock,
   CloudRain,
-  Compass,
   ExternalLink,
   MapPin,
-  Sparkles,
   Sun,
   Tag,
-  Umbrella,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import {
@@ -72,27 +67,29 @@ function ExpandableDescription({
   return (
     <div>
       <p
-        className={`text-xs text-slate-600 leading-relaxed whitespace-pre-line ${
-          expanded ? "" : "line-clamp-3"
+        className={`text-small text-ink-soft leading-relaxed whitespace-pre-line ${
+          expanded ? "" : "line-clamp-3 min-h-[60px]"
         }`}
       >
         {cleanText}
       </p>
 
-      {isLong && (
+      {isLong ? (
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
-          className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-somme-sea hover:underline cursor-pointer"
+          className="mt-1 min-h-11 inline-flex items-center gap-1 text-small font-display font-bold text-primary hover:underline cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span>{expanded ? "Réduire" : "Lire la suite"}</span>
           {expanded ? (
-            <ChevronUp className="w-3.5 h-3.5" />
+            <ChevronUp className="w-4 h-4" aria-hidden />
           ) : (
-            <ChevronDown className="w-3.5 h-3.5" />
+            <ChevronDown className="w-4 h-4" aria-hidden />
           )}
         </button>
+      ) : (
+        <div className="mt-1 min-h-11" aria-hidden />
       )}
     </div>
   );
@@ -275,46 +272,44 @@ export default function PlanBMeteoPage() {
   }, [events, effectiveSetting, sectorMap, selectedCityObj.sectorId]);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3]">
+    <div className="min-h-screen bg-sable">
       {/* En-tête Plan B Météo */}
-      <div className="bg-somme-sea text-white">
-        <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 space-y-5">
-         <ServiceHubBar />
-
+      <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
+        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold mb-3">
-                <Umbrella className="w-3.5 h-3.5" /> Plan B Météo • 15 villes repères du 80
-              </div>
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
                 Sortir au sec ou au grand air ?
               </h1>
-              <p className="text-sm sm:text-base text-white/85 mt-1.5">
+              <p className="text-body text-ink-soft mt-1.5">
                 On adapte automatiquement les idées de sorties à la météo réelle dans la Somme.
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-white/10 p-1.5 rounded-xl self-start">
+            <div className="flex items-center gap-1.5 bg-surface border border-line p-1.5 rounded-control shadow-card self-start flex-wrap">
               {(
                 [
                   { id: "today", label: "Aujourd'hui" },
                   { id: "tomorrow", label: "Demain" },
                   { id: "weekend", label: "Ce week-end" },
                 ] as const
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setDayChoice(item.id)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    dayChoice === item.id
-                      ? "bg-amber-500 text-white shadow-xs"
-                      : "text-white/85 hover:bg-white/10"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+              ).map((item) => {
+                const active = dayChoice === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setDayChoice(item.id)}
+                    className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      active
+                        ? "bg-amber text-ink shadow-card"
+                        : "text-ink hover:bg-amber-tint"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -322,13 +317,13 @@ export default function PlanBMeteoPage() {
 
       {/* Bandeau des 15 villes repères + Conseil Météo */}
       <div className="max-w-6xl mx-auto px-4 pt-6 space-y-4">
-        <div className="bg-white rounded-2xl border border-somme-pebble p-4 sm:p-5 space-y-4">
+        <div className="bg-surface rounded-card border border-line p-4 sm:p-5 space-y-4 shadow-card">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <span className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <span className="text-small font-display font-extrabold uppercase tracking-wide text-ink-soft">
               1. Choisissez votre ville repère dans la Somme
             </span>
             {targetDaily && (
-              <span className="text-xs font-bold text-somme-sea">
+              <span className="text-small font-display font-bold text-primary">
                 {selectedCityObj.name} ({range.label}) : {weatherSummary.emoji}{" "}
                 {weatherSummary.label} • {targetDaily.tempMin}° / {targetDaily.tempMax}°C
                 • Pluie {targetDaily.precipProbMax}%
@@ -351,23 +346,24 @@ export default function PlanBMeteoPage() {
                   key={city.id}
                   type="button"
                   onClick={() => setSelectedCityId(city.id)}
-                  className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+                  aria-pressed={isSelected}
+                  className={`min-h-[56px] p-3 rounded-control border text-left transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     isSelected
-                      ? "bg-somme-sea text-white border-somme-sea shadow-xs"
-                      : "bg-[#FAF8F3] text-slate-800 border-somme-pebble hover:border-slate-400"
+                      ? "bg-primary text-white border-primary shadow-card"
+                      : "bg-sable text-ink border-line hover:bg-meteo-tint"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-extrabold truncate">
+                    <span className="text-small font-display font-extrabold truncate">
                       {city.name}
                     </span>
-                    <span className="text-base shrink-0">
+                    <span className="text-base shrink-0" aria-hidden>
                       {weatherLoading ? "…" : wInfo?.emoji ?? "⛅"}
                     </span>
                   </div>
                   <div
-                    className={`mt-1 text-[11px] font-semibold ${
-                      isSelected ? "text-white/85" : "text-slate-500"
+                    className={`mt-1 text-small font-medium ${
+                      isSelected ? "text-white/90" : "text-ink-soft"
                     }`}
                   >
                     {dayFc
@@ -380,28 +376,28 @@ export default function PlanBMeteoPage() {
           </div>
 
           {/* Conseil automatique + Bascule Au sec / Plein air */}
-          <div className="pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+          <div className="pt-3 border-t border-line flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-control bg-meteo-tint text-meteo flex items-center justify-center shrink-0">
                 {weatherSummary.recommended === "indoor" ? (
-                  <CloudRain className="w-5 h-5" />
+                  <CloudRain className="w-5 h-5" aria-hidden />
                 ) : (
-                  <Sun className="w-5 h-5" />
+                  <Sun className="w-5 h-5 text-amber" aria-hidden />
                 )}
               </span>
               <div>
-                <p className="text-xs sm:text-sm font-extrabold text-slate-900">
+                <p className="font-display text-small sm:text-body font-extrabold text-ink">
                   {weatherSummary.recommended === "indoor"
                     ? `Conseil météo à ${selectedCityObj.name} : privilégiez les sorties à l'abri`
                     : `Conseil météo à ${selectedCityObj.name} : temps favorable au plein air`}
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-small text-ink-soft">
                   Les sorties du secteur de {selectedCityObj.name} remontent en tête de liste.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
               {(
                 [
                   { id: "auto", label: "Recommandé" },
@@ -409,20 +405,23 @@ export default function PlanBMeteoPage() {
                   { id: "outdoor", label: "🌿 Plein air" },
                   { id: "all", label: "Tout voir" },
                 ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setModeChoice(tab.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                    modeChoice === tab.id
-                      ? "bg-amber-500 text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              ).map((tab) => {
+                const active = modeChoice === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setModeChoice(tab.id)}
+                    className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      active
+                        ? "bg-amber text-ink shadow-card"
+                        : "bg-primary-tint text-primary hover:bg-primary/15"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -431,7 +430,7 @@ export default function PlanBMeteoPage() {
       {/* Liste des sorties filtrées selon la météo */}
       <div className="max-w-6xl mx-auto px-4 py-7 space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-base sm:text-lg font-extrabold text-somme-sea">
+          <h2 className="font-display text-h2 font-extrabold text-primary">
             {filteredEvents.length}{" "}
             {filteredEvents.length > 1 ? "idées adaptées" : "idée adaptée"} •{" "}
             {effectiveSetting === "indoor"
@@ -443,24 +442,24 @@ export default function PlanBMeteoPage() {
         </div>
 
         {eventsLoading ? (
-          <div className="bg-white rounded-2xl border border-somme-pebble p-12 text-center text-sm text-slate-500">
+          <div className="bg-surface rounded-card border border-line p-12 text-center text-body text-ink-soft shadow-card">
             Sélection des sorties selon la météo dans la Somme...
           </div>
         ) : filteredEvents.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-somme-pebble p-10 text-center space-y-3">
-            <p className="text-base font-bold text-slate-800">
+          <div className="bg-surface rounded-card border border-line p-10 text-center space-y-3 shadow-card">
+            <p className="font-display text-body font-bold text-ink">
               Aucune sortie classée dans ce mode sur ce créneau.
             </p>
             <button
               type="button"
               onClick={() => setModeChoice("all")}
-              className="px-4 py-2 rounded-xl bg-somme-sea text-white text-xs font-bold hover:opacity-95 transition cursor-pointer"
+              className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               Afficher toutes les sorties du créneau
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredEvents.map((ev) => {
               const timeStr = formatTimeRange(ev.start_time, ev.end_time);
               const infoUrl = ev.official_url || ev.source_url;
@@ -474,54 +473,51 @@ export default function PlanBMeteoPage() {
               return (
                 <article
                   key={ev.id}
-                  className="bg-white rounded-2xl border border-somme-pebble overflow-hidden flex flex-col shadow-2xs hover:shadow-md transition"
+                  className="h-full bg-surface rounded-card border border-line overflow-hidden flex flex-col shadow-card transition"
                 >
-                  {ev.image_url ? (
-                    <div className="relative h-48 bg-slate-100 overflow-hidden">
+                  <div className="relative aspect-video bg-meteo-tint overflow-hidden shrink-0">
+                    {ev.image_url ? (
                       <img
                         src={ev.image_url}
                         alt={ev.title}
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-somme-sea/90 text-white text-[11px] font-bold">
-                        {settingBadge}
-                      </span>
-                      {ev.is_free && (
-                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
-                          Gratuit
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+                        <CloudRain className="w-8 h-8 text-meteo opacity-75" aria-hidden />
+                        <span className="text-small text-primary font-display font-bold mt-1.5">
+                          {ev.commune_name}
                         </span>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="px-4 pt-4 flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-1 rounded-lg bg-somme-sea/10 text-somme-sea text-[11px] font-bold">
-                        {settingBadge}
-                      </span>
-                      {ev.is_free && (
-                        <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                          Gratuit
-                        </span>
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    )}
 
-                  <div className="p-4 flex-1 flex flex-col space-y-2.5">
-                    <div className="flex items-start gap-1.5 text-xs font-bold text-somme-lagoon">
-                      <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                      <span>
+                    <span className="absolute top-3 left-3 px-3 py-1 rounded-[14px] bg-primary text-white font-display text-small font-bold shadow-card">
+                      {settingBadge}
+                    </span>
+                    {ev.is_free && (
+                      <span className="absolute top-3 right-3 px-3 py-1 rounded-[14px] bg-ok text-white font-display text-small font-bold shadow-card">
+                        Gratuit
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="p-4 flex-1 flex flex-col gap-2.5">
+                    <div className="flex items-start gap-1.5 text-small font-display font-bold text-primary min-h-[24px]">
+                      <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+                      <span className="truncate">
                         {ev.commune_name}
                         {ev.venue_name ? ` — ${ev.venue_name}` : ""}
                       </span>
                     </div>
 
-                    <h3 className="font-extrabold text-base text-slate-900 leading-snug">
+                    <h3 className="font-display font-extrabold text-card text-ink line-clamp-2 min-h-[44px]">
                       {ev.title}
                     </h3>
 
-                    <div className="flex items-center gap-3 text-xs text-slate-600 flex-wrap">
+                    <div className="flex items-center gap-3 text-small text-ink-soft flex-wrap min-h-[20px]">
                       <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                        <Calendar className="w-4 h-4 text-primary shrink-0" aria-hidden />
                         {new Date(ev.start_date + "T12:00:00").toLocaleDateString(
                           "fr-FR",
                           { weekday: "short", day: "numeric", month: "short" }
@@ -529,47 +525,49 @@ export default function PlanBMeteoPage() {
                       </span>
                       {timeStr && (
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-slate-400" />
+                          <Clock className="w-4 h-4 text-ink-soft shrink-0" aria-hidden />
                           {timeStr}
                         </span>
                       )}
                     </div>
 
-                    {ev.description && (
+                    {ev.description ? (
                       <ExpandableDescription text={ev.description} />
+                    ) : (
+                      <div className="min-h-[108px]" aria-hidden />
                     )}
 
-                    {ev.categoryNames.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="mt-auto pt-2 space-y-3">
+                      <div className="flex flex-wrap gap-1.5 min-h-[28px] items-center">
                         {ev.categoryNames.map((catName) => (
                           <span
                             key={catName}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF8F3] border border-somme-pebble text-[11px] font-medium text-slate-700"
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sable border border-line text-small font-medium text-ink-soft"
                           >
-                            <Tag className="w-2.5 h-2.5 text-slate-400" />
+                            <Tag className="w-3 h-3 text-primary" aria-hidden />
                             {catName}
                           </span>
                         ))}
                       </div>
-                    )}
 
-                    <div className="pt-3 mt-auto border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-slate-500 line-clamp-1">
-                        {ev.is_free
-                          ? "Entrée libre"
-                          : ev.price_info || "Voir infos"}
-                      </span>
+                      <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
+                        <span className="text-small text-ink-soft line-clamp-1">
+                          {ev.is_free
+                            ? "Entrée libre"
+                            : ev.price_info || "Voir infos"}
+                        </span>
 
-                      {infoUrl && (
-                        <a
-                          href={infoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-bold text-somme-sea hover:underline shrink-0"
-                        >
-                          Plus d&apos;infos <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
+                        {infoUrl && (
+                          <a
+                            href={infoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-11 px-3 inline-flex items-center gap-1 rounded-control bg-primary-tint text-primary font-display text-small font-bold hover:bg-primary/15 transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                          >
+                            Plus d&apos;infos <ExternalLink className="w-3.5 h-3.5" aria-hidden />
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </article>
