@@ -14,7 +14,6 @@ import {
   ExternalLink,
   MapPin,
   Share2,
-  Sparkles,
   Tag,
   Wallet,
 } from "lucide-react";
@@ -25,7 +24,6 @@ import {
   fetchDynamicCommuneSectorMap,
 } from "@/lib/somme-sectors";
 import { downloadEventsIcs } from "@/lib/somme-geo";
-import { ServiceHubBar } from "@/components/ServiceHubBar";
 
 interface SurpriseEvent {
   id: string;
@@ -283,29 +281,24 @@ export default function SortieSurprisePage() {
       .filter(Boolean) || [];
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3]">
+    <div className="min-h-screen bg-sable">
       {/* En-tête */}
-      <div className="bg-somme-sea text-white">
-        <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10 space-y-5">
-          <ServiceHubBar />
-
+      <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
+        <div className="max-w-5xl mx-auto px-4 py-7 sm:py-9 space-y-5">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-white transition"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface hover:bg-primary-tint text-ink border border-line text-small font-display font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Retour à l&apos;accueil
+              <ArrowLeft className="w-4 h-4 text-primary" aria-hidden /> Retour à l&apos;accueil
             </Link>
           </div>
 
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> Générateur d&apos;idées • Somme (80)
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
               Sortie surprise à petit budget
             </h1>
-            <p className="text-sm sm:text-base text-white/85 mt-1.5">
+            <p className="text-body text-ink-soft mt-1.5">
               Fixez votre budget et votre secteur : on tire au sort une idée de sortie dans le 80.
             </p>
           </div>
@@ -314,14 +307,14 @@ export default function SortieSurprisePage() {
 
       {/* Panneau de réglages */}
       <div className="max-w-5xl mx-auto px-4 pt-6 space-y-6">
-        <div className="bg-white rounded-2xl border border-somme-pebble p-4 sm:p-5 space-y-4 shadow-2xs">
+        <div className="bg-surface rounded-card border border-line p-4 sm:p-5 space-y-4 shadow-card">
           {/* Ligne 1 : Budget & Période */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
-                <Wallet className="w-3.5 h-3.5 text-amber-500" /> Budget maximum
-              </label>
-              <div className="grid grid-cols-4 gap-1.5">
+              <span className="flex items-center gap-1.5 text-small font-display font-bold text-ink mb-2">
+                <Wallet className="w-4 h-4 text-agenda" aria-hidden /> Budget maximum
+              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {(
                   [
                     { id: "free", label: "Gratuit" },
@@ -329,89 +322,102 @@ export default function SortieSurprisePage() {
                     { id: "under20", label: "≤ 20 €" },
                     { id: "any", label: "Tous" },
                   ] as const
-                ).map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => setBudgetCap(b.id)}
-                    className={`py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                      budgetCap === b.id
-                        ? "bg-emerald-600 text-white shadow-xs"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                    }`}
-                  >
-                    {b.label}
-                  </button>
-                ))}
+                ).map((b) => {
+                  const active = budgetCap === b.id;
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setBudgetCap(b.id)}
+                      aria-pressed={active}
+                      className={`min-h-11 py-2.5 px-3 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        active
+                          ? "bg-ok text-white shadow-card"
+                          : "bg-sable text-ink border border-line hover:bg-primary-tint"
+                      }`}
+                    >
+                      {b.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
-                <Calendar className="w-3.5 h-3.5 text-somme-sea" /> Quand sortir ?
-              </label>
-              <div className="grid grid-cols-3 gap-1.5">
+              <span className="flex items-center gap-1.5 text-small font-display font-bold text-ink mb-2">
+                <Calendar className="w-4 h-4 text-primary" aria-hidden /> Quand sortir ?
+              </span>
+              <div className="grid grid-cols-3 gap-2">
                 {(
                   [
                     { id: "weekend", label: "Ce week-end" },
                     { id: "7days", label: "Sous 7 jours" },
                     { id: "30days", label: "Sous 30 jours" },
                   ] as const
-                ).map((w) => (
-                  <button
-                    key={w.id}
-                    type="button"
-                    onClick={() => setWhenChoice(w.id)}
-                    className={`py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                      whenChoice === w.id
-                        ? "bg-somme-sea text-white shadow-xs"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                    }`}
-                  >
-                    {w.label}
-                  </button>
-                ))}
+                ).map((w) => {
+                  const active = whenChoice === w.id;
+                  return (
+                    <button
+                      key={w.id}
+                      type="button"
+                      onClick={() => setWhenChoice(w.id)}
+                      aria-pressed={active}
+                      className={`min-h-11 py-2.5 px-3 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        active
+                          ? "bg-primary text-white shadow-card"
+                          : "bg-sable text-ink border border-line hover:bg-primary-tint"
+                      }`}
+                    >
+                      {w.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
           {/* Ligne 2 : Secteur + Bouton Relancer le dé */}
-          <div className="pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="pt-3 border-t border-line flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => setSelectedSector("all")}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                aria-pressed={selectedSector === "all"}
+                className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   selectedSector === "all"
-                    ? "bg-somme-sea text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-primary text-white shadow-card"
+                    : "bg-primary-tint text-primary hover:bg-primary/15"
                 }`}
               >
                 Tout le 80
               </button>
-              {SECTORS.map((sec) => (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => setSelectedSector(sec.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                    selectedSector === sec.id
-                      ? "bg-somme-sea text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                  }`}
-                >
-                  {sec.emoji} {sec.label}
-                </button>
-              ))}
+              {SECTORS.map((sec) => {
+                const active = selectedSector === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => setSelectedSector(sec.id)}
+                    aria-pressed={active}
+                    className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      active
+                        ? "bg-primary text-white shadow-card"
+                        : "bg-primary-tint text-primary hover:bg-primary/15"
+                    }`}
+                  >
+                    {sec.emoji} {sec.label}
+                  </button>
+                );
+              })}
             </div>
 
             <button
               type="button"
               onClick={rollSurprise}
               disabled={eligibleEvents.length === 0}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer shrink-0"
+              className="min-h-12 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-control bg-amber hover:bg-amber/90 disabled:opacity-50 text-ink font-display text-small font-extrabold shadow-card transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <Dices className="w-4 h-4" />
+              <Dices className="w-4 h-4" aria-hidden />
               <span>
                 Relancer le dé ({eligibleEvents.length}{" "}
                 {eligibleEvents.length > 1 ? "idées" : "idée"})
@@ -423,15 +429,15 @@ export default function SortieSurprisePage() {
         {/* Carte Surprise mise en avant */}
         <div className="pb-12">
           {loading ? (
-            <div className="bg-white rounded-2xl border border-somme-pebble p-12 text-center text-sm text-slate-500">
+            <div className="bg-surface rounded-card border border-line p-12 text-center text-body text-ink-soft shadow-card">
               Préparation du tirage au sort dans la Somme...
             </div>
           ) : !currentPick ? (
-            <div className="bg-white rounded-2xl border border-somme-pebble p-10 text-center space-y-3">
-              <p className="text-base font-bold text-slate-800">
+            <div className="bg-surface rounded-card border border-line p-10 text-center space-y-3 shadow-card">
+              <p className="font-display text-body font-bold text-ink">
                 Aucune sortie ne correspond exactement à ces critères.
               </p>
-              <p className="text-sm text-slate-500">
+              <p className="text-small text-ink-soft">
                 Essayez d&apos;élargir à « Tous budgets », « Tout le 80 » ou « Sous 30 jours ».
               </p>
               <div className="pt-2">
@@ -442,22 +448,22 @@ export default function SortieSurprisePage() {
                     setSelectedSector("all");
                     setWhenChoice("30days");
                   }}
-                  className="px-4 py-2 rounded-xl bg-somme-sea text-white text-xs font-bold hover:opacity-95 transition cursor-pointer"
+                  className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   Élargir les critères
                 </button>
               </div>
             </div>
           ) : (
-            <article className="bg-white rounded-3xl border border-somme-pebble overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
+            <article className="bg-surface rounded-card border border-line overflow-hidden shadow-card grid grid-cols-1 lg:grid-cols-12">
               {currentPick.image_url && (
-                <div className="lg:col-span-5 relative min-h-64 bg-slate-100">
+                <div className="lg:col-span-5 relative min-h-64 bg-amber-tint">
                   <img
                     src={currentPick.image_url}
                     alt={currentPick.title}
                     className="w-full h-full object-cover"
                   />
-                  <span className="absolute top-4 left-4 px-3 py-1 rounded-xl bg-amber-500 text-white text-xs font-extrabold shadow-xs">
+                  <span className="absolute top-4 left-4 px-3 py-1 rounded-[14px] bg-amber text-ink font-display text-small font-extrabold shadow-card">
                     🎲 Votre tirage surprise
                   </span>
                 </div>
@@ -470,8 +476,8 @@ export default function SortieSurprisePage() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-somme-lagoon">
-                      <MapPin className="w-4 h-4 shrink-0" />
+                    <div className="inline-flex items-center gap-1.5 text-small font-display font-bold text-primary">
+                      <MapPin className="w-4 h-4 shrink-0" aria-hidden />
                       <span>
                         {currentPick.commune_name}
                         {currentPick.venue_name
@@ -481,10 +487,10 @@ export default function SortieSurprisePage() {
                     </div>
 
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-extrabold ${
+                      className={`px-3 py-1 rounded-[14px] font-display text-small font-extrabold ${
                         currentPick.is_free
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-900"
+                          ? "bg-ok text-white"
+                          : "bg-amber-tint text-amber-ink"
                       }`}
                     >
                       {currentPick.is_free
@@ -493,13 +499,13 @@ export default function SortieSurprisePage() {
                     </span>
                   </div>
 
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                  <h2 className="font-display text-h2 sm:text-2xl font-extrabold text-ink leading-snug">
                     {currentPick.title}
                   </h2>
 
-                  <div className="flex items-center gap-4 text-xs sm:text-sm text-slate-600 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <Calendar className="w-4 h-4 text-somme-sea" />
+                  <div className="flex items-center gap-4 text-small text-ink-soft flex-wrap">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                      <Calendar className="w-4 h-4 text-primary" aria-hidden />
                       {new Date(
                         currentPick.start_date + "T12:00:00"
                       ).toLocaleDateString("fr-FR", {
@@ -513,7 +519,7 @@ export default function SortieSurprisePage() {
                       currentPick.end_time
                     ) && (
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock className="w-4 h-4 text-slate-400" />
+                        <Clock className="w-4 h-4 text-ink-soft" aria-hidden />
                         {formatTimeRange(
                           currentPick.start_time,
                           currentPick.end_time
@@ -523,7 +529,7 @@ export default function SortieSurprisePage() {
                   </div>
 
                   {currentPick.description && (
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line pt-1">
+                    <p className="text-body text-ink-soft leading-relaxed whitespace-pre-line pt-1">
                       {currentPick.description}
                     </p>
                   )}
@@ -533,9 +539,9 @@ export default function SortieSurprisePage() {
                       {cats.map((catName) => (
                         <span
                           key={catName}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF8F3] border border-somme-pebble text-xs font-medium text-slate-700"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sable border border-line text-small font-medium text-ink-soft"
                         >
-                          <Tag className="w-3 h-3 text-slate-400" />
+                          <Tag className="w-3.5 h-3.5 text-primary" aria-hidden />
                           {catName}
                         </span>
                       ))}
@@ -544,24 +550,25 @@ export default function SortieSurprisePage() {
                 </div>
 
                 {/* Barre d'actions */}
-                <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 flex-wrap">
                     <button
                       type="button"
                       onClick={() => toggleBookmark(currentPick.id)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      aria-pressed={isSaved}
+                      className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control font-display text-small font-bold border transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                         isSaved
-                          ? "bg-amber-500 text-white border-amber-500"
-                          : "bg-white text-slate-700 border-somme-pebble hover:border-slate-400"
+                          ? "bg-amber text-ink border-amber shadow-card"
+                          : "bg-surface text-ink border-line hover:bg-sable"
                       }`}
                     >
                       {isSaved ? (
                         <>
-                          <BookmarkCheck className="w-4 h-4" /> Dans mon carnet
+                          <BookmarkCheck className="w-4 h-4" aria-hidden /> Dans mon carnet
                         </>
                       ) : (
                         <>
-                          <Bookmark className="w-4 h-4" /> Garder dans mon carnet
+                          <Bookmark className="w-4 h-4" aria-hidden /> Garder dans mon carnet
                         </>
                       )}
                     </button>
@@ -574,23 +581,23 @@ export default function SortieSurprisePage() {
                           `${currentPick.slug || "sortie-surprise-somme"}.ics`
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
+                      className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-primary-tint hover:bg-primary/15 text-primary font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
-                      <CalendarPlus className="w-4 h-4" /> + Agenda (.ics)
+                      <CalendarPlus className="w-4 h-4" aria-hidden /> + Agenda (.ics)
                     </button>
 
                     <button
                       type="button"
                       onClick={handleShareSurprise}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-somme-sea text-white text-xs font-bold hover:opacity-95 transition cursor-pointer"
+                      className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-primary hover:bg-primary/90 text-white font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       {copiedChallenge ? (
                         <>
-                          <Check className="w-4 h-4 text-emerald-300" /> Défi copié
+                          <Check className="w-4 h-4 text-white" aria-hidden /> Défi copié
                         </>
                       ) : (
                         <>
-                          <Share2 className="w-4 h-4" /> Proposer cette sortie
+                          <Share2 className="w-4 h-4" aria-hidden /> Proposer cette sortie
                         </>
                       )}
                     </button>
@@ -601,9 +608,9 @@ export default function SortieSurprisePage() {
                       href={infoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-extrabold text-somme-sea hover:underline"
+                      className="min-h-11 px-3 inline-flex items-center gap-1 rounded-control bg-primary-tint text-primary font-display text-small font-extrabold hover:bg-primary/15 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
-                      Plus d&apos;infos <ExternalLink className="w-3.5 h-3.5" />
+                      Plus d&apos;infos <ExternalLink className="w-3.5 h-3.5" aria-hidden />
                     </a>
                   )}
                 </div>
