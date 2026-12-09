@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Calendar, LayoutGrid, PlusCircle } from "lucide-react";
+import { ArrowLeft, Calendar, PlusCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { ServiceTilesGrid } from "@/components/ServiceTilesGrid";
 
@@ -34,21 +34,21 @@ export default function ServicesHubPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-slate-900">
-      {/* En-tête Bento lumineux */}
-      <header className="bg-white/80 backdrop-blur-xl border-b border-slate-200/70">
+    <div className="min-h-screen bg-sable text-ink">
+      {/* En-tête lumineux */}
+      <header className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line">
         <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-5">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface hover:bg-primary-tint text-ink border border-line text-small font-display font-bold whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Agenda complet
+              <ArrowLeft className="w-4 h-4 text-primary shrink-0" aria-hidden /> Agenda complet
             </Link>
 
             {activeCount !== null && (
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-extrabold text-amber-900">
-                <Calendar className="w-3.5 h-3.5 text-amber-600" />
+              <span className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-tint border border-line text-small font-display font-extrabold text-amber-ink">
+                <Calendar className="w-4 h-4 text-agenda shrink-0" aria-hidden />
                 {activeCount}{" "}
                 {activeCount > 1 ? "sorties actives" : "sortie active"} dans le 80
               </span>
@@ -56,14 +56,10 @@ export default function ServicesHubPage() {
           </div>
 
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-extrabold tracking-wide mb-3">
-              <LayoutGrid className="w-3.5 h-3.5 text-amber-400" /> Boîte à outils •
-              Somme (80)
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
+            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
               Les services Sortir en Somme
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl leading-relaxed">
+            <p className="text-body text-ink-soft mt-1.5 max-w-2xl leading-relaxed">
               Choisissez l&apos;outil adapté à votre envie du moment : proximité,
               météo, petit budget ou sélection du week-end.
             </p>
@@ -71,17 +67,17 @@ export default function ServicesHubPage() {
         </div>
       </header>
 
-      {/* Grille Bento et bloc contribution */}
+      {/* Grille des services et bloc contribution */}
       <main className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-6">
         <ServiceTilesGrid />
 
-        <section className="rounded-3xl bg-gradient-to-r from-white via-white to-amber-50/70 border border-slate-200/80 backdrop-blur-md p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <section className="rounded-card bg-surface border border-line p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card">
           <div className="space-y-1">
-            <h2 className="font-black text-base sm:text-lg text-slate-950 flex items-center gap-2">
-              <PlusCircle className="w-5 h-5 text-amber-500 shrink-0" />
+            <h2 className="font-display font-extrabold text-card text-primary flex items-center gap-2">
+              <PlusCircle className="w-5 h-5 text-agenda shrink-0" aria-hidden />
               <span>Organisateur ou association dans la Somme ?</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-small sm:text-body text-ink-soft leading-relaxed">
               Ajoutez gratuitement une manifestation locale pour l&apos;intégrer
               aux sélections et outils du département.
             </p>
@@ -89,7 +85,7 @@ export default function ServicesHubPage() {
 
           <Link
             href="/proposer/"
-            className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold text-center transition shrink-0 shadow-sm"
+            className="min-h-12 px-5 py-2.5 rounded-control bg-amber hover:bg-amber/90 text-ink font-display text-small font-extrabold text-center inline-flex items-center justify-center transition shadow-card shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Proposer un événement
           </Link>
