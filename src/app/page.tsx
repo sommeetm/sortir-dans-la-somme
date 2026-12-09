@@ -601,7 +601,6 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl">
-              
               <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
                 Que faire dans la Somme ?
               </h1>
@@ -611,6 +610,14 @@ export default function HomePage() {
             </div>
 
             <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start md:self-auto">
+              <Link
+                href="/proposer/"
+                className="inline-flex items-center justify-center gap-1.5 min-h-12 px-4 py-3 rounded-control bg-amber hover:bg-amber/90 text-ink font-display font-bold text-sm shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <Plus className="w-4 h-4" aria-hidden />
+                Proposer un événement
+              </Link>
+
               <Link
                 href="/ce-week-end"
                 className="inline-flex items-center justify-center gap-2 min-h-12 px-4 py-3 rounded-control bg-primary hover:bg-primary/90 text-white font-display font-bold text-sm shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -666,47 +673,10 @@ export default function HomePage() {
             </div>
           </div>
 
-          <nav
-            aria-label="Actions rapides"
-            className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
-          >
-            <Link
-              href="/proposer/"
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-full bg-amber hover:bg-amber/90 text-ink font-display text-small font-extrabold whitespace-nowrap shadow-card transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              <Plus className="w-4 h-4" aria-hidden />
-              Proposer un événement
-            </Link>
-            <Link
-              href="/autour-de-moi/"
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-full bg-surface hover:bg-primary-tint text-ink border border-line text-small font-semibold whitespace-nowrap transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              Autour de moi
-            </Link>
-            <Link
-              href="/plan-b-meteo/"
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-full bg-surface hover:bg-meteo-tint text-ink border border-line text-small font-semibold whitespace-nowrap transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              Plan B météo
-            </Link>
-            <Link
-              href="/sortie-surprise/"
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-full bg-surface hover:bg-amber-tint text-ink border border-line text-small font-semibold whitespace-nowrap transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              Sortie surprise
-            </Link>
-            <a
-              href="#carte"
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-full bg-surface hover:bg-primary-tint text-ink border border-line text-small font-semibold whitespace-nowrap transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              Carte
-            </a>
-          </nav>
-
           <div
             role="group"
             aria-label="Raccourcis de dates"
-            className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+            className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
           >
             {[
               { id: "all", label: "Tout l'agenda" },
