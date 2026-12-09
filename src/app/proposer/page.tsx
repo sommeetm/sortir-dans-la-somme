@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Send,
-  ArrowLeft,
   AlertTriangle,
   Sparkles,
   Calendar,
@@ -390,23 +389,14 @@ export default function ProposerEvenementPage() {
   return (
     <div className="bg-sable min-h-screen pb-12">
       <section className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line pt-7 pb-7 px-4">
-        <div className="max-w-2xl mx-auto space-y-4">
-          <Link
-            href="/"
-            className="min-h-11 inline-flex items-center gap-1.5 text-small font-display font-bold text-ink hover:bg-primary-tint bg-surface border border-line px-3 py-2 rounded-control shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <ArrowLeft className="w-4 h-4 text-primary" aria-hidden /> Retour à l&apos;agenda
-          </Link>
-
-          <div>
-            <h1 className="font-display text-h1 sm:text-3xl font-extrabold text-primary tracking-tight leading-tight">
-              Proposer un événement dans la Somme
-            </h1>
-            <p className="text-body text-ink-soft mt-1.5 leading-relaxed">
-              Vous organisez une réderie, un concert, un marché, une expo ou une animation locale ?
-              Partagez votre date en quelques clics : elle sera relue et publiée gratuitement.
-            </p>
-          </div>
+        <div className="max-w-2xl mx-auto">
+          <h1 className="font-display text-h1 sm:text-3xl font-extrabold text-primary tracking-tight leading-tight">
+            Proposer un événement dans la Somme
+          </h1>
+          <p className="text-body text-ink-soft mt-1.5 leading-relaxed">
+            Vous organisez une réderie, un concert, un marché, une expo ou une animation locale ?
+            Partagez votre date en quelques clics : elle sera relue et publiée gratuitement.
+          </p>
         </div>
       </section>
 
