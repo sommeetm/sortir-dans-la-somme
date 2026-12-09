@@ -57,7 +57,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${nunito.variable} ${inter.variable}`}>
       <body className="min-h-screen flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
-        <header className="bg-gradient-to-b from-[#D4EEE7] to-sable border-b border-line text-ink">
+        <header className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
           <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3.5 min-w-0">
               <a
