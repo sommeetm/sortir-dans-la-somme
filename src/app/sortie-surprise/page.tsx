@@ -1,19 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   Bookmark,
   BookmarkCheck,
   Calendar,
   CalendarPlus,
-  Check,
   Clock,
   Dices,
   ExternalLink,
   MapPin,
-  Share2,
   Tag,
   Wallet,
 } from "lucide-react";
@@ -131,7 +127,6 @@ export default function SortieSurprisePage() {
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [seenIds, setSeenIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [copiedChallenge, setCopiedChallenge] = useState(false);
 
   useEffect(() => {
     fetchDynamicCommuneSectorMap().then(setSectorMap);
@@ -248,29 +243,6 @@ export default function SortieSurprisePage() {
     });
   };
 
-  const handleShareSurprise = async () => {
-    if (!currentPick) return;
-    const dateTxt = new Date(
-      currentPick.start_date + "T12:00:00"
-    ).toLocaleDateString("fr-FR", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-    });
-    const budgetTxt = currentPick.is_free
-      ? "Gratuit"
-      : currentPick.price_info || "Petit budget";
-    const msg = `🎲 Sortie surprise dans la Somme !\n\n👉 ${currentPick.title}\n📍 ${currentPick.commune_name}\n📅 ${dateTxt}\n💶 ${budgetTxt}\n\nTiré au sort sur Sortir en Somme : ${window.location.href}`;
-
-    try {
-      await navigator.clipboard.writeText(msg);
-      setCopiedChallenge(true);
-      setTimeout(() => setCopiedChallenge(false), 3000);
-    } catch {
-      alert(msg);
-    }
-  };
-
   const infoUrl = currentPick
     ? currentPick.official_url || currentPick.source_url
     : null;
@@ -284,24 +256,13 @@ export default function SortieSurprisePage() {
     <div className="min-h-screen bg-sable">
       {/* En-tête */}
       <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
-        <div className="max-w-5xl mx-auto px-4 py-7 sm:py-9 space-y-5">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <Link
-              href="/"
-              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface hover:bg-primary-tint text-ink border border-line text-small font-display font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              <ArrowLeft className="w-4 h-4 text-primary" aria-hidden /> Retour à l&apos;accueil
-            </Link>
-          </div>
-
-          <div>
-            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
-              Sortie surprise à petit budget
-            </h1>
-            <p className="text-body text-ink-soft mt-1.5">
-              Fixez votre budget et votre secteur : on tire au sort une idée de sortie dans le 80.
-            </p>
-          </div>
+        <div className="max-w-5xl mx-auto px-4 py-7 sm:py-9">
+          <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
+            Sortie surprise à petit budget
+          </h1>
+          <p className="text-body text-ink-soft mt-1.5">
+            Fixez votre budget et votre secteur : on tire au sort une idée de sortie dans le 80.
+          </p>
         </div>
       </div>
 
@@ -584,22 +545,6 @@ export default function SortieSurprisePage() {
                       className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-primary-tint hover:bg-primary/15 text-primary font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       <CalendarPlus className="w-4 h-4" aria-hidden /> + Agenda (.ics)
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleShareSurprise}
-                      className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-primary hover:bg-primary/90 text-white font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
-                      {copiedChallenge ? (
-                        <>
-                          <Check className="w-4 h-4 text-white" aria-hidden /> Défi copié
-                        </>
-                      ) : (
-                        <>
-                          <Share2 className="w-4 h-4" aria-hidden /> Proposer cette sortie
-                        </>
-                      )}
                     </button>
                   </div>
 
