@@ -1,9 +1,8 @@
-import MapNavLink from "@/components/MapNavLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
 import { Nunito, Inter } from "next/font/google";
-import { CloudRain, Compass, Sparkles, Smartphone } from "lucide-react";
+import { ArrowLeft, Smartphone } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import "./globals.css";
 
@@ -47,6 +46,9 @@ export const metadata: Metadata = {
   },
 };
 
+const focusClass =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
 export default function RootLayout({
   children,
 }: {
@@ -55,65 +57,52 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${nunito.variable} ${inter.variable}`}>
       <body className="min-h-screen flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
-        <header className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink sticky top-0 z-40">
-          <div className="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-3 group min-w-0">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-surface ring-2 ring-line shadow-card shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+        <header className="bg-surface border-b border-line text-ink sticky top-0 z-40">
+          <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <a
+                href="https://toutpres.org/"
+                aria-label="Portail Tout près !"
+                className={`min-h-11 min-w-11 shrink-0 flex items-center justify-center rounded-control ${focusClass}`}
+              >
                 <img
-                  src={`/logo-somme-terre-mer.jpg`}
-                  alt="Logo Somme, entre Terre & Mer"
-                  className="w-full h-full object-cover scale-[1.06]"
+                  src="/logo-toutpres.svg"
+                  alt="Tout près !"
+                  className="w-11 h-11 object-contain"
                 />
-              </div>
-              <div className="min-w-0">
-                <span className="font-display font-extrabold text-lg sm:text-xl tracking-tight text-primary block leading-none truncate">
-                  Sortir dans la Somme
-                </span>
-                <span className="text-small text-ink-soft block mt-0.5 truncate">
-                  Toutes les idées de sorties dans la Somme, au même endroit !
-                </span>
-              </div>
-            </Link>
+              </a>
 
-            <nav
-              aria-label="Navigation principale"
-              className="flex flex-wrap items-center gap-2 sm:gap-3 text-small font-medium"
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <a
+                    href="https://toutpres.org/"
+                    className={`font-display font-extrabold text-ink text-h2 leading-tight hover:text-primary transition rounded-control ${focusClass}`}
+                  >
+                    Tout près !
+                  </a>
+                  <span className="text-ink-soft font-bold" aria-hidden>
+                    •
+                  </span>
+                  <Link
+                    href="/"
+                    className={`font-display font-bold text-agenda text-[17px] leading-tight hover:underline rounded-control ${focusClass}`}
+                  >
+                    Sortir dans la Somme
+                  </Link>
+                </div>
+                <p className="text-small text-ink-soft truncate">
+                  Toutes les idées de sorties dans la Somme, au même endroit !
+                </p>
+              </div>
+            </div>
+
+            <a
+              href="https://toutpres.org/"
+              className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-sable hover:bg-agenda-tint border border-line text-small font-display font-bold text-ink transition shrink-0 ${focusClass}`}
             >
-              <Link
-                href="/"
-                className="min-h-11 inline-flex items-center hover:text-primary transition px-2 py-1 rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                Agenda
-              </Link>
-              <Link
-                href="/autour-de-moi/"
-                className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-surface hover:bg-primary-tint text-ink border border-line text-small font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <Compass className="w-4 h-4 text-primary" aria-hidden />
-                Autour de moi
-              </Link>
-              <Link
-                href="/plan-b-meteo/"
-                className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-surface hover:bg-meteo-tint text-ink border border-line text-small font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <CloudRain className="w-4 h-4 text-meteo" aria-hidden />
-                Plan B météo
-              </Link>
-              <Link
-                href="/sortie-surprise/"
-                className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-surface hover:bg-amber-tint text-ink border border-line text-small font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <Sparkles className="w-4 h-4 text-agenda" aria-hidden />
-                Sortie surprise
-              </Link>
-              <Link
-                href="/proposer/"
-                className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-amber hover:bg-amber/90 text-ink font-display text-small font-extrabold transition shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                Proposer un événement
-              </Link>
-              <MapNavLink />
-            </nav>
+              <ArrowLeft className="w-4 h-4 text-agenda" aria-hidden />
+              <span>Portail Tout près !</span>
+            </a>
           </div>
         </header>
 
