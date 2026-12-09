@@ -13,6 +13,7 @@ import {
   Tag,
   Wallet,
 } from "lucide-react";
+import AgendaSubNav from "@/components/AgendaSubNav";
 import { supabase } from "@/lib/supabase";
 import {
   SECTORS,
@@ -256,13 +257,21 @@ export default function SortieSurprisePage() {
     <div className="min-h-screen bg-sable">
       {/* En-tête */}
       <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
-        <div className="max-w-5xl mx-auto px-4 py-7 sm:py-9">
-          <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
-            Sortie surprise à petit budget
-          </h1>
-          <p className="text-body text-ink-soft mt-1.5">
-            Fixez votre budget et votre secteur : on tire au sort une idée de sortie dans le 80.
-          </p>
+        <div className="max-w-5xl mx-auto px-4 py-7 sm:py-9 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
+                Sortie surprise à petit budget
+              </h1>
+              <p className="text-body text-ink-soft mt-1.5">
+                Fixez votre budget et votre secteur : on tire au sort une idée de sortie dans le 80.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start sm:self-auto">
+              <AgendaSubNav current="surprise" />
+            </div>
+          </div>
         </div>
       </div>
 
