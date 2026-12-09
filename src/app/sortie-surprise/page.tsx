@@ -508,56 +508,56 @@ export default function SortieSurprisePage() {
                       ))}
                     </div>
                   )}
-                </div>
-
-                {/* Barre d'actions */}
-                <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => toggleBookmark(currentPick.id)}
-                      aria-pressed={isSaved}
-                      className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control font-display text-small font-bold border transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                        isSaved
-                          ? "bg-amber text-ink border-amber shadow-card"
-                          : "bg-surface text-ink border-line hover:bg-sable"
-                      }`}
-                    >
-                      {isSaved ? (
-                        <>
-                          <BookmarkCheck className="w-4 h-4" aria-hidden /> Dans mon carnet
-                        </>
-                      ) : (
-                        <>
-                          <Bookmark className="w-4 h-4" aria-hidden /> Garder dans mon carnet
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadEventsIcs(
-                          [currentPick],
-                          `${currentPick.slug || "sortie-surprise-somme"}.ics`
-                        )
-                      }
-                      className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-primary-tint hover:bg-primary/15 text-primary font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
-                      <CalendarPlus className="w-4 h-4" aria-hidden /> + Agenda (.ics)
-                    </button>
-                  </div>
 
                   {infoUrl && (
-                    <a
-                      href={infoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-11 px-3 inline-flex items-center gap-1 rounded-control bg-primary-tint text-primary font-display text-small font-extrabold hover:bg-primary/15 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
-                      Plus d&apos;infos <ExternalLink className="w-3.5 h-3.5" aria-hidden />
-                    </a>
+                    <div className="pt-2">
+                      <a
+                        href={infoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-11 px-4 py-2 inline-flex items-center gap-1.5 rounded-control bg-primary-tint text-primary font-display text-small font-extrabold hover:bg-primary/15 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      >
+                        Plus d&apos;infos <ExternalLink className="w-4 h-4" aria-hidden />
+                      </a>
+                    </div>
                   )}
+                </div>
+
+                {/* Barre d'actions : + Favoris et + Agenda (.ics) sur la même ligne */}
+                <div className="pt-4 border-t border-line flex items-center gap-2 flex-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => toggleBookmark(currentPick.id)}
+                    aria-pressed={isSaved}
+                    className={`min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-control font-display text-small font-bold border whitespace-nowrap transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      isSaved
+                        ? "bg-amber text-ink border-amber shadow-card"
+                        : "bg-surface text-ink border-line hover:bg-sable"
+                    }`}
+                  >
+                    {isSaved ? (
+                      <>
+                        <BookmarkCheck className="w-4 h-4 shrink-0" aria-hidden /> ✓ Favoris
+                      </>
+                    ) : (
+                      <>
+                        <Bookmark className="w-4 h-4 shrink-0" aria-hidden /> + Favoris
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadEventsIcs(
+                        [currentPick],
+                        `${currentPick.slug || "sortie-surprise-somme"}.ics`
+                      )
+                    }
+                    className="min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-control bg-primary-tint hover:bg-primary/15 text-primary font-display text-small font-bold whitespace-nowrap transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <CalendarPlus className="w-4 h-4 shrink-0" aria-hidden /> + Agenda (.ics)
+                  </button>
                 </div>
               </div>
             </article>
