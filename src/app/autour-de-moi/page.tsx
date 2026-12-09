@@ -1,5 +1,5 @@
 "use client";
-
+import AllEventsButton from "@/components/AllEventsButton";
 import { useEffect, useMemo, useState } from "react";
 import {
   Bookmark,
