@@ -23,7 +23,6 @@ import {
   createEmptySectorGroups,
   fetchDynamicCommuneSectorMap,
 } from "@/lib/somme-sectors";
-import { ServiceHubBar } from "@/components/ServiceHubBar";
 
 interface WeekendEvent {
   id: string;
@@ -68,27 +67,29 @@ function ExpandableDescription({
   return (
     <div>
       <p
-        className={`text-xs text-slate-600 leading-relaxed whitespace-pre-line ${
-          expanded ? "" : "line-clamp-3"
+        className={`text-small text-ink-soft leading-relaxed whitespace-pre-line ${
+          expanded ? "" : "line-clamp-3 min-h-[60px]"
         }`}
       >
         {cleanText}
       </p>
 
-      {isLong && (
+      {isLong ? (
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
-          className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-somme-sea hover:underline cursor-pointer"
+          className="mt-1 min-h-11 inline-flex items-center gap-1 text-small font-display font-bold text-primary hover:underline cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span>{expanded ? "Réduire" : "Lire la suite"}</span>
           {expanded ? (
-            <ChevronUp className="w-3.5 h-3.5" />
+            <ChevronUp className="w-4 h-4" aria-hidden />
           ) : (
-            <ChevronDown className="w-3.5 h-3.5" />
+            <ChevronDown className="w-4 h-4" aria-hidden />
           )}
         </button>
+      ) : (
+        <div className="mt-1 min-h-11" aria-hidden />
       )}
     </div>
   );
@@ -283,32 +284,30 @@ export default function CeWeekEndPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3]">
+    <div className="min-h-screen bg-sable">
       {/* En-tête éditorial */}
-      <div className="bg-somme-sea text-white">
-        <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 space-y-5">
-          <ServiceHubBar />
-
+      <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
+        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-5">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-white transition"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface hover:bg-primary-tint text-ink border border-line text-small font-display font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Tous les événements
+              <ArrowLeft className="w-4 h-4 text-primary" aria-hidden /> Tous les événements
             </Link>
 
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-surface hover:bg-amber-tint text-ink border border-line text-small font-display font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {copiedUrl ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-300" /> Lien copié
+                  <Check className="w-4 h-4 text-ok" aria-hidden /> Lien copié
                 </>
               ) : (
                 <>
-                  <Share2 className="w-3.5 h-3.5" /> Partager cette sélection
+                  <Share2 className="w-4 h-4 text-primary" aria-hidden /> Partager cette sélection
                 </>
               )}
             </button>
@@ -316,27 +315,24 @@ export default function CeWeekEndPage() {
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold mb-3">
-                <Sparkles className="w-3.5 h-3.5" /> Sélection locale • Somme (80)
-              </div>
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
                 Que faire dans la Somme ce week-end ?
               </h1>
-              <p className="text-sm sm:text-base text-white/85 mt-1.5 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-amber-300 shrink-0" />
+              <p className="text-body text-ink-soft mt-1.5 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-agenda shrink-0" aria-hidden />
                 <span>Sorties {weekend.labelRange}</span>
               </p>
             </div>
 
             {/* Bascule Ce week-end / Week-end prochain */}
-            <div className="flex items-center gap-1.5 bg-white/10 p-1.5 rounded-xl self-start">
+            <div className="flex items-center gap-1.5 bg-surface border border-line p-1.5 rounded-control shadow-card self-start">
               <button
                 type="button"
                 onClick={() => setTargetRange("this-weekend")}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   targetRange === "this-weekend"
-                    ? "bg-amber-500 text-white shadow-xs"
-                    : "text-white/85 hover:bg-white/10"
+                    ? "bg-amber text-ink shadow-card"
+                    : "text-ink hover:bg-amber-tint"
                 }`}
               >
                 Ce week-end
@@ -344,10 +340,10 @@ export default function CeWeekEndPage() {
               <button
                 type="button"
                 onClick={() => setTargetRange("next-weekend")}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   targetRange === "next-weekend"
-                    ? "bg-amber-500 text-white shadow-xs"
-                    : "text-white/85 hover:bg-white/10"
+                    ? "bg-amber text-ink shadow-card"
+                    : "text-ink hover:bg-amber-tint"
                 }`}
               >
                 Week-end prochain
@@ -359,45 +355,48 @@ export default function CeWeekEndPage() {
 
       {/* Barre de filtres */}
       <div className="max-w-6xl mx-auto px-4 pt-6">
-        <div className="bg-white rounded-2xl border border-somme-pebble p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="bg-surface rounded-card border border-line p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-card">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-bold text-slate-500 inline-flex items-center gap-1 mr-1">
-              <Filter className="w-3.5 h-3.5" /> Secteur :
+            <span className="text-small font-display font-bold text-ink-soft inline-flex items-center gap-1 mr-1">
+              <Filter className="w-4 h-4 text-primary" aria-hidden /> Secteur :
             </span>
             <button
               type="button"
               onClick={() => setSelectedSector("all")}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+              className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 selectedSector === "all"
-                  ? "bg-somme-sea text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  ? "bg-primary text-white shadow-card"
+                  : "bg-primary-tint text-primary hover:bg-primary/15"
               }`}
             >
               Tout le 80 ({events.length})
             </button>
-            {SECTORS.map((sec) => (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => setSelectedSector(sec.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                  selectedSector === sec.id
-                    ? "bg-somme-sea text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                {sec.emoji} {sec.label}
-              </button>
-            ))}
+            {SECTORS.map((sec) => {
+              const active = selectedSector === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => setSelectedSector(sec.id)}
+                  className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                    active
+                      ? "bg-primary text-white shadow-card"
+                      : "bg-primary-tint text-primary hover:bg-primary/15"
+                  }`}
+                >
+                  {sec.emoji} {sec.label}
+                </button>
+              );
+            })}
           </div>
 
           <button
             type="button"
             onClick={() => setOnlyFree((prev) => !prev)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition self-start md:self-auto cursor-pointer ${
+            className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold border transition self-start md:self-auto cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               onlyFree
-                ? "bg-emerald-600 text-white border-emerald-600"
-                : "bg-white text-slate-700 border-somme-pebble hover:border-slate-400"
+                ? "bg-ok text-white border-ok shadow-card"
+                : "bg-surface text-ink border-line hover:bg-sable"
             }`}
           >
             {onlyFree ? "✓ Gratuit uniquement" : "Sorties gratuites"}
@@ -408,15 +407,15 @@ export default function CeWeekEndPage() {
       {/* Contenu principal */}
       <div className="max-w-6xl mx-auto px-4 py-8 space-y-10">
         {loading ? (
-          <div className="bg-white rounded-2xl border border-somme-pebble p-12 text-center text-sm text-slate-500">
+          <div className="bg-surface rounded-card border border-line p-12 text-center text-body text-ink-soft shadow-card">
             Chargement des sorties du week-end dans la Somme...
           </div>
         ) : filteredEvents.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-somme-pebble p-10 text-center space-y-3">
-            <p className="text-base font-bold text-slate-800">
+          <div className="bg-surface rounded-card border border-line p-10 text-center space-y-3 shadow-card">
+            <p className="font-display text-body font-bold text-ink">
               Aucune sortie ne correspond à ces filtres sur ce week-end.
             </p>
-            <p className="text-sm text-slate-500">
+            <p className="text-small text-ink-soft">
               Essayez d&apos;afficher tous les secteurs ou consultez le week-end prochain.
             </p>
             <div className="pt-2">
@@ -426,7 +425,7 @@ export default function CeWeekEndPage() {
                   setSelectedSector("all");
                   setOnlyFree(false);
                 }}
-                className="px-4 py-2 rounded-xl bg-somme-sea text-white text-xs font-bold hover:opacity-95 transition cursor-pointer"
+                className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Réinitialiser les filtres
               </button>
@@ -439,17 +438,17 @@ export default function CeWeekEndPage() {
 
             return (
               <section key={section.id} className="space-y-4">
-                <div className="flex items-center justify-between border-b border-somme-pebble pb-2.5">
-                  <h2 className="text-lg sm:text-xl font-extrabold text-somme-sea flex items-center gap-2">
+                <div className="flex items-center justify-between border-b border-line pb-2.5">
+                  <h2 className="font-display text-h2 font-extrabold text-primary flex items-center gap-2">
                     <span>{section.emoji}</span>
                     <span>{section.label}</span>
                   </h2>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-somme-pebble text-slate-600">
+                  <span className="text-small font-display font-bold px-3 py-1 rounded-full bg-surface border border-line text-ink-soft shadow-card">
                     {list.length} {list.length > 1 ? "sorties" : "sortie"}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {list.map((ev) => {
                     const timeStr = formatTimeRange(ev.start_time, ev.end_time);
                     const dateBadge = formatEventDateBadge(
@@ -467,93 +466,90 @@ export default function CeWeekEndPage() {
                     return (
                       <article
                         key={ev.id}
-                        className="bg-white rounded-2xl border border-somme-pebble overflow-hidden flex flex-col shadow-2xs hover:shadow-md transition"
+                        className="h-full bg-surface rounded-card border border-line overflow-hidden flex flex-col shadow-card transition"
                       >
-                        {ev.image_url ? (
-                          <div className="relative h-48 bg-slate-100 overflow-hidden">
+                        <div className="relative aspect-video bg-agenda-tint overflow-hidden shrink-0">
+                          {ev.image_url ? (
                             <img
                               src={ev.image_url}
                               alt={ev.title}
                               className="w-full h-full object-cover"
                               loading="lazy"
                             />
-                            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-somme-sea/90 text-white text-[11px] font-bold">
-                              {dateBadge}
-                            </span>
-                            {ev.is_free && (
-                              <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
-                                Gratuit
+                          ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+                              <Sparkles className="w-8 h-8 text-primary opacity-75" aria-hidden />
+                              <span className="text-small text-primary font-display font-bold mt-1.5">
+                                {ev.commune_name}
                               </span>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="px-4 pt-4 flex items-center justify-between gap-2">
-                            <span className="px-2.5 py-1 rounded-lg bg-somme-sea/10 text-somme-sea text-[11px] font-bold">
-                              {dateBadge}
-                            </span>
-                            {ev.is_free && (
-                              <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                                Gratuit
-                              </span>
-                            )}
-                          </div>
-                        )}
+                            </div>
+                          )}
 
-                        <div className="p-4 flex-1 flex flex-col space-y-2.5">
-                          <div className="flex items-start gap-1.5 text-xs font-bold text-somme-lagoon">
-                            <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                            <span>
+                          <span className="absolute top-3 left-3 px-3 py-1 rounded-[14px] bg-primary text-white font-display text-small font-bold shadow-card">
+                            {dateBadge}
+                          </span>
+                          {ev.is_free && (
+                            <span className="absolute top-3 right-3 px-3 py-1 rounded-[14px] bg-ok text-white font-display text-small font-bold shadow-card">
+                              Gratuit
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="p-4 flex-1 flex flex-col gap-2.5">
+                          <div className="flex items-start gap-1.5 text-small font-display font-bold text-primary min-h-[24px]">
+                            <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+                            <span className="truncate">
                               {ev.commune_name}
                               {ev.venue_name ? ` — ${ev.venue_name}` : ""}
                             </span>
                           </div>
 
-                          <h3 className="font-extrabold text-base text-slate-900 leading-snug">
+                          <h3 className="font-display font-extrabold text-card text-ink line-clamp-2 min-h-[44px]">
                             {ev.title}
                           </h3>
 
-                          {timeStr && (
-                            <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                              <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span>{timeStr}</span>
-                            </div>
-                          )}
+                          <div className="flex items-center gap-1.5 text-small text-ink-soft min-h-[20px]">
+                            <Clock className="w-4 h-4 text-ink-soft shrink-0" aria-hidden />
+                            <span>{timeStr || "Horaire non précisé"}</span>
+                          </div>
 
-                          {ev.description && (
+                          {ev.description ? (
                             <ExpandableDescription text={ev.description} />
+                          ) : (
+                            <div className="min-h-[108px]" aria-hidden />
                           )}
 
-                          {cats.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 pt-1">
+                          <div className="mt-auto pt-2 space-y-3">
+                            <div className="flex flex-wrap gap-1.5 min-h-[28px] items-center">
                               {cats.map((catName) => (
                                 <span
                                   key={catName}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF8F3] border border-somme-pebble text-[11px] font-medium text-slate-700"
+                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sable border border-line text-small font-medium text-ink-soft"
                                 >
-                                  <Tag className="w-2.5 h-2.5 text-slate-400" />
+                                  <Tag className="w-3 h-3 text-primary" aria-hidden />
                                   {catName}
                                 </span>
                               ))}
                             </div>
-                          )}
 
-                          <div className="pt-3 mt-auto border-t border-slate-100 flex items-center justify-between gap-2">
-                            <span className="text-[11px] text-slate-500 line-clamp-1">
-                              {ev.is_free
-                                ? "Entrée libre"
-                                : ev.price_info || "Voir infos"}
-                            </span>
+                            <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
+                              <span className="text-small text-ink-soft line-clamp-1">
+                                {ev.is_free
+                                  ? "Entrée libre"
+                                  : ev.price_info || "Voir infos"}
+                              </span>
 
-                            {infoUrl && (
-                              <a
-                                href={infoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-bold text-somme-sea hover:underline shrink-0"
-                              >
-                                Plus d&apos;infos <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
+                              {infoUrl && (
+                                <a
+                                  href={infoUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="min-h-11 px-3 inline-flex items-center gap-1 rounded-control bg-primary-tint text-primary font-display text-small font-bold hover:bg-primary/15 transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                >
+                                  Plus d&apos;infos <ExternalLink className="w-3.5 h-3.5" aria-hidden />
+                                </a>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </article>
@@ -566,18 +562,18 @@ export default function CeWeekEndPage() {
         )}
 
         {/* Encart appel à contribution locale */}
-        <div className="bg-white rounded-2xl border border-somme-pebble p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-surface rounded-card border border-line p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card">
           <div>
-            <h3 className="font-extrabold text-base text-somme-sea">
+            <h3 className="font-display text-card font-extrabold text-primary">
               Vous organisez un événement dans la Somme ?
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1">
+            <p className="text-small sm:text-body text-ink-soft mt-1">
               Associations, mairies, comités des fêtes : signalez gratuitement vos manifestations locales pour les faire connaître dans le 80.
             </p>
           </div>
           <Link
-            href="/"
-            className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold text-center transition shrink-0"
+            href="/proposer/"
+            className="min-h-12 px-5 py-2.5 rounded-control bg-amber hover:bg-amber/90 text-ink font-display text-small font-extrabold text-center inline-flex items-center justify-center transition shadow-card shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Proposer un événement
           </Link>
