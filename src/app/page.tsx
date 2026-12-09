@@ -14,6 +14,7 @@ import {
   Clock,
   Plus,
 } from "lucide-react";
+import AgendaSubNav from "@/components/AgendaSubNav";
 import { supabase, EventItem } from "@/lib/supabase";
 
 const EventMap = dynamic(() => import("@/components/EventMap"), {
@@ -627,6 +628,8 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
+
+          <AgendaSubNav current="events" className="mt-4" />
 
           <div className="mt-5 bg-surface rounded-card p-3 shadow-card border border-line text-ink grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <div className="sm:col-span-5 flex items-center gap-2 min-h-12 px-3.5 py-2.5 bg-sable rounded-control border border-line focus-within:border-primary focus-within:bg-surface transition">
