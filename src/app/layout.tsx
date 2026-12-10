@@ -1,28 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Script from "next/script";
-import { Nunito, Inter } from "next/font/google";
-import { ArrowLeft, Smartphone } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import "./globals.css";
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  variable: "--font-nunito",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sortirdanslasomme.toutpres.org"),
   title: "Sortir dans la Somme — Agenda des sorties et événements (80)",
   description:
-    "Toutes les idées de sorties dans la Somme, au même endroit ! Marchés, réderies, festivals, patrimoine et balades nature d'Amiens à la Baie de Somme.",
+    "Réderies, marchés, festivals, concerts, expositions, balades ... il se passe toujours quelque chose !",
   verification: {
     google: "7u2h4GsglDdPAkCuoAa5sa3riQjx_7AYCAu-Y_o-xwg",
   },
@@ -40,14 +25,12 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Sortir dans la Somme",
-    description: "Toutes les idées de sorties dans la Somme, au même endroit !",
+    description:
+      "Réderies, marchés, festivals, concerts, expositions, balades ... il se passe toujours quelque chose !",
     locale: "fr_FR",
     type: "website",
   },
 };
-
-const focusClass =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 export default function RootLayout({
   children,
@@ -55,7 +38,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={`${nunito.variable} ${inter.variable}`}>
+    <html
+      lang="fr"
+      style={
+        {
+          "--font-nunito": "'Nunito', sans-serif",
+          "--font-inter": "'Inter', sans-serif",
+        } as React.CSSProperties
+      }
+    >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap"
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
         <main className="flex-1">{children}</main>
         <BottomNav active="agenda" />
