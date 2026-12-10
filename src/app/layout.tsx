@@ -58,35 +58,6 @@ export default function RootLayout({
     <html lang="fr" className={`${nunito.variable} ${inter.variable}`}>
       <body className="min-h-screen flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
         <main className="flex-1">{children}</main>
-
-        <footer className="bg-slate-900 text-slate-300 mt-16 py-10 px-4">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-            <div>
-              <p className="font-semibold text-white text-base">
-                Sortir dans la Somme (80)
-              </p>
-              <p className="text-sm text-slate-400 mt-1">
-                <span className="text-sky-300 font-medium">
-                  « Somme, entre Terre et mer »
-                </span>
-              </p>
-              <p className="text-xs text-slate-500 mt-2">
-                Données vérifiées et sourcées (DATAtourisme, offices de tourisme et organisateurs locaux).
-              </p>
-            </div>
-            <div className="flex flex-col sm:items-end gap-2.5 text-xs text-slate-400">
-              <Link
-                href="/installer/"
-                className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-sky-200 border border-slate-700 font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
-              >
-                <Smartphone className="w-3.5 h-3.5" aria-hidden />
-                Ajouter l&apos;agenda sur votre téléphone
-              </Link>
-              <span>© {new Date().getFullYear()} Somme, entre Terre &amp; Mer</span>
-            </div>
-          </div>
-        </footer>
-
         <BottomNav active="agenda" />
 
         {/* Cloudflare Web Analytics */}
