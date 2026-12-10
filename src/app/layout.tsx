@@ -57,43 +57,6 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${nunito.variable} ${inter.variable}`}>
       <body className="min-h-screen flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
-        <header className="bg-gradient-to-b from-surface to-[#FDE3BF] border-b border-line text-ink">
-          <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <a
-                  href="https://toutpres.org/"
-                  aria-label="Accueil Tout près ! dans la Somme"
-                  className={`w-11 h-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center ${focusClass}`}
-                >
-                  <img
-                    src="/logo-toutpres.svg"
-                    alt="Tout près ! dans la Somme"
-                    className="w-11 h-11 object-contain"
-                  />
-                </a>
-
-                <a
-                  href="https://toutpres.org/"
-                  className={`font-display text-h2 font-extrabold leading-none tracking-tight text-ink hover:text-primary transition rounded-control ${focusClass}`}
-                >
-                  Tout près ! dans la Somme
-                </a>
-              </div>
-
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <a
-                  href="https://toutpres.org/"
-                  className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-agenda-tint border border-line text-small font-display font-bold text-ink transition shrink-0 ${focusClass}`}
-                >
-                  <ArrowLeft className="w-4 h-4 text-agenda" aria-hidden />
-                  <span>Retour au portail</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </header>
-
         <main className="flex-1">{children}</main>
 
         <footer className="bg-slate-900 text-slate-300 mt-16 py-10 px-4">
