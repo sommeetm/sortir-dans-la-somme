@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
+  ArrowLeft,
   Calendar,
   MapPin,
   Search,
@@ -598,38 +599,72 @@ export default function HomePage() {
 
   return (
     <div>
-      <section className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink pt-7 pb-7 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
-                Que faire dans la Somme ?
-              </h1>
-              <p className="text-ink-soft mt-2 text-body">
-                Réderies, marchés, festivals, concerts, expositions et balades nature d’Amiens à la Baie de Somme, initié par <span className="font-semibold text-ink">Somme, entre Terre &amp; Mer</span>.
-              </p>
+      <header className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
+        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <a
+                href="https://toutpres.org/"
+                aria-label="Accueil Tout près ! dans la Somme"
+                className="w-11 h-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <img
+                  src="/logo-toutpres.svg"
+                  alt="Tout près ! dans la Somme"
+                  className="w-11 h-11 object-contain"
+                />
+              </a>
+              <a
+                href="https://toutpres.org/"
+                className="font-display text-h2 font-extrabold leading-none tracking-tight text-ink hover:text-primary transition rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                Tout près ! dans la Somme
+              </a>
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start md:self-auto">
-              <Link
-                href="/proposer/"
-                className="inline-flex items-center justify-center gap-1.5 min-h-12 px-4 py-3 rounded-control bg-amber hover:bg-amber/90 text-ink font-display font-bold text-sm shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <Plus className="w-4 h-4" aria-hidden />
-                Proposer un événement
-              </Link>
+            <a
+              href="https://toutpres.org/"
+              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-agenda-tint border border-line text-small font-display font-bold text-ink transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <ArrowLeft className="w-4 h-4 text-agenda" aria-hidden />
+              <span>Retour au portail</span>
+            </a>
+          </div>
 
+          <div>
+            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
+              L&apos;agenda des événements
+            </h1>
+            <p className="text-ink-soft mt-1.5 text-body max-w-3xl leading-relaxed">
+              Réderies, marchés, festivals, concerts, expositions, balades ... il
+              se passe toujours quelque chose !
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <section className="pt-6 pb-2 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center justify-between gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+            <div className="flex items-center gap-2 shrink-0">
+              <AgendaSubNav current="events" className="mt-0" />
               <Link
                 href="/ce-week-end"
-                className="inline-flex items-center justify-center gap-2 min-h-12 px-4 py-3 rounded-control bg-primary hover:bg-primary/90 text-white font-display font-bold text-sm shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-primary hover:bg-primary/90 text-white font-display font-bold text-small shadow-card transition whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <Sparkles className="w-4 h-4 text-amber-tint" aria-hidden />
+                <Sparkles className="w-4 h-4 text-amber-tint shrink-0" aria-hidden />
                 Sortir ce week-end
               </Link>
             </div>
-          </div>
 
-          <AgendaSubNav current="events" className="mt-4" />
+            <Link
+              href="/proposer/"
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-amber hover:bg-amber/90 text-ink font-display font-bold text-small shadow-card transition whitespace-nowrap shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <Plus className="w-4 h-4 shrink-0" aria-hidden />
+              Proposer un événement
+            </Link>
+          </div>
 
           <div className="mt-5 bg-surface rounded-card p-3 shadow-card border border-line text-ink grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <div className="sm:col-span-5 flex items-center gap-2 min-h-12 px-3.5 py-2.5 bg-sable rounded-control border border-line focus-within:border-primary focus-within:bg-surface transition">
