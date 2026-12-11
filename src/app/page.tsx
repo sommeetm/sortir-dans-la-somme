@@ -645,12 +645,12 @@ export default function HomePage() {
 
       <section className="pt-6 pb-2 px-4">
         <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-between gap-2.5 overflow-x-auto pb-1 no-scrollbar">
-            <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <AgendaSubNav current="events" className="mt-0" />
               <Link
                 href="/ce-week-end"
-                className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-primary hover:bg-primary/90 text-white font-display font-bold text-small shadow-card transition whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-primary hover:bg-primary/90 text-white font-display font-bold text-small shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <Sparkles className="w-4 h-4 text-amber-tint shrink-0" aria-hidden />
                 Sortir ce week-end
@@ -659,7 +659,7 @@ export default function HomePage() {
 
             <Link
               href="/proposer/"
-              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-amber hover:bg-amber/90 text-ink font-display font-bold text-small shadow-card transition whitespace-nowrap shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-amber hover:bg-amber/90 text-ink font-display font-bold text-small shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden />
               Proposer un événement
@@ -714,7 +714,7 @@ export default function HomePage() {
           <div
             role="group"
             aria-label="Raccourcis de dates"
-            className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+            className="mt-3.5 flex flex-wrap items-center gap-2"
           >
             {[
               { id: "all", label: "Tout l'agenda" },
@@ -730,7 +730,7 @@ export default function HomePage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setDateFilter(tab.id as DateFilterType)}
-                  className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold whitespace-nowrap transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     active
                       ? "bg-amber text-ink shadow-card"
                       : "bg-surface text-ink border border-line hover:bg-amber-tint"
@@ -745,13 +745,13 @@ export default function HomePage() {
           <div
             role="group"
             aria-label="Filtrer par type d'événement"
-            className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+            className="mt-3 flex flex-wrap items-center gap-2"
           >
             <button
               type="button"
               onClick={() => handleSelectCategory("all")}
               aria-pressed={selectedCategory === "all"}
-              className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold whitespace-nowrap transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 selectedCategory === "all"
                   ? "bg-primary text-white shadow-card"
                   : "bg-primary-tint text-primary hover:bg-primary/15"
@@ -769,7 +769,7 @@ export default function HomePage() {
                   type="button"
                   onClick={() => handleSelectCategory(isSelected ? "all" : catKey)}
                   aria-pressed={isSelected}
-                  className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold whitespace-nowrap transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     isSelected
                       ? "bg-primary text-white shadow-card"
                       : "bg-primary-tint text-primary hover:bg-primary/15"
