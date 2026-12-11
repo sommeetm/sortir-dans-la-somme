@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   verification: {
     google: "7u2h4GsglDdPAkCuoAa5sa3riQjx_7AYCAu-Y_o-xwg",
   },
-  manifest: `/manifest.json`,
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
