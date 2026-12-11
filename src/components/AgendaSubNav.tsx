@@ -55,7 +55,7 @@ export default function AgendaSubNav({
   return (
     <nav
       aria-label="Autres modes de l'agenda"
-      className={`flex items-center gap-2 flex-wrap ${className}`}
+      className={`flex flex-wrap items-center gap-2 min-w-0 ${className}`}
     >
       {items.map((item) => {
         const Icon = item.icon;
@@ -63,7 +63,7 @@ export default function AgendaSubNav({
           <Link
             key={item.key}
             href={item.href}
-            className={`min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-surface hover:bg-amber-tint text-ink border border-line text-small font-display font-bold transition shrink-0 ${focusClass}`}
+            className={`min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-surface hover:bg-amber-tint text-ink border border-line text-small font-display font-bold transition ${focusClass}`}
           >
             <Icon className={`w-4 h-4 shrink-0 ${item.iconClass}`} aria-hidden />
             <span>{item.label}</span>
