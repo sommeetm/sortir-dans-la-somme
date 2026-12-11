@@ -16,6 +16,7 @@ import {
   Info,
 } from "lucide-react";
 import { supabase, EventItem } from "@/lib/supabase";
+import EventDescription from "@/components/EventDescription";
 
 const EventMap = dynamic(() => import("@/components/EventMap"), {
   ssr: false,
@@ -259,11 +260,7 @@ function EventDetailContent() {
               </div>
             </div>
 
-            {event.description && (
-              <div className="mt-6 prose prose-slate max-w-none text-body text-ink-soft whitespace-pre-line leading-relaxed">
-                {event.description}
-              </div>
-            )}
+            {event.description && <EventDescription text={event.description} />}
 
             {canShowMap && (
               <div className="mt-7">
