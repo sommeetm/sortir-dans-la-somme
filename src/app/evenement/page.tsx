@@ -45,6 +45,51 @@ function formatFullDateRange(startStr: string, endStr: string): string {
   return `Du ${fmt.format(start)} au ${fmt.format(end)}`;
 }
 
+function PortalHeader({ subtitle }: { subtitle?: string }) {
+  return (
+    <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+      <div className="max-w-4xl mx-auto px-4 py-5 sm:py-6 space-y-3">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <a
+              href="https://toutpres.org/"
+              aria-label="Accueil Tout près ! dans la Somme"
+              className="min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            >
+              <img
+                src="/logo-toutpres.svg"
+                alt="Tout près ! dans la Somme"
+                className="w-11 h-11 rounded-full object-cover"
+              />
+            </a>
+            <a
+              href="https://toutpres.org/"
+              className="font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            >
+              Tout près ! dans la Somme
+            </a>
+          </div>
+
+          <a
+            href="https://toutpres.org/"
+            className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+          >
+            <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
+            <span>Retour au portail</span>
+          </a>
+        </div>
+
+        {subtitle && (
+          <p className="text-small sm:text-body text-white/90 font-medium">
+            {subtitle}
+          </p>
+        )}
+      </div>
+      <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
+    </header>
+  );
+}
+
 function EventDetailContent() {
   const searchParams = useSearchParams();
   const slug = searchParams.get("slug") || "";
@@ -87,7 +132,8 @@ function EventDetailContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-sable">
+      <div className="bg-sable">
+        <PortalHeader subtitle="Fiche événement • Agenda de la Somme" />
         <div className="max-w-4xl mx-auto px-4 py-16 text-center text-body text-ink-soft">
           Chargement de l’événement...
         </div>
@@ -97,8 +143,9 @@ function EventDetailContent() {
 
   if (notFound || !event) {
     return (
-      <div className="min-h-screen bg-sable">
-        <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+      <div className="bg-sable">
+        <PortalHeader subtitle="Agenda de la Somme" />
+        <div className="max-w-3xl mx-auto px-4 py-12 text-center">
           <div className="bg-surface rounded-card border border-line p-10 shadow-card">
             <h1 className="font-display text-h1 font-extrabold text-ink">
               Événement introuvable
@@ -108,7 +155,7 @@ function EventDetailContent() {
             </p>
             <Link
               href="/"
-              className="min-h-12 inline-flex items-center justify-center gap-2 mt-6 bg-amber hover:bg-amber/90 text-ink font-display text-small font-extrabold px-5 py-2.5 rounded-control transition shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="min-h-12 inline-flex items-center justify-center gap-2 mt-6 bg-amber hover:brightness-95 text-white font-display text-small font-extrabold px-5 py-2.5 rounded-control transition shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden /> Retour à l’agenda
             </Link>
@@ -166,8 +213,10 @@ function EventDetailContent() {
         : "Tarif non précisé");
 
   return (
-    <div className="bg-sable min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 py-7 sm:py-9">
+    <div className="bg-sable">
+      <PortalHeader subtitle={`Sortie dans la Somme • ${event.commune_name}`} />
+
+      <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8">
         <Link
           href="/"
           className="min-h-11 inline-flex items-center gap-1.5 text-small font-display font-bold text-ink hover:bg-primary-tint bg-surface border border-line px-3.5 py-2 rounded-control shadow-card transition mb-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -276,7 +325,7 @@ function EventDetailContent() {
                 href={itineraryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-11 inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-display font-bold px-5 py-2.5 rounded-control text-small transition shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-11 inline-flex items-center gap-2 bg-primary hover:brightness-110 text-white font-display font-bold px-5 py-2.5 rounded-control text-small transition shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <Navigation className="w-4 h-4" aria-hidden /> Voir l’itinéraire
               </a>
@@ -321,7 +370,8 @@ export default function EventDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-sable">
+        <div className="bg-sable">
+          <PortalHeader subtitle="Fiche événement • Agenda de la Somme" />
           <div className="max-w-4xl mx-auto px-4 py-16 text-center text-body text-ink-soft">
             Chargement...
           </div>
