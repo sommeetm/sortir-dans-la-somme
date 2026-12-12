@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   Calendar,
   MapPin,
   Clock,
   Tag,
   ExternalLink,
-  ArrowLeft,
   Sparkles,
   Share2,
   Check,
@@ -16,6 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
+import AgendaSubNav from "@/components/AgendaSubNav";
 import { supabase } from "@/lib/supabase";
 import {
   SECTORS,
@@ -109,7 +110,7 @@ function getWeekendDates(offsetWeeks = 0): {
   labelRange: string;
 } {
   const now = new Date();
-  const day = now.getDay(); // 0 = dim, 5 = ven, 6 = sam
+  const day = now.getDay();
   const diffToFri = day === 0 ? -2 : 5 - day;
 
   const fri = new Date(now);
@@ -284,55 +285,78 @@ export default function CeWeekEndPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-sable">
-      {/* En-tête éditorial */}
-      <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
-        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-5">
-          <div className="flex items-center justify-between gap-2">
-            <Link
-              href="/"
-              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-surface hover:bg-primary-tint text-ink border border-line text-small font-display font-bold whitespace-nowrap transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              <ArrowLeft className="w-4 h-4 text-primary shrink-0" aria-hidden /> Tous les événements
-            </Link>
+    <div className="bg-sable">
+      {/* En-tête Solaire & Littoral */}
+      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <a
+                href="https://toutpres.org/"
+                aria-label="Accueil Tout près ! dans la Somme"
+                className="min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                <img
+                  src="/logo-toutpres.svg"
+                  alt="Tout près ! dans la Somme"
+                  className="w-11 h-11 rounded-full object-cover"
+                />
+              </a>
+              <a
+                href="https://toutpres.org/"
+                className="font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                Tout près ! dans la Somme
+              </a>
+            </div>
 
-            <button
-              type="button"
-              onClick={handleShare}
-              className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-surface hover:bg-amber-tint text-ink border border-line text-small font-display font-bold whitespace-nowrap shrink-0 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              {copiedUrl ? (
-                <>
-                  <Check className="w-4 h-4 text-ok shrink-0" aria-hidden /> Copié
-                </>
-              ) : (
-                <>
-                  <Share2 className="w-4 h-4 text-primary shrink-0" aria-hidden /> Partager
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-2 flex-wrap shrink-0">
+              <button
+                type="button"
+                onClick={handleShare}
+                className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold whitespace-nowrap shrink-0 transition cursor-pointer shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                {copiedUrl ? (
+                  <>
+                    <Check className="w-4 h-4 text-ok shrink-0" aria-hidden /> Copié
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-4 h-4 text-primary shrink-0" aria-hidden /> Partager
+                  </>
+                )}
+              </button>
+
+              <a
+                href="https://toutpres.org/"
+                className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
+                <span>Retour au portail</span>
+              </a>
+            </div>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
+              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
                 Que faire dans la Somme ce week-end ?
               </h1>
-              <p className="text-body text-ink-soft mt-1.5 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-agenda shrink-0" aria-hidden />
+              <p className="text-body text-white/90 mt-1.5 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-amber-tint shrink-0" aria-hidden />
                 <span>Sorties {weekend.labelRange}</span>
               </p>
             </div>
 
             {/* Bascule Ce week-end / Week-end prochain */}
-            <div className="flex items-center gap-1.5 bg-surface border border-line p-1.5 rounded-control shadow-card self-start">
+            <div className="flex items-center gap-1.5 bg-surface/95 border border-line p-1.5 rounded-control shadow-card self-start">
               <button
                 type="button"
                 onClick={() => setTargetRange("this-weekend")}
                 className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   targetRange === "this-weekend"
-                    ? "bg-amber text-ink shadow-card"
-                    : "text-ink hover:bg-amber-tint"
+                    ? "bg-amber text-white shadow-card"
+                    : "text-ink hover:bg-agenda-tint"
                 }`}
               >
                 Ce week-end
@@ -342,8 +366,8 @@ export default function CeWeekEndPage() {
                 onClick={() => setTargetRange("next-weekend")}
                 className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   targetRange === "next-weekend"
-                    ? "bg-amber text-ink shadow-card"
-                    : "text-ink hover:bg-amber-tint"
+                    ? "bg-amber text-white shadow-card"
+                    : "text-ink hover:bg-agenda-tint"
                 }`}
               >
                 Week-end prochain
@@ -351,10 +375,13 @@ export default function CeWeekEndPage() {
             </div>
           </div>
         </div>
-      </div>
+        <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
+      </header>
 
-      {/* Barre de filtres */}
-      <div className="max-w-6xl mx-auto px-4 pt-6">
+      {/* Navigation transversale + Barre de filtres */}
+      <div className="max-w-6xl mx-auto px-4 pt-5 space-y-4">
+        <AgendaSubNav current="weekend" />
+
         <div className="bg-surface rounded-card border border-line p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-card">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-small font-display font-bold text-ink-soft inline-flex items-center gap-1 mr-1">
@@ -405,7 +432,7 @@ export default function CeWeekEndPage() {
       </div>
 
       {/* Contenu principal */}
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-10">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-10">
         {loading ? (
           <div className="bg-surface rounded-card border border-line p-12 text-center text-body text-ink-soft shadow-card">
             Chargement des sorties du week-end dans la Somme...
@@ -425,7 +452,7 @@ export default function CeWeekEndPage() {
                   setSelectedSector("all");
                   setOnlyFree(false);
                 }}
-                className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Réinitialiser les filtres
               </button>
@@ -573,7 +600,7 @@ export default function CeWeekEndPage() {
           </div>
           <Link
             href="/proposer/"
-            className="min-h-12 px-5 py-2.5 rounded-control bg-amber hover:bg-amber/90 text-ink font-display text-small font-extrabold text-center inline-flex items-center justify-center transition shadow-card shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="min-h-12 px-5 py-2.5 rounded-control bg-amber hover:brightness-95 text-white font-display text-small font-extrabold text-center inline-flex items-center justify-center transition shadow-card shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Proposer un événement
           </Link>
