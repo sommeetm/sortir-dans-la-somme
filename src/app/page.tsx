@@ -647,16 +647,7 @@ export default function HomePage() {
       <section className="pt-6 pb-2 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <AgendaSubNav current="events" className="mt-0" />
-              <Link
-                href="/ce-week-end"
-                className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-amber hover:brightness-95 text-white font-display font-bold text-small shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <Sparkles className="w-4 h-4 text-white shrink-0" aria-hidden />
-                Sortir ce week-end
-              </Link>
-            </div>
+            <AgendaSubNav current="events" className="mt-0" />
 
             <Link
               href="/proposer/"
