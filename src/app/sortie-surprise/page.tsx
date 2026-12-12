@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowLeft,
   Bookmark,
   BookmarkCheck,
   Calendar,
@@ -254,31 +255,57 @@ export default function SortieSurprisePage() {
       .filter(Boolean) || [];
 
   return (
-    <div className="min-h-screen bg-sable">
-      {/* En-tête */}
-      <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
-        <div className="max-w-5xl mx-auto px-4 py-7 sm:py-9 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
-                Sortie surprise à petit budget
-              </h1>
-              <p className="text-body text-ink-soft mt-1.5">
-                Fixez votre budget et votre secteur : on tire au sort une idée de sortie dans le 80.
-              </p>
+    <div className="bg-sable">
+      {/* En-tête Solaire & Littoral */}
+      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-5xl mx-auto px-4 py-5 sm:py-7 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <a
+                href="https://toutpres.org/"
+                aria-label="Accueil Tout près ! dans la Somme"
+                className="min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                <img
+                  src="/logo-toutpres.svg"
+                  alt="Tout près ! dans la Somme"
+                  className="w-11 h-11 rounded-full object-cover"
+                />
+              </a>
+              <a
+                href="https://toutpres.org/"
+                className="font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                Tout près ! dans la Somme
+              </a>
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start sm:self-auto">
-              <AgendaSubNav current="surprise" />
-            </div>
+            <a
+              href="https://toutpres.org/"
+              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            >
+              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
+              <span>Retour au portail</span>
+            </a>
+          </div>
+
+          <div>
+            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              Sortie surprise à petit budget
+            </h1>
+            <p className="text-body text-white/90 mt-1.5">
+              Fixez votre budget et votre secteur : on tire au sort une idée de sortie dans le 80.
+            </p>
           </div>
         </div>
-      </div>
+        <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
+      </header>
 
-      {/* Panneau de réglages */}
-      <div className="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+      {/* Navigation transversale + Panneau de réglages */}
+      <div className="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+        <AgendaSubNav current="surprise" />
+
         <div className="bg-surface rounded-card border border-line p-4 sm:p-5 space-y-4 shadow-card">
-          {/* Ligne 1 : Budget & Période */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <span className="flex items-center gap-1.5 text-small font-display font-bold text-ink mb-2">
@@ -346,7 +373,6 @@ export default function SortieSurprisePage() {
             </div>
           </div>
 
-          {/* Ligne 2 : Secteur + Bouton Relancer le dé */}
           <div className="pt-3 border-t border-line flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-wrap">
               <button
@@ -385,7 +411,7 @@ export default function SortieSurprisePage() {
               type="button"
               onClick={rollSurprise}
               disabled={eligibleEvents.length === 0}
-              className="min-h-12 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-control bg-amber hover:bg-amber/90 disabled:opacity-50 text-ink font-display text-small font-extrabold shadow-card transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="min-h-12 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-control bg-amber hover:brightness-95 disabled:opacity-50 text-white font-display text-small font-extrabold shadow-card transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Dices className="w-4 h-4" aria-hidden />
               <span>
@@ -397,7 +423,7 @@ export default function SortieSurprisePage() {
         </div>
 
         {/* Carte Surprise mise en avant */}
-        <div className="pb-12">
+        <div className="pb-4">
           {loading ? (
             <div className="bg-surface rounded-card border border-line p-12 text-center text-body text-ink-soft shadow-card">
               Préparation du tirage au sort dans la Somme...
@@ -418,7 +444,7 @@ export default function SortieSurprisePage() {
                     setSelectedSector("all");
                     setWhenChoice("30days");
                   }}
-                  className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   Élargir les critères
                 </button>
@@ -427,13 +453,13 @@ export default function SortieSurprisePage() {
           ) : (
             <article className="bg-surface rounded-card border border-line overflow-hidden shadow-card grid grid-cols-1 lg:grid-cols-12">
               {currentPick.image_url && (
-                <div className="lg:col-span-5 relative min-h-64 bg-amber-tint">
+                <div className="lg:col-span-5 relative min-h-64 bg-agenda-tint">
                   <img
                     src={currentPick.image_url}
                     alt={currentPick.title}
                     className="w-full h-full object-cover"
                   />
-                  <span className="absolute top-4 left-4 px-3 py-1 rounded-[14px] bg-amber text-ink font-display text-small font-extrabold shadow-card">
+                  <span className="absolute top-4 left-4 px-3 py-1 rounded-[14px] bg-amber text-white font-display text-small font-extrabold shadow-card">
                     🎲 Votre tirage surprise
                   </span>
                 </div>
@@ -540,7 +566,7 @@ export default function SortieSurprisePage() {
                     aria-pressed={isSaved}
                     className={`min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-control font-display text-small font-bold border whitespace-nowrap transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                       isSaved
-                        ? "bg-amber text-ink border-amber shadow-card"
+                        ? "bg-amber text-white border-amber shadow-card"
                         : "bg-surface text-ink border-line hover:bg-sable"
                     }`}
                   >
