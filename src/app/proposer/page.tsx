@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   CheckCircle2,
   Send,
   AlertTriangle,
@@ -57,6 +58,60 @@ function buildPosterFileName(
   const cleanCommune = sanitizePart(commune, 40) || "Somme";
   const cleanTitle = sanitizePart(title, 65) || "Evenement";
   return `${yyyymmdd}-${cleanCommune}-${cleanTitle}.${ext}`;
+}
+
+function PortalHeader({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle: string;
+}) {
+  return (
+    <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+      <div className="max-w-3xl mx-auto px-4 py-5 sm:py-7 space-y-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <a
+              href="https://toutpres.org/"
+              aria-label="Accueil Tout près ! dans la Somme"
+              className="min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            >
+              <img
+                src="/logo-toutpres.svg"
+                alt="Tout près ! dans la Somme"
+                className="w-11 h-11 rounded-full object-cover"
+              />
+            </a>
+            <a
+              href="https://toutpres.org/"
+              className="font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            >
+              Tout près ! dans la Somme
+            </a>
+          </div>
+
+          <a
+            href="https://toutpres.org/"
+            className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+          >
+            <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
+            <span>Retour au portail</span>
+          </a>
+        </div>
+
+        <div>
+          <h1 className="font-display text-h1 sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+            {title}
+          </h1>
+          <p className="text-body text-white/90 mt-1.5 leading-relaxed">
+            {subtitle}
+          </p>
+        </div>
+      </div>
+      <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
+    </header>
+  );
 }
 
 export default function ProposerEvenementPage() {
@@ -117,7 +172,6 @@ export default function ProposerEvenementPage() {
     };
   }, [posterPreviewUrl]);
 
-  // Réinitialise l'alerte doublon si l'utilisateur modifie les champs clés
   useEffect(() => {
     setSimilarEvents([]);
     setConfirmDistinct(false);
@@ -198,19 +252,16 @@ export default function ProposerEvenementPage() {
     e.preventDefault();
     setErrorMsg("");
 
-    // 1. Honeypot rempli = robot
     if (honeypotWebsite.trim() !== "") {
       setSubmittedSuccess(true);
       return;
     }
 
-    // 2. Temps minimal de remplissage (< 3s = script automatisé)
     if (Date.now() - mountedAtRef.current < 3000) {
       setErrorMsg("Merci de prendre quelques instants pour vérifier les informations.");
       return;
     }
 
-    // 3. Anti-rafale navigateur (60s)
     const lastSubmit = Number(sessionStorage.getItem("last_event_submit_at") || "0");
     if (Date.now() - lastSubmit < 60000) {
       setErrorMsg(
@@ -238,7 +289,6 @@ export default function ProposerEvenementPage() {
     setSubmitting(true);
 
     try {
-      // 4. Vérification des événements similaires en base avant insertion
       if (!confirmDistinct) {
         const { data: matches, error: simError } = await supabase.rpc("find_similar_events", {
           p_title: title.trim(),
@@ -351,23 +401,28 @@ export default function ProposerEvenementPage() {
 
   if (submittedSuccess) {
     return (
-      <div className="bg-sable min-h-screen">
-        <div className="max-w-xl mx-auto px-4 py-14">
+      <div className="bg-sable">
+        <PortalHeader
+          title="Proposition envoyée !"
+          subtitle="Votre sortie a bien été transmise pour relecture et publication dans l'agenda de la Somme."
+        />
+        <div className="max-w-xl mx-auto px-4 py-10">
           <div className="bg-surface p-8 rounded-card border border-line shadow-card text-center space-y-4">
             <div className="w-14 h-14 rounded-control bg-ok/15 border border-ok/30 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8 text-ok" aria-hidden />
             </div>
-            <h1 className="font-display text-h1 font-extrabold text-ink">Proposition envoyée !</h1>
+            <h2 className="font-display text-h2 font-extrabold text-ink">
+              Merci pour votre contribution locale
+            </h2>
             <p className="text-body text-ink-soft leading-relaxed">
-              Merci pour votre contribution locale. Votre événement a bien été transmis pour
-              vérification et sera publié prochainement sur{" "}
+              Votre événement a bien été transmis pour vérification et sera publié prochainement sur{" "}
               <strong className="text-primary">Sortir dans la Somme</strong>.
             </p>
             <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={resetForm}
-                className="min-h-12 px-5 py-2.5 rounded-control bg-amber hover:bg-amber/90 text-ink font-display text-small font-extrabold transition shadow-card cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-12 px-5 py-2.5 rounded-control bg-amber hover:brightness-95 text-white font-display text-small font-extrabold transition shadow-card cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Proposer un autre événement
               </button>
@@ -385,20 +440,13 @@ export default function ProposerEvenementPage() {
   }
 
   return (
-    <div className="bg-sable min-h-screen pb-12">
-      <section className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line pt-7 pb-7 px-4">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="font-display text-h1 sm:text-3xl font-extrabold text-primary tracking-tight leading-tight">
-            Proposer un événement dans la Somme
-          </h1>
-          <p className="text-body text-ink-soft mt-1.5 leading-relaxed">
-            Vous organisez une réderie, un concert, un marché, une expo ou une animation locale ?
-            Partagez votre date en quelques clics : elle sera relue et publiée gratuitement.
-          </p>
-        </div>
-      </section>
+    <div className="bg-sable">
+      <PortalHeader
+        title="Proposer un événement dans la Somme"
+        subtitle="Vous organisez une réderie, un concert, un marché, une expo ou une animation locale ? Partagez votre date en quelques clics : elle sera relue et publiée gratuitement."
+      />
 
-      <div className="max-w-2xl mx-auto px-4 mt-7 space-y-6">
+      <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
         <div className="bg-surface border border-line rounded-card p-5 sm:p-6 shadow-card space-y-1.5">
           <h2 className="font-display text-card font-extrabold text-primary leading-snug">
             À vous de jouer
@@ -435,7 +483,7 @@ export default function ProposerEvenementPage() {
 
           <div className="space-y-4">
             <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-agenda" aria-hidden /> Compléter le formulaire
+              <Sparkles className="w-4 h-4 text-amber" aria-hidden /> Compléter le formulaire
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -494,7 +542,7 @@ export default function ProposerEvenementPage() {
 
           <div className="pt-5 border-t border-line space-y-4">
             <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-agenda" aria-hidden /> Dates et horaires
+              <Calendar className="w-4 h-4 text-amber" aria-hidden /> Dates et horaires
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -768,7 +816,7 @@ export default function ProposerEvenementPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-12 inline-flex items-center justify-center gap-2 bg-amber hover:bg-amber/90 text-ink font-display font-extrabold px-6 py-3 rounded-control text-small transition shadow-card disabled:opacity-60 cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="min-h-12 inline-flex items-center justify-center gap-2 bg-amber hover:brightness-95 text-white font-display font-extrabold px-6 py-3 rounded-control text-small transition shadow-card disabled:opacity-60 cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Send className="w-4 h-4" aria-hidden />
               {submitting
