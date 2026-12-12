@@ -307,10 +307,12 @@ export default function AdminPage() {
   const displayedEvents = events.filter((e) => {
     const matchesStatus = statusFilter === "all" || e.status === statusFilter;
     const q = searchQuery.toLowerCase().trim();
+    const categoryName = e.event_categories?.[0]?.categories?.name || "";
     const matchesQuery =
       !q ||
       e.title?.toLowerCase().includes(q) ||
-      e.commune_name?.toLowerCase().includes(q);
+      e.commune_name?.toLowerCase().includes(q) ||
+      categoryName.toLowerCase().includes(q);
     return matchesStatus && matchesQuery;
   });
 
@@ -767,7 +769,7 @@ export default function AdminPage() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Rechercher titre ou ville..."
+            placeholder="Rechercher titre, ville, catégorie..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-sm rounded-xl border border-slate-300 bg-white"
@@ -781,6 +783,7 @@ export default function AdminPage() {
           <thead className="bg-slate-50 border-b border-somme-pebble text-xs text-slate-500 uppercase">
             <tr>
               <th className="p-4">Événement</th>
+              <th className="p-4">Catégorie</th>
               <th className="p-4">Commune & Date</th>
               <th className="p-4">Statut</th>
               <th className="p-4 text-right">Actions</th>
@@ -788,7 +791,9 @@ export default function AdminPage() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {displayedEvents.map((ev) => {
-              const currentCategoryId = ev.event_categories?.[0]?.categories?.id ?? null;
+              const currentCategory = ev.event_categories?.[0]?.categories ?? null;
+              const currentCategoryId = currentCategory?.id ?? null;
+              const currentCategoryName = currentCategory?.name ?? null;
 
               return (
                 <tr key={ev.id} className="hover:bg-slate-50/70">
@@ -809,6 +814,15 @@ export default function AdminPage() {
                         <AlertTriangle className="w-3.5 h-3.5" />
                         <span>Alertes : {ev.quality_alerts.join(", ")}</span>
                       </div>
+                    )}
+                  </td>
+                  <td className="p-4">
+                    {currentCategoryName ? (
+                      <span className="inline-block text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
+                        {currentCategoryName}
+                      </span>
+                    ) : (
+                      <span className="text-xs italic text-slate-400">Non classé</span>
                     )}
                   </td>
                   <td className="p-4 text-slate-600">
