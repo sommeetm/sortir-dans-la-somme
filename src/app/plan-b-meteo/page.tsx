@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowLeft,
   Calendar,
   ChevronDown,
   ChevronUp,
@@ -273,21 +274,51 @@ export default function PlanBMeteoPage() {
   }, [events, effectiveSetting, sectorMap, selectedCityObj.sectorId]);
 
   return (
-    <div className="min-h-screen bg-sable">
-      {/* En-tête Plan B Météo */}
-      <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
-        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-4">
+    <div className="bg-sable">
+      {/* En-tête Solaire & Littoral */}
+      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <a
+                href="https://toutpres.org/"
+                aria-label="Accueil Tout près ! dans la Somme"
+                className="min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                <img
+                  src="/logo-toutpres.svg"
+                  alt="Tout près ! dans la Somme"
+                  className="w-11 h-11 rounded-full object-cover"
+                />
+              </a>
+              <a
+                href="https://toutpres.org/"
+                className="font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                Tout près ! dans la Somme
+              </a>
+            </div>
+
+            <a
+              href="https://toutpres.org/"
+              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            >
+              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
+              <span>Retour au portail</span>
+            </a>
+          </div>
+
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
+              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
                 Sortir au sec ou au grand air ?
               </h1>
-              <p className="text-body text-ink-soft mt-1.5">
+              <p className="text-body text-white/90 mt-1.5">
                 On adapte automatiquement les idées de sorties à la météo réelle dans la Somme.
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-surface border border-line p-1.5 rounded-control shadow-card self-start flex-wrap">
+            <div className="flex items-center gap-1.5 bg-surface/95 border border-line p-1.5 rounded-control shadow-card self-start flex-wrap">
               {(
                 [
                   { id: "today", label: "Aujourd'hui" },
@@ -303,8 +334,8 @@ export default function PlanBMeteoPage() {
                     onClick={() => setDayChoice(item.id)}
                     className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                       active
-                        ? "bg-amber text-ink shadow-card"
-                        : "text-ink hover:bg-amber-tint"
+                        ? "bg-amber text-white shadow-card"
+                        : "text-ink hover:bg-agenda-tint"
                     }`}
                   >
                     {item.label}
@@ -313,13 +344,14 @@ export default function PlanBMeteoPage() {
               })}
             </div>
           </div>
-
-          <AgendaSubNav current="weather" />
         </div>
-      </div>
+        <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
+      </header>
 
-      {/* Bandeau des 15 villes repères + Conseil Météo */}
-      <div className="max-w-6xl mx-auto px-4 pt-6 space-y-4">
+      {/* Navigation transversale + Bandeau des 15 villes repères */}
+      <div className="max-w-6xl mx-auto px-4 pt-5 space-y-4">
+        <AgendaSubNav current="weather" />
+
         <div className="bg-surface rounded-card border border-line p-4 sm:p-5 space-y-4 shadow-card">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <span className="text-small font-display font-extrabold uppercase tracking-wide text-ink-soft">
@@ -417,7 +449,7 @@ export default function PlanBMeteoPage() {
                     onClick={() => setModeChoice(tab.id)}
                     className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                       active
-                        ? "bg-amber text-ink shadow-card"
+                        ? "bg-amber text-white shadow-card"
                         : "bg-primary-tint text-primary hover:bg-primary/15"
                     }`}
                   >
@@ -431,7 +463,7 @@ export default function PlanBMeteoPage() {
       </div>
 
       {/* Liste des sorties filtrées selon la météo */}
-      <div className="max-w-6xl mx-auto px-4 py-7 space-y-5">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-h2 font-extrabold text-primary">
             {filteredEvents.length}{" "}
@@ -456,7 +488,7 @@ export default function PlanBMeteoPage() {
             <button
               type="button"
               onClick={() => setModeChoice("all")}
-              className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               Afficher toutes les sorties du créneau
             </button>
