@@ -33,6 +33,12 @@ interface Category {
   name: string;
 }
 
+interface CategoryFamily {
+  id: string;
+  label: string;
+  matchTokens: string[];
+}
+
 type DateFilterType = "all" | "today" | "tomorrow" | "weekend" | "week" | "month";
 type TariffDisplayKind = "price" | "info" | "none";
 
@@ -44,6 +50,44 @@ interface TariffBadgeData {
 const LONG_EVENT_THRESHOLD_DAYS = 30;
 const INITIAL_VISIBLE_COUNT = 24;
 const LOAD_MORE_STEP = 24;
+
+const CATEGORY_FAMILIES: CategoryFamily[] = [
+  {
+    id: "marches-brocantes",
+    label: "Marchés & brocantes",
+    matchTokens: ["marche", "noel", "brocante", "rederie", "vide-grenier", "vide grenier"],
+  },
+  {
+    id: "concerts-fetes",
+    label: "Concerts & fêtes",
+    matchTokens: ["festival", "fete", "concert", "spectacle"],
+  },
+  {
+    id: "culture-patrimoine",
+    label: "Culture & patrimoine",
+    matchTokens: ["exposition", "expo", "culturel", "patrimoine", "visite", "monument"],
+  },
+  {
+    id: "nature-sport",
+    label: "Nature & sport",
+    matchTokens: ["nature", "randonnee", "plein air", "sport", "sportif"],
+  },
+  {
+    id: "famille",
+    label: "Famille & enfants",
+    matchTokens: ["familial", "famille", "enfant"],
+  },
+  {
+    id: "terroir",
+    label: "Terroir & gastronomie",
+    matchTokens: ["gastronomie", "terroir"],
+  },
+  {
+    id: "vie-locale",
+    label: "Vie locale & salons",
+    matchTokens: ["salon", "professionnel", "associatif", "association", "autre"],
+  },
+];
 
 function getLocalIsoDate(d = new Date()): string {
   const year = d.getFullYear();
@@ -282,6 +326,15 @@ function getLinkedCategory(
   return rel;
 }
 
+function categoryMatchesFamily(
+  catNameOrSlug: string,
+  family: CategoryFamily
+): boolean {
+  const norm = normalizeText(catNameOrSlug);
+  if (!norm) return false;
+  return family.matchTokens.some((tok) => norm.includes(normalizeText(tok)));
+}
+
 const STRICT_CATEGORY_RULES: Array<{
   matchAny: string[];
   titleOrLeadRegex: RegExp;
@@ -340,28 +393,30 @@ const STRICT_CATEGORY_RULES: Array<{
   },
 ];
 
-function matchesStrictCategoryFallback(ev: EventItem, category?: Category): boolean {
-  if (!category) return false;
-
+function matchesStrictCategoryFallback(
+  ev: EventItem,
+  categories: Category[]
+): boolean {
   if (ev.event_categories && ev.event_categories.length > 0) {
     return false;
   }
 
-  const catNorm = normalizeText(`${category.slug || ""} ${category.name || ""}`);
   const titleNorm = normalizeText(ev.title || "");
   const leadNorm = normalizeText((ev.description || "").slice(0, 220));
   const combined = `${titleNorm} — ${leadNorm}`;
 
-  for (const rule of STRICT_CATEGORY_RULES) {
-    if (rule.matchAny.some((token) => catNorm.includes(token))) {
-      if (rule.excludeRegex && rule.excludeRegex.test(titleNorm)) {
-        return false;
+  return categories.some((category) => {
+    const catNorm = normalizeText(`${category.slug || ""} ${category.name || ""}`);
+    for (const rule of STRICT_CATEGORY_RULES) {
+      if (rule.matchAny.some((token) => catNorm.includes(token))) {
+        if (rule.excludeRegex && rule.excludeRegex.test(titleNorm)) {
+          return false;
+        }
+        if (rule.titleOrLeadRegex.test(combined)) return true;
       }
-      return rule.titleOrLeadRegex.test(combined);
     }
-  }
-
-  return false;
+    return false;
+  });
 }
 
 export default function HomePage() {
@@ -438,6 +493,14 @@ export default function HomePage() {
     return list;
   }, [dbCategories]);
 
+  const visibleFamilies = useMemo(() => {
+    return CATEGORY_FAMILIES.filter((fam) =>
+      availableCategories.some((cat) =>
+        categoryMatchesFamily(`${cat.slug} ${cat.name}`, fam)
+      )
+    );
+  }, [availableCategories]);
+
   const availableCommunes = useMemo(() => {
     const communeSet = new Set(events.map((e) => e.commune_name).filter(Boolean));
     return Array.from(communeSet).sort((a, b) => a.localeCompare(b, "fr"));
@@ -468,10 +531,16 @@ export default function HomePage() {
     const nextWeekStr = getLocalIsoDate(nextWeek);
     const { satStr, sunStr } = getWeekendBounds();
 
-    const activeCategoryObj =
+    const activeFamily =
       selectedCategory !== "all"
-        ? availableCategories.find((c) => String(c.id) === selectedCategory)
+        ? CATEGORY_FAMILIES.find((f) => f.id === selectedCategory)
         : undefined;
+
+    const matchingDbCategories = activeFamily
+      ? availableCategories.filter((c) =>
+          categoryMatchesFamily(`${c.slug} ${c.name}`, activeFamily)
+        )
+      : [];
 
     const matches = events.filter((ev) => {
       const effectiveEnd = getEffectiveEndDate(ev);
@@ -487,27 +556,28 @@ export default function HomePage() {
 
       if (selectedCommune && ev.commune_name !== selectedCommune) return false;
 
-      if (selectedCategory !== "all") {
+      if (selectedCategory !== "all" && activeFamily) {
         const hasExplicitCat = ev.event_categories?.some((ec) => {
           const linked = getLinkedCategory(ec);
           if (!linked) return false;
-          const linkedKey = String(linked.id ?? linked.slug ?? normalizeText(linked.name || ""));
-          return (
-            linkedKey === selectedCategory ||
-            (activeCategoryObj &&
-              normalizeText(linked.name || "") === normalizeText(activeCategoryObj.name))
-          );
+          const label = `${linked.slug || ""} ${linked.name || ""}`;
+          return categoryMatchesFamily(label, activeFamily);
         });
 
-        const hasCategoryLinks = Boolean(ev.event_categories && ev.event_categories.length > 0);
+        const hasCategoryLinks = Boolean(
+          ev.event_categories && ev.event_categories.length > 0
+        );
         if (hasCategoryLinks) {
           if (!hasExplicitCat) return false;
-        } else if (!matchesStrictCategoryFallback(ev, activeCategoryObj)) {
+        } else if (!matchesStrictCategoryFallback(ev, matchingDbCategories)) {
           return false;
         }
       }
 
-      if (dateFilter === "today" && !(ev.start_date <= todayStr && effectiveEnd >= todayStr)) {
+      if (
+        dateFilter === "today" &&
+        !(ev.start_date <= todayStr && effectiveEnd >= todayStr)
+      ) {
         return false;
       }
       if (
@@ -516,15 +586,24 @@ export default function HomePage() {
       ) {
         return false;
       }
-      if (dateFilter === "weekend" && !(ev.start_date <= sunStr && effectiveEnd >= satStr)) {
+      if (
+        dateFilter === "weekend" &&
+        !(ev.start_date <= sunStr && effectiveEnd >= satStr)
+      ) {
         return false;
       }
-      if (dateFilter === "week" && !(ev.start_date <= nextWeekStr && effectiveEnd >= todayStr)) {
+      if (
+        dateFilter === "week" &&
+        !(ev.start_date <= nextWeekStr && effectiveEnd >= todayStr)
+      ) {
         return false;
       }
       if (dateFilter === "month") {
         const currentMonth = todayStr.slice(0, 7);
-        if (!ev.start_date.startsWith(currentMonth) && !effectiveEnd.startsWith(currentMonth)) {
+        if (
+          !ev.start_date.startsWith(currentMonth) &&
+          !effectiveEnd.startsWith(currentMonth)
+        ) {
           return false;
         }
       }
@@ -577,8 +656,10 @@ export default function HomePage() {
 
   const activeCategoryName = useMemo(() => {
     if (selectedCategory === "all") return null;
-    return availableCategories.find((c) => String(c.id) === selectedCategory)?.name || null;
-  }, [selectedCategory, availableCategories]);
+    return (
+      CATEGORY_FAMILIES.find((f) => f.id === selectedCategory)?.label || null
+    );
+  }, [selectedCategory]);
 
   const dateFilterLabels: Record<Exclude<DateFilterType, "all">, string> = {
     today: "aujourd'hui",
@@ -752,14 +833,13 @@ export default function HomePage() {
               Tous
             </button>
 
-            {availableCategories.map((cat) => {
-              const catKey = String(cat.id);
-              const isSelected = selectedCategory === catKey;
+            {visibleFamilies.map((fam) => {
+              const isSelected = selectedCategory === fam.id;
               return (
                 <button
-                  key={catKey}
+                  key={fam.id}
                   type="button"
-                  onClick={() => handleSelectCategory(isSelected ? "all" : catKey)}
+                  onClick={() => handleSelectCategory(isSelected ? "all" : fam.id)}
                   aria-pressed={isSelected}
                   className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     isSelected
@@ -767,7 +847,7 @@ export default function HomePage() {
                       : "bg-primary-tint text-primary hover:bg-primary/15"
                   }`}
                 >
-                  {cat.name}
+                  {fam.label}
                 </button>
               );
             })}
