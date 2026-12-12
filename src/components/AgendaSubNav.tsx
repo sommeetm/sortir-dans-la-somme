@@ -1,7 +1,18 @@
 import Link from "next/link";
-import { CalendarDays, CloudRain, Compass, Sparkles } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarRange,
+  CloudRain,
+  Compass,
+  Sparkles,
+} from "lucide-react";
 
-export type AgendaRouteKey = "events" | "nearby" | "weather" | "surprise";
+export type AgendaRouteKey =
+  | "events"
+  | "nearby"
+  | "weekend"
+  | "weather"
+  | "surprise";
 
 const focusClass =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -12,13 +23,15 @@ const AGENDA_LINKS: Array<{
   label: string;
   icon: typeof CalendarDays;
   iconClass: string;
+  hoverClass: string;
 }> = [
   {
     key: "events",
     href: "/",
     label: "Tous les événements",
     icon: CalendarDays,
-    iconClass: "text-agenda",
+    iconClass: "text-amber",
+    hoverClass: "hover:border-amber hover:bg-agenda-tint/60",
   },
   {
     key: "nearby",
@@ -26,6 +39,15 @@ const AGENDA_LINKS: Array<{
     label: "Autour de moi",
     icon: Compass,
     iconClass: "text-primary",
+    hoverClass: "hover:border-primary hover:bg-primary-tint/50",
+  },
+  {
+    key: "weekend",
+    href: "/ce-week-end/",
+    label: "Ce week-end",
+    icon: CalendarRange,
+    iconClass: "text-amber-ink",
+    hoverClass: "hover:border-amber hover:bg-amber-tint/60",
   },
   {
     key: "weather",
@@ -33,6 +55,7 @@ const AGENDA_LINKS: Array<{
     label: "Plan B météo",
     icon: CloudRain,
     iconClass: "text-meteo",
+    hoverClass: "hover:border-meteo hover:bg-meteo-tint/60",
   },
   {
     key: "surprise",
@@ -40,6 +63,7 @@ const AGENDA_LINKS: Array<{
     label: "Sortie surprise",
     icon: Sparkles,
     iconClass: "text-amber",
+    hoverClass: "hover:border-amber hover:bg-agenda-tint/60",
   },
 ];
 
@@ -63,7 +87,7 @@ export default function AgendaSubNav({
           <Link
             key={item.key}
             href={item.href}
-            className={`min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-surface hover:bg-amber-tint text-ink border border-line text-small font-display font-bold transition ${focusClass}`}
+            className={`min-h-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface text-ink border border-line text-small font-display font-bold shadow-xs transition ${item.hoverClass} ${focusClass}`}
           >
             <Icon className={`w-4 h-4 shrink-0 ${item.iconClass}`} aria-hidden />
             <span>{item.label}</span>
