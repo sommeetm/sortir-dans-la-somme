@@ -61,6 +61,11 @@ type SortMode = "distance" | "date";
 const STORAGE_ORIGIN_KEY = "somme80_radar_origin_v1";
 const STORAGE_BOOKMARKS_KEY = "somme80_carnet_ids_v1";
 
+const MIN_RADIUS_KM = 5;
+const MAX_RADIUS_KM = 50;
+const STEP_RADIUS_KM = 5;
+const QUICK_RADII = [5, 10, 20, 30];
+
 function formatShortOriginLabel(fullName: string): string {
   const clean = String(fullName || "").trim();
   const match = clean.match(/\b80\d{3}\s+(.+)$/);
@@ -435,6 +440,13 @@ export default function AutourDeMoiPage() {
   };
 
   const shortOrigin = formatShortOriginLabel(origin.name);
+  const radiusPercent = Math.min(
+    100,
+    Math.max(
+      0,
+      ((radiusKm - MIN_RADIUS_KM) / (MAX_RADIUS_KM - MIN_RADIUS_KM)) * 100
+    )
+  );
 
   return (
     <div className="bg-sable">
@@ -545,13 +557,57 @@ export default function AutourDeMoiPage() {
               )}
             </div>
 
-            <div className="lg:col-span-6">
-              <span className="block text-small font-display font-bold text-ink mb-1.5">
-                Rayon autour de {shortOrigin}
-              </span>
-              <div className="grid grid-cols-4 gap-2">
-                {[5, 10, 20, 30].map((km) => {
-                  const active = radiusKm === km && !onlySaved;
+            {/* Jauge à curseur : Rayon autour de ... */}
+            <div className="lg:col-span-6 rounded-control bg-sable border border-line p-3.5">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <label
+                  htmlFor="radar-radius-slider"
+                  className="text-small font-display font-bold text-ink"
+                >
+                  Rayon autour de {shortOrigin}
+                </label>
+                <span className="px-3 py-1 rounded-full bg-amber text-white font-display text-small font-extrabold shadow-xs">
+                  ≤ {radiusKm} km
+                </span>
+              </div>
+
+              <div className="relative flex items-center min-h-11">
+                <div
+                  aria-hidden="true"
+                  className="w-full h-2.5 rounded-full bg-line overflow-hidden pointer-events-none"
+                >
+                  <div
+                    className="h-full bg-amber transition-[width] duration-100"
+                    style={{ width: `${radiusPercent}%` }}
+                  />
+                </div>
+                <input
+                  id="radar-radius-slider"
+                  type="range"
+                  min={MIN_RADIUS_KM}
+                  max={MAX_RADIUS_KM}
+                  step={STEP_RADIUS_KM}
+                  value={radiusKm}
+                  aria-valuemin={MIN_RADIUS_KM}
+                  aria-valuemax={MAX_RADIUS_KM}
+                  aria-valuenow={radiusKm}
+                  aria-valuetext={`Rayon de ${radiusKm} kilomètres`}
+                  onChange={(e) => {
+                    setOnlySaved(false);
+                    setRadiusKm(Number(e.target.value));
+                  }}
+                  className="absolute inset-0 w-full h-11 opacity-0 cursor-pointer z-10"
+                />
+                <div
+                  aria-hidden="true"
+                  className="w-5 h-5 rounded-full bg-surface border-[3px] border-amber shadow-card pointer-events-none -ml-2.5 transition-[left] duration-100"
+                  style={{ left: `${radiusPercent}%`, position: "absolute" }}
+                />
+              </div>
+
+              <div className="mt-1.5 flex items-center justify-between gap-1.5 text-[11px] font-display font-bold text-ink-soft">
+                {QUICK_RADII.map((km) => {
+                  const isCurrent = radiusKm === km && !onlySaved;
                   return (
                     <button
                       key={km}
@@ -560,16 +616,30 @@ export default function AutourDeMoiPage() {
                         setOnlySaved(false);
                         setRadiusKm(km);
                       }}
-                      className={`min-h-[50px] py-2.5 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                        active
-                          ? "bg-amber text-white shadow-card"
-                          : "bg-sable text-ink border border-line hover:bg-agenda-tint"
+                      className={`px-2.5 py-1 rounded-full transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        isCurrent
+                          ? "bg-primary text-white"
+                          : "hover:bg-surface hover:text-ink"
                       }`}
                     >
-                      ≤ {km} km
+                      {km} km
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOnlySaved(false);
+                    setRadiusKm(MAX_RADIUS_KM);
+                  }}
+                  className={`px-2.5 py-1 rounded-full transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                    radiusKm === MAX_RADIUS_KM && !onlySaved
+                      ? "bg-primary text-white"
+                      : "hover:bg-surface hover:text-ink"
+                  }`}
+                >
+                  {MAX_RADIUS_KM} km
+                </button>
               </div>
             </div>
           </div>
