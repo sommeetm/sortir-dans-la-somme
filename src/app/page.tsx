@@ -599,24 +599,24 @@ export default function HomePage() {
 
   return (
     <div>
-      <header className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
-        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
+      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3.5 min-w-0">
               <a
                 href="https://toutpres.org/"
                 aria-label="Accueil Tout près ! dans la Somme"
-                className="w-11 h-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
               >
                 <img
                   src="/logo-toutpres.svg"
                   alt="Tout près ! dans la Somme"
-                  className="w-11 h-11 object-contain"
+                  className="w-11 h-11 rounded-full object-cover"
                 />
               </a>
               <a
                 href="https://toutpres.org/"
-                className="font-display text-h2 font-extrabold leading-none tracking-tight text-ink hover:text-primary transition rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
               >
                 Tout près ! dans la Somme
               </a>
@@ -624,23 +624,24 @@ export default function HomePage() {
 
             <a
               href="https://toutpres.org/"
-              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-agenda-tint border border-line text-small font-display font-bold text-ink transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
             >
-              <ArrowLeft className="w-4 h-4 text-agenda" aria-hidden />
+              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
               <span>Retour au portail</span>
             </a>
           </div>
 
           <div>
-            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
+            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
               L&apos;agenda des événements
             </h1>
-            <p className="text-ink-soft mt-1.5 text-body max-w-3xl leading-relaxed">
+            <p className="text-white/90 mt-1.5 text-body max-w-3xl leading-relaxed">
               Réderies, marchés, festivals, concerts, expositions, balades ... il
               se passe toujours quelque chose !
             </p>
           </div>
         </div>
+        <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
       </header>
 
       <section className="pt-6 pb-2 px-4">
@@ -650,16 +651,16 @@ export default function HomePage() {
               <AgendaSubNav current="events" className="mt-0" />
               <Link
                 href="/ce-week-end"
-                className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-primary hover:bg-primary/90 text-white font-display font-bold text-small shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-amber hover:brightness-95 text-white font-display font-bold text-small shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <Sparkles className="w-4 h-4 text-amber-tint shrink-0" aria-hidden />
+                <Sparkles className="w-4 h-4 text-white shrink-0" aria-hidden />
                 Sortir ce week-end
               </Link>
             </div>
 
             <Link
               href="/proposer/"
-              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-amber hover:bg-amber/90 text-ink font-display font-bold text-small shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-control bg-primary hover:brightness-110 text-white font-display font-bold text-small shadow-card transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden />
               Proposer un événement
@@ -695,7 +696,7 @@ export default function HomePage() {
             </div>
 
             <div className="sm:col-span-3 flex items-center gap-2 min-h-12 px-3.5 py-2.5 bg-sable rounded-control border border-line focus-within:border-primary focus-within:bg-surface transition">
-              <Calendar className="w-4 h-4 text-agenda shrink-0" aria-hidden />
+              <Calendar className="w-4 h-4 text-amber shrink-0" aria-hidden />
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value as DateFilterType)}
@@ -732,8 +733,8 @@ export default function HomePage() {
                   onClick={() => setDateFilter(tab.id as DateFilterType)}
                   className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     active
-                      ? "bg-amber text-ink shadow-card"
-                      : "bg-surface text-ink border border-line hover:bg-amber-tint"
+                      ? "bg-amber text-white shadow-card"
+                      : "bg-surface text-ink border border-line hover:bg-agenda-tint"
                   }`}
                 >
                   {tab.label}
@@ -843,7 +844,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-4 inline-flex items-center justify-center min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition cursor-pointer"
+                  className="mt-4 inline-flex items-center justify-center min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition cursor-pointer"
                 >
                   Réinitialiser les filtres
                 </button>
@@ -866,7 +867,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
-                      className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition shadow-card cursor-pointer"
+                      className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition shadow-card cursor-pointer"
                     >
                       Afficher plus d’événements ({filteredEvents.length - visibleCount} restants)
                     </button>
@@ -1037,7 +1038,7 @@ function EventCard({ event, featured = false }: { event: EventItem; featured?: b
 
           <Link
             href={`/evenement?slug=${encodeURIComponent(event.slug)}`}
-            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 py-2 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 py-2 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Détails <ArrowRight className="w-4 h-4" aria-hidden />
           </Link>
