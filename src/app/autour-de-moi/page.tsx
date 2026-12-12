@@ -1,7 +1,8 @@
 "use client";
-import AgendaSubNav from "@/components/AgendaSubNav";
+
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowLeft,
   Bookmark,
   BookmarkCheck,
   Calendar,
@@ -16,6 +17,7 @@ import {
   Share2,
   Tag,
 } from "lucide-react";
+import AgendaSubNav from "@/components/AgendaSubNav";
 import { supabase } from "@/lib/supabase";
 import {
   CommunePoint,
@@ -58,6 +60,15 @@ type SortMode = "distance" | "date";
 
 const STORAGE_ORIGIN_KEY = "somme80_radar_origin_v1";
 const STORAGE_BOOKMARKS_KEY = "somme80_carnet_ids_v1";
+
+function formatShortOriginLabel(fullName: string): string {
+  const clean = String(fullName || "").trim();
+  const match = clean.match(/\b80\d{3}\s+(.+)$/);
+  if (match && match[1]) {
+    return match[1].trim();
+  }
+  return clean;
+}
 
 function ExpandableDescription({
   text,
@@ -183,7 +194,6 @@ export default function AutourDeMoiPage() {
   const [onlySaved, setOnlySaved] = useState(false);
   const [copiedCarnet, setCopiedCarnet] = useState(false);
 
-  // Restauration des préférences locales
   useEffect(() => {
     try {
       const rawOrigin = localStorage.getItem(STORAGE_ORIGIN_KEY);
@@ -252,7 +262,6 @@ export default function AutourDeMoiPage() {
     fetchUpcomingEvents();
   }, []);
 
-  // Fusion des communes repères + communes présentes en base avec coordonnées GPS
   const allCommunes = useMemo(() => {
     const map = new Map<string, CommunePoint>();
     for (const c of REFERENCE_COMMUNES_80) {
@@ -348,7 +357,6 @@ export default function AutourDeMoiPage() {
     });
   };
 
-  // Fallback coordonnées si un événement n'a pas de lat/lng mais correspond à une commune connue
   const communeLookup = useMemo(() => {
     const m = new Map<string, CommunePoint>();
     for (const c of allCommunes) {
@@ -415,7 +423,7 @@ export default function AutourDeMoiPage() {
     });
     const message = `Mes idées de sorties dans la Somme :\n\n${lines.join(
       "\n"
-    )}\n\nRepéré sur Sortir en Somme : ${window.location.href}`;
+    )}\n\nRepéré sur Sortir dans la Somme : ${window.location.href}`;
 
     try {
       await navigator.clipboard.writeText(message);
@@ -426,31 +434,64 @@ export default function AutourDeMoiPage() {
     }
   };
 
+  const shortOrigin = formatShortOriginLabel(origin.name);
+
   return (
-    <div className="min-h-screen bg-sable">
-      {/* En-tête Radar */}
-      <div className="bg-gradient-to-b from-[#FDE3BF] to-sable border-b border-line text-ink">
-        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="bg-sable">
+      {/* En-tête Solaire & Littoral */}
+      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <a
+                href="https://toutpres.org/"
+                aria-label="Accueil Tout près ! dans la Somme"
+                className="min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                <img
+                  src="/logo-toutpres.svg"
+                  alt="Tout près ! dans la Somme"
+                  className="w-11 h-11 rounded-full object-cover"
+                />
+              </a>
+              <a
+                href="https://toutpres.org/"
+                className="font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+              >
+                Tout près ! dans la Somme
+              </a>
+            </div>
+
+            <a
+              href="https://toutpres.org/"
+              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+            >
+              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
+              <span>Retour au portail</span>
+            </a>
+          </div>
+
           <div>
-            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-primary leading-tight">
+            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
               Autour de chez moi
             </h1>
-            <p className="text-body text-ink-soft mt-1.5">
-              Trouvez en 10 secondes les sorties à moins de {radiusKm} km de{" "}
-              <span className="font-display font-extrabold text-ink">{origin.name}</span>.
+            <p className="text-body text-white/90 mt-1.5">
+              Les sorties à moins de {radiusKm} km de{" "}
+              <span className="font-display font-extrabold text-amber-tint">
+                {shortOrigin}
+              </span>
+              .
             </p>
           </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start sm:self-auto">
-            <AgendaSubNav current="nearby" />
-          </div>
         </div>
-      </div>
+        <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
+      </header>
 
-      {/* Panneau de contrôle du Radar */}
-      <div className="max-w-6xl mx-auto px-4 pt-6 space-y-4">
+      {/* Navigation transversale + Panneau de contrôle */}
+      <div className="max-w-6xl mx-auto px-4 pt-5 space-y-4">
+        <AgendaSubNav current="nearby" />
+
         <div className="bg-surface rounded-card border border-line p-4 sm:p-5 space-y-4 shadow-card">
-          {/* Ligne 1 : Commune de départ + Géolocalisation + Rayon */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
             <div className="lg:col-span-6 relative">
               <label
@@ -466,14 +507,14 @@ export default function AutourDeMoiPage() {
                   value={communeQuery}
                   onChange={(e) => setCommuneQuery(e.target.value)}
                   placeholder="Ex. Montdidier, Albert, Abbeville, Corbie..."
-                  className="flex-1 min-h-[52px] px-4 py-2.5 rounded-control bg-sable border border-line text-body font-medium text-ink placeholder:text-ink-soft focus:bg-surface focus:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="flex-1 min-w-0 min-h-[50px] px-4 py-2.5 rounded-control bg-sable border border-line text-body font-medium text-ink placeholder:text-ink-soft focus:bg-surface focus:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 />
                 <button
                   type="button"
                   onClick={handleGeolocate}
                   disabled={geoLoading}
                   aria-label="Me géolocaliser"
-                  className="inline-flex items-center justify-center gap-2 min-h-[52px] min-w-[52px] px-4 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="inline-flex items-center justify-center gap-2 min-h-[50px] min-w-[50px] px-4 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   title="Utiliser ma position GPS"
                 >
                   <LocateFixed className="w-5 h-5" aria-hidden />
@@ -506,7 +547,7 @@ export default function AutourDeMoiPage() {
 
             <div className="lg:col-span-6">
               <span className="block text-small font-display font-bold text-ink mb-1.5">
-                Rayon de recherche autour de {origin.name}
+                Rayon autour de {shortOrigin}
               </span>
               <div className="grid grid-cols-4 gap-2">
                 {[5, 10, 20, 30].map((km) => {
@@ -519,10 +560,10 @@ export default function AutourDeMoiPage() {
                         setOnlySaved(false);
                         setRadiusKm(km);
                       }}
-                      className={`min-h-[52px] py-2.5 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      className={`min-h-[50px] py-2.5 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                         active
-                          ? "bg-amber text-ink shadow-card"
-                          : "bg-sable text-ink border border-line hover:bg-amber-tint"
+                          ? "bg-amber text-white shadow-card"
+                          : "bg-sable text-ink border border-line hover:bg-agenda-tint"
                       }`}
                     >
                       ≤ {km} km
@@ -533,7 +574,6 @@ export default function AutourDeMoiPage() {
             </div>
           </div>
 
-          {/* Ligne 2 : Période, Tri et Gratuit */}
           <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-wrap">
               {(
@@ -625,7 +665,7 @@ export default function AutourDeMoiPage() {
               <button
                 type="button"
                 onClick={() => downloadEventsIcs(savedEventsList)}
-                className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <CalendarPlus className="w-4 h-4" aria-hidden /> Agenda (.ics)
               </button>
@@ -633,7 +673,7 @@ export default function AutourDeMoiPage() {
               <button
                 type="button"
                 onClick={handleShareCarnet}
-                className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-amber text-ink font-display text-small font-extrabold hover:bg-amber/90 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-control bg-amber text-white font-display text-small font-extrabold hover:brightness-95 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {copiedCarnet ? (
                   <>
@@ -651,7 +691,7 @@ export default function AutourDeMoiPage() {
       </div>
 
       {/* Résultats du Radar */}
-      <div className="max-w-6xl mx-auto px-4 py-7 space-y-5">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-h2 font-extrabold text-primary">
             {onlySaved
@@ -664,7 +704,7 @@ export default function AutourDeMoiPage() {
 
         {loading ? (
           <div className="bg-surface rounded-card border border-line p-12 text-center text-body text-ink-soft shadow-card">
-            Calcul des distances autour de {origin.name}...
+            Calcul des distances autour de {shortOrigin}...
           </div>
         ) : nearbyEvents.length === 0 ? (
           <div className="bg-surface rounded-card border border-line p-10 text-center space-y-3 shadow-card">
@@ -683,7 +723,7 @@ export default function AutourDeMoiPage() {
                   setTimeWindow("30days");
                   setOnlyFree(false);
                 }}
-                className="min-h-12 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:bg-primary/90 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="min-h-12 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Élargir à 30 km / 30 jours
               </button>
@@ -749,7 +789,7 @@ export default function AutourDeMoiPage() {
                       aria-pressed={isSaved}
                       className={`absolute top-3 right-3 min-h-11 min-w-11 flex items-center justify-center rounded-control shadow-card transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                         isSaved
-                          ? "bg-amber text-ink"
+                          ? "bg-amber text-white"
                           : "bg-surface text-ink hover:bg-sable"
                       }`}
                     >
@@ -829,7 +869,7 @@ export default function AutourDeMoiPage() {
                               href={infoUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="min-h-11 px-3 inline-flex items-center gap-1 rounded-control bg-primary-tint text-primary font-display text-small font-bold hover:bg-primary/15 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                              className="min-h-11 px-3 inline-flex items-center gap-1 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                             >
                               Plus d&apos;infos <ExternalLink className="w-3.5 h-3.5" aria-hidden />
                             </a>
