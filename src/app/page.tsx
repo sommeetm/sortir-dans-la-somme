@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Calendar,
   MapPin,
   Search,
@@ -15,6 +14,7 @@ import {
   Clock,
   Plus,
 } from "lucide-react";
+import AppHeader from "@/components/AppHeader";
 import AgendaSubNav from "@/components/AgendaSubNav";
 import { supabase, EventItem } from "@/lib/supabase";
 
@@ -690,50 +690,32 @@ export default function HomePage() {
 
   return (
     <div>
-      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <a
-                href="https://toutpres.org/"
-                aria-label="Accueil Tout près ! dans la Somme"
-                className="min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
-              >
-                <img
-                  src="/logo-toutpres.svg"
-                  alt="Tout près ! dans la Somme"
-                  className="w-11 h-11 rounded-full object-cover"
-                />
-              </a>
-              <a
-                href="https://toutpres.org/"
-                className="font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
-              >
-                Tout près ! dans la Somme
-              </a>
-            </div>
+      <AppHeader
+        active="agenda"
+        searchPlaceholder="Rechercher une sortie, une commune, un thème..."
+        onSearch={(q) => {
+          setSearchQuery(q);
+          requestAnimationFrame(() => {
+            eventsSectionRef.current?.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          });
+        }}
+      />
 
-            <a
-              href="https://toutpres.org/"
-              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
-            >
-              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
-              <span>Retour au portail</span>
-            </a>
-          </div>
-
-          <div>
-            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              L&apos;agenda des événements
-            </h1>
-            <p className="text-white/90 mt-1.5 text-body max-w-3xl leading-relaxed">
-              Réderies, marchés, festivals, concerts, expositions, balades ... il
-              se passe toujours quelque chose !
-            </p>
-          </div>
+      <section className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7">
+          <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            L&apos;agenda des événements
+          </h1>
+          <p className="text-white/90 mt-1.5 text-body max-w-3xl leading-relaxed">
+            Réderies, marchés, festivals, concerts, expositions, balades ... il
+            se passe toujours quelque chose !
+          </p>
         </div>
         <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
-      </header>
+      </section>
 
       <section className="pt-6 pb-2 px-4">
         <div className="max-w-6xl mx-auto">
