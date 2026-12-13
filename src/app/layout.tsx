@@ -59,8 +59,8 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap"
         />
       </head>
-      <body className="flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
-        <main>{children}</main>
+      <body className="min-h-dvh flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
+        <main className="flex-1">{children}</main>
         <BottomNav active="agenda" />
 
         {/* Cloudflare Web Analytics */}
