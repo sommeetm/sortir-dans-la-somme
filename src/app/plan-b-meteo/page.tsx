@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
   Calendar,
   ChevronDown,
   ChevronUp,
@@ -13,6 +12,7 @@ import {
   Sun,
   Tag,
 } from "lucide-react";
+import AppHeader from "@/components/AppHeader";
 import AgendaSubNav from "@/components/AgendaSubNav";
 import { supabase } from "@/lib/supabase";
 import {
@@ -275,39 +275,20 @@ export default function PlanBMeteoPage() {
 
   return (
     <div className="bg-sable">
+      <AppHeader
+        active="agenda"
+        searchPlaceholder="Rechercher une sortie ou une commune..."
+        onSearch={(q) => {
+          const trimmed = q.trim();
+          window.location.href = trimmed
+            ? `https://sortirdanslasomme.toutpres.org/?q=${encodeURIComponent(trimmed)}`
+            : "https://sortirdanslasomme.toutpres.org/";
+        }}
+      />
+
       {/* En-tête Solaire & Littoral */}
-      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <a
-                href="https://toutpres.org/"
-                aria-label="Accueil Tout près ! dans la Somme"
-                className="min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
-              >
-                <img
-                  src="/logo-toutpres.svg"
-                  alt="Tout près ! dans la Somme"
-                  className="w-11 h-11 rounded-full object-cover"
-                />
-              </a>
-              <a
-                href="https://toutpres.org/"
-                className="font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
-              >
-                Tout près ! dans la Somme
-              </a>
-            </div>
-
-            <a
-              href="https://toutpres.org/"
-              className="min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
-            >
-              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
-              <span>Retour au portail</span>
-            </a>
-          </div>
-
+      <section className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
@@ -346,7 +327,7 @@ export default function PlanBMeteoPage() {
           </div>
         </div>
         <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
-      </header>
+      </section>
 
       {/* Navigation transversale + Bandeau des 15 villes repères */}
       <div className="max-w-6xl mx-auto px-4 pt-5 space-y-4">
