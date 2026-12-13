@@ -443,6 +443,16 @@ export default function HomePage() {
   };
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const initialQ =
+      params.get("q") || params.get("search") || params.get("recherche") || "";
+    if (initialQ.trim()) {
+      setSearchQuery(initialQ.trim());
+    }
+  }, []);
+
+  useEffect(() => {
     async function loadData() {
       setLoading(true);
       const todayStr = getLocalIsoDate();
@@ -546,11 +556,11 @@ export default function HomePage() {
       const effectiveEnd = getEffectiveEndDate(ev);
 
       if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
+        const q = normalizeText(searchQuery);
         const matchText =
-          ev.title.toLowerCase().includes(q) ||
-          ev.commune_name.toLowerCase().includes(q) ||
-          (ev.description || "").toLowerCase().includes(q);
+          normalizeText(ev.title || "").includes(q) ||
+          normalizeText(ev.commune_name || "").includes(q) ||
+          normalizeText(ev.description || "").includes(q);
         if (!matchText) return false;
       }
 
