@@ -53,6 +53,84 @@ interface WeatherEvent {
 type DayChoice = "today" | "tomorrow" | "weekend";
 type ModeChoice = "auto" | "indoor" | "outdoor" | "all";
 
+const LONG_EVENT_THRESHOLD_DAYS = 30;
+
+function parseLocalDate(dateStr: string): Date {
+  const clean = String(dateStr || "").slice(0, 10);
+  const [y, m, d] = clean.split("-").map(Number);
+  return new Date(y || 2026, (m || 1) - 1, d || 1);
+}
+
+function getEffectiveEndDate(ev: Pick<WeatherEvent, "start_date" | "end_date">): string {
+  return ev.end_date || ev.start_date;
+}
+
+function getDurationDays(startStr: string, endStr?: string | null): number {
+  const start = parseLocalDate(startStr);
+  const end = parseLocalDate(endStr || startStr);
+  return Math.max(0, Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+}
+
+function formatEventDateDisplay(
+  startStr: string,
+  endStr?: string | null
+): { label: string; isLongTerm: boolean } {
+  const effectiveEnd = endStr || startStr;
+  const start = parseLocalDate(startStr);
+  const end = parseLocalDate(effectiveEnd);
+  const diffDays = getDurationDays(startStr, effectiveEnd);
+
+  const fmtFull = new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+  const fmtWeekdayFull = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+  const fmtDayMonth = new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "short",
+  });
+
+  if (diffDays === 0) {
+    return {
+      label: fmtWeekdayFull.format(start),
+      isLongTerm: false,
+    };
+  }
+
+  if (diffDays > LONG_EVENT_THRESHOLD_DAYS) {
+    return {
+      label: `Jusqu'au ${fmtFull.format(end)}`,
+      isLongTerm: true,
+    };
+  }
+
+  const sameMonthAndYear =
+    start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth();
+
+  if (sameMonthAndYear) {
+    return {
+      label: `Du ${start.getDate()} au ${fmtFull.format(end)}`,
+      isLongTerm: false,
+    };
+  }
+
+  const startPart =
+    start.getFullYear() === end.getFullYear() ? fmtDayMonth.format(start) : fmtFull.format(start);
+
+  return {
+    label: `Du ${startPart} au ${fmtFull.format(end)}`,
+    isLongTerm: false,
+  };
+}
+
 function ExpandableDescription({
   text,
   threshold = 135,
@@ -258,7 +336,9 @@ export default function PlanBMeteoPage() {
           categoryNames,
         });
         const sectorId = classifySector(ev.commune_name, null, sectorMap);
-        return { ...ev, categoryNames, setting, sectorId };
+        const effectiveEnd = getEffectiveEndDate(ev);
+        const isLongTerm = getDurationDays(ev.start_date, effectiveEnd) > LONG_EVENT_THRESHOLD_DAYS;
+        return { ...ev, categoryNames, setting, sectorId, effectiveEnd, isLongTerm };
       })
       .filter((ev) => {
         if (effectiveSetting === "indoor" && ev.setting === "outdoor") return false;
@@ -269,7 +349,11 @@ export default function PlanBMeteoPage() {
         const aLocal = a.sectorId === selectedCityObj.sectorId ? 0 : 1;
         const bLocal = b.sectorId === selectedCityObj.sectorId ? 0 : 1;
         if (aLocal !== bLocal) return aLocal - bLocal;
-        return a.start_date.localeCompare(b.start_date);
+        if (a.isLongTerm !== b.isLongTerm) return a.isLongTerm ? 1 : -1;
+        if (!a.isLongTerm && !b.isLongTerm) {
+          return a.start_date.localeCompare(b.start_date);
+        }
+        return a.effectiveEnd.localeCompare(b.effectiveEnd);
       });
   }, [events, effectiveSetting, sectorMap, selectedCityObj.sectorId]);
 
@@ -477,6 +561,7 @@ export default function PlanBMeteoPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredEvents.map((ev) => {
+              const dateDisplay = formatEventDateDisplay(ev.start_date, ev.end_date);
               const timeStr = formatTimeRange(ev.start_time, ev.end_time);
               const infoUrl = ev.official_url || ev.source_url;
               const settingBadge =
@@ -519,12 +604,19 @@ export default function PlanBMeteoPage() {
                   </div>
 
                   <div className="p-4 flex-1 flex flex-col gap-2.5">
-                    <div className="flex items-start gap-1.5 text-small font-display font-bold text-primary min-h-[24px]">
-                      <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
-                      <span className="truncate">
-                        {ev.commune_name}
-                        {ev.venue_name ? ` — ${ev.venue_name}` : ""}
-                      </span>
+                    <div className="flex items-center justify-between gap-2 min-h-[24px]">
+                      <div className="flex items-start gap-1.5 text-small font-display font-bold text-primary min-w-0">
+                        <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+                        <span className="truncate">
+                          {ev.commune_name}
+                          {ev.venue_name ? ` — ${ev.venue_name}` : ""}
+                        </span>
+                      </div>
+                      {dateDisplay.isLongTerm && (
+                        <span className="text-[11px] font-display font-bold bg-amber-tint text-amber-ink px-2.5 py-0.5 rounded-full shrink-0">
+                          Longue durée
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="font-display font-extrabold text-card text-ink line-clamp-2 min-h-[44px]">
@@ -532,12 +624,9 @@ export default function PlanBMeteoPage() {
                     </h3>
 
                     <div className="flex items-center gap-3 text-small text-ink-soft flex-wrap min-h-[20px]">
-                      <span className="inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 font-medium text-ink">
                         <Calendar className="w-4 h-4 text-primary shrink-0" aria-hidden />
-                        {new Date(ev.start_date + "T12:00:00").toLocaleDateString(
-                          "fr-FR",
-                          { weekday: "short", day: "numeric", month: "short" }
-                        )}
+                        <span>{dateDisplay.label}</span>
                       </span>
                       {timeStr && (
                         <span className="inline-flex items-center gap-1">
