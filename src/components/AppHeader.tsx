@@ -266,12 +266,12 @@ export default function AppHeader({
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <a
               href="https://toutpres.org/"
-              aria-label="Accueil Tout près ! dans la Somme"
+              aria-label="Accueil Tout près !"
               className={`min-h-10 min-w-10 lg:min-h-11 lg:min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center bg-white/10 ${focusClass}`}
             >
               <img
                 src="/logo-toutpres.svg"
-                alt="Tout près ! dans la Somme"
+                alt="Tout près !"
                 className="w-9 h-9 lg:w-10 lg:h-10 rounded-full object-cover"
               />
             </a>
@@ -280,7 +280,7 @@ export default function AppHeader({
               href="https://toutpres.org/"
               className={`font-display text-base sm:text-xl lg:text-2xl font-extrabold leading-tight tracking-tight text-white hover:text-amber-tint transition truncate ${focusClass}`}
             >
-              Tout près ! dans la Somme
+              Tout près !
             </a>
           </div>
 
