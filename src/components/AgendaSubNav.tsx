@@ -27,7 +27,7 @@ const AGENDA_LINKS: Array<{
 }> = [
   {
     key: "events",
-    href: "/",
+    href: "/somme/",
     label: "Tous les événements",
     icon: CalendarDays,
     iconClass: "text-amber",
@@ -35,7 +35,7 @@ const AGENDA_LINKS: Array<{
   },
   {
     key: "nearby",
-    href: "/autour-de-moi/",
+    href: "/somme/autour-de-moi/",
     label: "Autour de moi",
     icon: Compass,
     iconClass: "text-primary",
@@ -43,7 +43,7 @@ const AGENDA_LINKS: Array<{
   },
   {
     key: "weekend",
-    href: "/ce-week-end/",
+    href: "/somme/ce-week-end/",
     label: "Ce week-end",
     icon: CalendarRange,
     iconClass: "text-amber-ink",
@@ -51,7 +51,7 @@ const AGENDA_LINKS: Array<{
   },
   {
     key: "weather",
-    href: "/plan-b-meteo/",
+    href: "/somme/plan-b-meteo/",
     label: "Plan B météo",
     icon: CloudRain,
     iconClass: "text-meteo",
@@ -59,7 +59,7 @@ const AGENDA_LINKS: Array<{
   },
   {
     key: "surprise",
-    href: "/sortie-surprise/",
+    href: "/somme/sortie-surprise/",
     label: "Sortie surprise",
     icon: Sparkles,
     iconClass: "text-amber",

@@ -365,8 +365,8 @@ export default function PlanBMeteoPage() {
         onSearch={(q) => {
           const trimmed = q.trim();
           window.location.href = trimmed
-            ? `https://sortirdanslasomme.toutpres.org/?q=${encodeURIComponent(trimmed)}`
-            : "https://sortirdanslasomme.toutpres.org/";
+            ? `https://sortir.toutpres.org/somme/?q=${encodeURIComponent(trimmed)}`
+            : "https://sortir.toutpres.org/somme/";
         }}
       />
 
@@ -420,13 +420,13 @@ export default function PlanBMeteoPage() {
         <div className="bg-surface rounded-card border border-line p-4 sm:p-5 space-y-4 shadow-card">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <span className="text-small font-display font-extrabold uppercase tracking-wide text-ink-soft">
-              1. Choisissez votre ville repère dans la Somme
+1. Choisissez votre ville repère dans la Somme
             </span>
             {targetDaily && (
               <span className="text-small font-display font-bold text-primary">
                 {selectedCityObj.name} ({range.label}) : {weatherSummary.emoji}{" "}
                 {weatherSummary.label} • {targetDaily.tempMin}° / {targetDaily.tempMax}°C
-                • Pluie {targetDaily.precipProbMax}%
+- Pluie {targetDaily.precipProbMax}%
               </span>
             )}
           </div>

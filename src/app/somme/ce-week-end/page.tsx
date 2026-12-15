@@ -292,8 +292,8 @@ export default function CeWeekEndPage() {
         onSearch={(q) => {
           const trimmed = q.trim();
           window.location.href = trimmed
-            ? `https://sortirdanslasomme.toutpres.org/?q=${encodeURIComponent(trimmed)}`
-            : "https://sortirdanslasomme.toutpres.org/";
+            ? `https://sortir.toutpres.org/somme/?q=${encodeURIComponent(trimmed)}`
+            : "https://sortir.toutpres.org/somme/";
         }}
       />
 
@@ -580,7 +580,7 @@ export default function CeWeekEndPage() {
             </p>
           </div>
           <Link
-            href="/proposer/"
+            href="/somme/proposer/"
             className="min-h-12 px-5 py-2.5 rounded-control bg-amber hover:brightness-95 text-white font-display text-small font-extrabold text-center inline-flex items-center justify-center transition shadow-card shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Proposer un événement

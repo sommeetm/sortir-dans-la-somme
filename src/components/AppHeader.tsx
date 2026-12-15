@@ -76,8 +76,8 @@ const focusClass =
 
 function getPortalSearchUrl(query: string): string {
   const trimmed = query.trim();
-  if (!trimmed) return "https://sortirdanslasomme.toutpres.org/";
-  return `https://sortirdanslasomme.toutpres.org/?q=${encodeURIComponent(trimmed)}`;
+  if (!trimmed) return "https://sortir.toutpres.org/somme/";
+  return `https://sortir.toutpres.org/somme/?q=${encodeURIComponent(trimmed)}`;
 }
 
 function getBriqueIcon(brique: PortalNotification["source_brique"]) {

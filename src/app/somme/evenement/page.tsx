@@ -154,7 +154,7 @@ function EventDetailContent() {
               Cet événement n’est plus disponible ou le lien est invalide.
             </p>
             <Link
-              href="/"
+              href="/somme/"
               className="min-h-12 inline-flex items-center justify-center gap-2 mt-6 bg-amber hover:brightness-95 text-white font-display text-small font-extrabold px-5 py-2.5 rounded-control transition shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden /> Retour à l’agenda
@@ -218,7 +218,7 @@ function EventDetailContent() {
 
       <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8">
         <Link
-          href="/"
+          href="/somme/"
           className="min-h-11 inline-flex items-center gap-1.5 text-small font-display font-bold text-ink hover:bg-primary-tint bg-surface border border-line px-3.5 py-2 rounded-control shadow-card transition mb-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <ArrowLeft className="w-4 h-4 text-primary" aria-hidden /> Retour à l’agenda de la Somme

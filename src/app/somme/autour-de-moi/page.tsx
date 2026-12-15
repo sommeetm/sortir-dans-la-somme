@@ -428,7 +428,7 @@ export default function AutourDeMoiPage() {
     });
     const message = `Mes idées de sorties dans la Somme :\n\n${lines.join(
       "\n"
-    )}\n\nRepéré sur Sortir dans la Somme : ${window.location.href}`;
+    )}\n\nRepéré sur Sortir : ${window.location.href}`;
 
     try {
       await navigator.clipboard.writeText(message);
@@ -456,8 +456,8 @@ export default function AutourDeMoiPage() {
         onSearch={(q) => {
           const trimmed = q.trim();
           window.location.href = trimmed
-            ? `https://sortirdanslasomme.toutpres.org/?q=${encodeURIComponent(trimmed)}`
-            : "https://sortirdanslasomme.toutpres.org/";
+            ? `https://sortir.toutpres.org/somme/?q=${encodeURIComponent(trimmed)}`
+            : "https://sortir.toutpres.org/somme/";
         }}
       />
 

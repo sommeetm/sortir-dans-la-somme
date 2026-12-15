@@ -143,7 +143,7 @@ export default function KitReseauxPage() {
   const [customText, setCustomText] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const siteUrl = "https://sortirdanslasomme.toutpres.org/";
+  const siteUrl = "https://sortir.toutpres.org/somme/";
 
   const weekend = useMemo(
     () => getWeekendDates(targetRange === "next-weekend" ? 1 : 0),
@@ -288,7 +288,7 @@ export default function KitReseauxPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-somme-pebble pb-5">
         <div>
           <Link
-            href="/"
+            href="/somme/"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-somme-lagoon hover:underline mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Retour à l&apos;agenda

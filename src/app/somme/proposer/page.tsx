@@ -148,8 +148,8 @@ export default function ProposerEvenementPage() {
   function handleHeaderSearch(q: string) {
     const trimmed = q.trim();
     window.location.href = trimmed
-      ? `https://sortirdanslasomme.toutpres.org/?q=${encodeURIComponent(trimmed)}`
-      : "https://sortirdanslasomme.toutpres.org/";
+      ? `https://sortir.toutpres.org/somme/?q=${encodeURIComponent(trimmed)}`
+      : "https://sortir.toutpres.org/somme/";
   }
 
   function handlePosterChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -407,7 +407,7 @@ export default function ProposerEvenementPage() {
                 Proposer un autre événement
               </button>
               <Link
-                href="/"
+                href="/somme/"
                 className="min-h-12 px-5 py-2.5 rounded-control bg-sable hover:bg-primary-tint border border-line text-ink font-display text-small font-bold inline-flex items-center justify-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Retour à l&apos;agenda

@@ -262,8 +262,8 @@ export default function SortieSurprisePage() {
         onSearch={(q) => {
           const trimmed = q.trim();
           window.location.href = trimmed
-            ? `https://sortirdanslasomme.toutpres.org/?q=${encodeURIComponent(trimmed)}`
-            : "https://sortirdanslasomme.toutpres.org/";
+            ? `https://sortir.toutpres.org/somme/?q=${encodeURIComponent(trimmed)}`
+            : "https://sortir.toutpres.org/somme/";
         }}
       />
 
