@@ -336,11 +336,13 @@ export default function ProposerEvenementPage() {
       if (!communeMatch) {
         const fallbackRes = await supabase
           .from("communes")
-          .select("code_insee, name, latitude, longitude")
+          .select("code_insee, name, code_departement, latitude, longitude")
           .ilike("name", commune.trim())
           .limit(1)
           .maybeSingle();
-        communeMatch = fallbackRes.data ?? null;
+        communeMatch = fallbackRes.data
+          ? { ...fallbackRes.data, code_departement: fallbackRes.data.code_departement ?? null }
+          : null;
       }
 
       const resolvedCommuneName = communeMatch?.name || commune.trim();
