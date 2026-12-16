@@ -311,6 +311,35 @@ function normalizeText(value: string): string {
     .trim();
 }
 
+function isSommeCommuneName(commune: string | null | undefined): boolean {
+  const clean = String(commune || "").trim();
+  if (!clean) return false;
+  const norm = normalizeText(clean);
+  if (norm === "somme" || norm === "territoire" || norm === "departement de la somme") {
+    return false;
+  }
+  const cpMatch = clean.match(/\b(\d{5})\b/);
+  if (cpMatch && !cpMatch[1].startsWith("80")) {
+    return false;
+  }
+  return true;
+}
+
+function isSommeEvent(ev: EventItem): boolean {
+  const insee = String(ev.commune_insee || "").trim();
+  if (insee && !insee.startsWith("80")) {
+    return false;
+  }
+
+  const address = String(ev.address || "").trim();
+  const addrCpMatch = address.match(/\b(\d{5})\b/);
+  if (addrCpMatch && !addrCpMatch[1].startsWith("80")) {
+    return false;
+  }
+
+  return isSommeCommuneName(ev.commune_name);
+}
+
 function getLinkedCategory(
   ec: unknown
 ): { id?: number | string; slug?: string; name?: string } | undefined {
@@ -468,12 +497,19 @@ export default function HomePage() {
             )
           `)
           .eq("status", "published")
+          .not("commune_insee", "like", "02%")
+          .not("commune_insee", "like", "59%")
+          .not("commune_insee", "like", "60%")
+          .not("commune_insee", "like", "62%")
           .or(`end_date.gte.${todayStr},and(end_date.is.null,start_date.gte.${todayStr})`)
           .order("start_date", { ascending: true }),
       ]);
 
       if (catRes.data) setDbCategories(catRes.data);
-      if (evRes.data) setEvents(evRes.data as EventItem[]);
+      if (evRes.data) {
+        const sommeEvents = (evRes.data as EventItem[]).filter(isSommeEvent);
+        setEvents(sommeEvents);
+      }
       setLoading(false);
     }
 
@@ -512,7 +548,11 @@ export default function HomePage() {
   }, [availableCategories]);
 
   const availableCommunes = useMemo(() => {
-    const communeSet = new Set(events.map((e) => e.commune_name).filter(Boolean));
+    const communeSet = new Set(
+      events
+        .map((e) => e.commune_name?.trim())
+        .filter((c): c is string => isSommeCommuneName(c))
+    );
     return Array.from(communeSet).sort((a, b) => a.localeCompare(b, "fr"));
   }, [events]);
 
@@ -553,6 +593,7 @@ export default function HomePage() {
       : [];
 
     const matches = events.filter((ev) => {
+      if (!isSommeEvent(ev)) return false;
       const effectiveEnd = getEffectiveEndDate(ev);
 
       if (searchQuery.trim()) {
