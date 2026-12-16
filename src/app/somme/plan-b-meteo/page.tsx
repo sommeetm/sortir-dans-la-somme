@@ -1,685 +1,975 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
+  CheckCircle2,
+  Send,
+  AlertTriangle,
+  Sparkles,
   Calendar,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  CloudRain,
-  ExternalLink,
   MapPin,
-  Sun,
   Tag,
+  ImagePlus,
+  X,
 } from "lucide-react";
-import AppHeader from "@/components/AppHeader";
-import AgendaSubNav from "@/components/AgendaSubNav";
 import { supabase } from "@/lib/supabase";
-import {
-  CityForecast,
-  SettingType,
-  WEATHER_CITIES_80,
-  classifyEventSetting,
-  describeWmoCode,
-  fetchSommeCitiesForecast,
-} from "@/lib/somme-weather";
-import { classifySector, fetchDynamicCommuneSectorMap } from "@/lib/somme-sectors";
+import { useLocalisation } from "@/lib/useLocalisation";
 
-interface WeatherEvent {
+interface SimilarEvent {
   id: string;
-  slug: string;
   title: string;
-  description: string | null;
+  commune_name: string;
+  code_departement?: string | null;
   start_date: string;
   end_date: string | null;
-  start_time: string | null;
-  end_time: string | null;
-  commune_name: string;
-  venue_name: string | null;
-  is_free: boolean;
-  price_info: string | null;
-  image_url: string | null;
-  official_url: string | null;
-  source_url: string | null;
-  event_categories?: Array<{
-    categories: {
-      id: string | number;
-      slug: string;
-      name: string;
-    } | null;
-  }>;
+  status: string;
 }
 
-type DayChoice = "today" | "tomorrow" | "weekend";
-type ModeChoice = "auto" | "indoor" | "outdoor" | "all";
+const DEPT_OPTIONS = [
+  { code: "80", label: "Somme (80)" },
+  { code: "60", label: "Oise (60)" },
+  { code: "02", label: "Aisne (02)" },
+] as const;
 
-const LONG_EVENT_THRESHOLD_DAYS = 30;
+const STORAGE_BUCKET = "events-images";
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 Mo
+const ALLOWED_IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
-function parseLocalDate(dateStr: string): Date {
-  const clean = String(dateStr || "").slice(0, 10);
-  const [y, m, d] = clean.split("-").map(Number);
-  return new Date(y || 2026, (m || 1) - 1, d || 1);
+function normalizeDeptCode(raw: string): string {
+  const clean = String(raw || "").trim();
+  if (!clean) return "";
+  return clean.length === 1 ? `0${clean}` : clean;
 }
 
-function getEffectiveEndDate(ev: Pick<WeatherEvent, "start_date" | "end_date">): string {
-  return ev.end_date || ev.start_date;
+function formatDateCompact(dateStr: string): string {
+  const digits = String(dateStr || "").replace(/\D/g, "").slice(0, 8);
+  return digits.length === 8 ? digits : "00000000";
 }
 
-function getDurationDays(startStr: string, endStr?: string | null): number {
-  const start = parseLocalDate(startStr);
-  const end = parseLocalDate(endStr || startStr);
-  return Math.max(0, Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+function sanitizePart(raw: string, maxLen = 60): string {
+  return String(raw || "")
+    .replace(/[\\/:*?"<>|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLen)
+    .trim();
 }
 
-function formatEventDateDisplay(
-  startStr: string,
-  endStr?: string | null
-): { label: string; isLongTerm: boolean } {
-  const effectiveEnd = endStr || startStr;
-  const start = parseLocalDate(startStr);
-  const end = parseLocalDate(effectiveEnd);
-  const diffDays = getDurationDays(startStr, effectiveEnd);
-
-  const fmtFull = new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
-  const fmtWeekdayFull = new Intl.DateTimeFormat("fr-FR", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
-  const fmtDayMonth = new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "short",
-  });
-
-  if (diffDays === 0) {
-    return {
-      label: fmtWeekdayFull.format(start),
-      isLongTerm: false,
-    };
-  }
-
-  if (diffDays > LONG_EVENT_THRESHOLD_DAYS) {
-    return {
-      label: `Jusqu'au ${fmtFull.format(end)}`,
-      isLongTerm: true,
-    };
-  }
-
-  const sameMonthAndYear =
-    start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth();
-
-  if (sameMonthAndYear) {
-    return {
-      label: `Du ${start.getDate()} au ${fmtFull.format(end)}`,
-      isLongTerm: false,
-    };
-  }
-
-  const startPart =
-    start.getFullYear() === end.getFullYear() ? fmtDayMonth.format(start) : fmtFull.format(start);
-
-  return {
-    label: `Du ${startPart} au ${fmtFull.format(end)}`,
-    isLongTerm: false,
-  };
+function buildPosterFileName(
+  startDate: string,
+  commune: string,
+  deptCode: string,
+  title: string,
+  mimeType: string
+): string {
+  const ext = ALLOWED_IMAGE_TYPES[mimeType] || "jpg";
+  const yyyymmdd = formatDateCompact(startDate);
+  const deptPart = normalizeDeptCode(deptCode) || "XX";
+  const cleanCommune = sanitizePart(commune, 35) || "Commune";
+  const cleanTitle = sanitizePart(title, 60) || "Evenement";
+  return `${yyyymmdd}-${deptPart}-${cleanCommune}-${cleanTitle}.${ext}`;
 }
 
-function ExpandableDescription({
-  text,
-  threshold = 135,
+function PageHeroHeader({
+  title,
+  subtitle,
 }: {
-  text: string;
-  threshold?: number;
+  title: string;
+  subtitle: string;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const cleanText = text.trim();
-  if (!cleanText) return null;
-
-  const isLong = cleanText.length > threshold;
-
   return (
-    <div>
-      <p
-        className={`text-small text-ink-soft leading-relaxed whitespace-pre-line ${
-          expanded ? "" : "line-clamp-3 min-h-[60px]"
-        }`}
-      >
-        {cleanText}
-      </p>
-
-      {isLong ? (
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          aria-expanded={expanded}
-          className="mt-1 min-h-11 inline-flex items-center gap-1 text-small font-display font-bold text-primary hover:underline cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <span>{expanded ? "Réduire" : "Lire la suite"}</span>
-          {expanded ? (
-            <ChevronUp className="w-4 h-4" aria-hidden />
-          ) : (
-            <ChevronDown className="w-4 h-4" aria-hidden />
-          )}
-        </button>
-      ) : (
-        <div className="mt-1 min-h-11" aria-hidden />
-      )}
-    </div>
+    <section className="bg-gradient-to-br from-primary via-meteo to-territoire text-white border-b border-primary/30 shadow-sm">
+      <div className="max-w-3xl mx-auto px-4 py-5 sm:py-7">
+        <h1 className="font-display text-h1 sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+          {title}
+        </h1>
+        <p className="text-body text-white/90 mt-1.5 leading-relaxed">
+          {subtitle}
+        </p>
+      </div>
+      <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-meteo" />
+    </section>
   );
 }
 
-function getLocalIsoDate(d = new Date()): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
+export default function ProposerEvenementPage() {
+  const { localisation } = useLocalisation();
+  const mountedAtRef = useRef<number>(Date.now());
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-function getTargetRange(choice: DayChoice): {
-  start: string;
-  end: string;
-  label: string;
-} {
-  const now = new Date();
-  if (choice === "today") {
-    const iso = getLocalIsoDate(now);
-    return { start: iso, end: iso, label: "Aujourd'hui" };
-  }
-  if (choice === "tomorrow") {
-    const t = new Date(now);
-    t.setDate(now.getDate() + 1);
-    const iso = getLocalIsoDate(t);
-    return { start: iso, end: iso, label: "Demain" };
-  }
-  const day = now.getDay();
-  const diffToFri = day === 0 ? -2 : 5 - day;
-  const fri = new Date(now);
-  fri.setDate(now.getDate() + diffToFri);
-  const sun = new Date(fri);
-  sun.setDate(fri.getDate() + 2);
-  return {
-    start: getLocalIsoDate(fri),
-    end: getLocalIsoDate(sun),
-    label: "Ce week-end",
-  };
-}
+  const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
+  const [categoryId, setCategoryId] = useState<string>("");
 
-function formatTimeRange(start: string | null, end: string | null): string | null {
-  if (!start) return null;
-  const s = start.slice(0, 5).replace(":", "h");
-  if (!end) return `À partir de ${s}`;
-  const e = end.slice(0, 5).replace(":", "h");
-  return `${s} – ${e}`;
-}
+  const [title, setTitle] = useState("");
+  const [departement, setDepartement] = useState<string>("80");
+  const [commune, setCommune] = useState("");
+  const [communePrefilled, setCommunePrefilled] = useState(false);
+  const [venueName, setVenueName] = useState("");
+  const [address, setAddress] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [isFree, setIsFree] = useState<string>("true");
+  const [priceInfo, setPriceInfo] = useState("");
+  const [description, setDescription] = useState("");
+  const [organizerContact, setOrganizerContact] = useState("");
 
-export default function PlanBMeteoPage() {
-  const [forecasts, setForecasts] = useState<CityForecast[]>([]);
-  const [weatherLoading, setWeatherLoading] = useState(true);
+  const [posterFile, setPosterFile] = useState<File | null>(null);
+  const [posterPreviewUrl, setPosterPreviewUrl] = useState<string | null>(null);
 
-  const [events, setEvents] = useState<WeatherEvent[]>([]);
-  const [eventsLoading, setEventsLoading] = useState(true);
-  const [sectorMap, setSectorMap] = useState<Record<string, string>>({});
+  const [honeypotWebsite, setHoneypotWebsite] = useState("");
 
-  const [selectedCityId, setSelectedCityId] = useState<string>("amiens");
-  const [dayChoice, setDayChoice] = useState<DayChoice>("weekend");
-  const [modeChoice, setModeChoice] = useState<ModeChoice>("auto");
+  const [similarEvents, setSimilarEvents] = useState<SimilarEvent[]>([]);
+  const [confirmDistinct, setConfirmDistinct] = useState(false);
 
-  const range = useMemo(() => getTargetRange(dayChoice), [dayChoice]);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [submittedSuccess, setSubmittedSuccess] = useState(false);
 
   useEffect(() => {
-    fetchDynamicCommuneSectorMap().then(setSectorMap);
-    fetchSommeCitiesForecast()
-      .then(setForecasts)
-      .catch(() => setForecasts([]))
-      .finally(() => setWeatherLoading(false));
+    mountedAtRef.current = Date.now();
+    if (!supabase) return;
+
+    supabase
+      .from("categories")
+      .select("id, name")
+      .order("display_order")
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setCategories(data);
+          setCategoryId(String(data[0].id));
+        }
+      });
   }, []);
 
   useEffect(() => {
-    async function loadEvents() {
-      setEventsLoading(true);
-      const { data, error } = await supabase
-        .from("events")
-        .select(`
-          id,
-          slug,
-          title,
-          description,
-          start_date,
-          end_date,
-          start_time,
-          end_time,
-          commune_name,
-          venue_name,
-          is_free,
-          price_info,
-          image_url,
-          official_url,
-          source_url,
-          event_categories (
-            categories ( id, slug, name )
-          )
-        `)
-        .eq("status", "published")
-        .lte("start_date", range.end)
-        .or(
-          `end_date.gte.${range.start},and(end_date.is.null,start_date.gte.${range.start})`
-        )
-        .order("start_date", { ascending: true });
+    if (!communePrefilled && !commune && localisation?.commune) {
+      setCommune(localisation.commune);
+      setCommunePrefilled(true);
+    }
+  }, [communePrefilled, commune, localisation?.commune]);
 
-      if (!error && data) {
-        setEvents(data as unknown as WeatherEvent[]);
+  useEffect(() => {
+    return () => {
+      if (posterPreviewUrl) {
+        URL.revokeObjectURL(posterPreviewUrl);
       }
-      setEventsLoading(false);
-    }
-
-    loadEvents();
-  }, [range.start, range.end]);
-
-  const activeCityForecast = useMemo(() => {
-    return (
-      forecasts.find((f) => f.city.id === selectedCityId) ?? forecasts[0] ?? null
-    );
-  }, [forecasts, selectedCityId]);
-
-  const targetDaily = useMemo(() => {
-    if (!activeCityForecast) return null;
-    const match = activeCityForecast.daily.find(
-      (d) => d.date >= range.start && d.date <= range.end
-    );
-    return match ?? activeCityForecast.daily[0] ?? null;
-  }, [activeCityForecast, range.start, range.end]);
-
-  const weatherSummary = useMemo(() => {
-    if (!targetDaily) {
-      return {
-        label: "Météo locale",
-        emoji: "⛅",
-        isWetOrCold: true,
-        recommended: "indoor" as const,
-      };
-    }
-    const info = describeWmoCode(targetDaily.weatherCode);
-    const rainy = info.isWetOrCold || targetDaily.precipProbMax >= 50;
-    return {
-      ...info,
-      isWetOrCold: rainy,
-      recommended: rainy ? ("indoor" as const) : ("outdoor" as const),
     };
-  }, [targetDaily]);
+  }, [posterPreviewUrl]);
 
-  const effectiveSetting: "indoor" | "outdoor" | "all" =
-    modeChoice === "auto" ? weatherSummary.recommended : modeChoice;
+  useEffect(() => {
+    setSimilarEvents([]);
+    setConfirmDistinct(false);
+  }, [title, departement, commune, startDate, endDate]);
 
-  const selectedCityObj =
-    WEATHER_CITIES_80.find((c) => c.id === selectedCityId) ??
-    WEATHER_CITIES_80.find((c) => c.id === "amiens") ??
-    WEATHER_CITIES_80[0];
+  function handlePosterChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setErrorMsg("");
+    const file = e.target.files?.[0] || null;
 
-  const filteredEvents = useMemo(() => {
-    return events
-      .map((ev) => {
-        const categoryNames =
-          ev.event_categories
-            ?.map((ec) => ec.categories?.name)
-            .filter((n): n is string => Boolean(n)) || [];
-        const setting: SettingType = classifyEventSetting({
-          title: ev.title,
-          description: ev.description,
-          venue_name: ev.venue_name,
-          categoryNames,
-        });
-        const sectorId = classifySector(ev.commune_name, null, sectorMap);
-        const effectiveEnd = getEffectiveEndDate(ev);
-        const isLongTerm = getDurationDays(ev.start_date, effectiveEnd) > LONG_EVENT_THRESHOLD_DAYS;
-        return { ...ev, categoryNames, setting, sectorId, effectiveEnd, isLongTerm };
-      })
-      .filter((ev) => {
-        if (effectiveSetting === "indoor" && ev.setting === "outdoor") return false;
-        if (effectiveSetting === "outdoor" && ev.setting === "indoor") return false;
-        return true;
-      })
-      .sort((a, b) => {
-        const aLocal = a.sectorId === selectedCityObj.sectorId ? 0 : 1;
-        const bLocal = b.sectorId === selectedCityObj.sectorId ? 0 : 1;
-        if (aLocal !== bLocal) return aLocal - bLocal;
-        if (a.isLongTerm !== b.isLongTerm) return a.isLongTerm ? 1 : -1;
-        if (!a.isLongTerm && !b.isLongTerm) {
-          return a.start_date.localeCompare(b.start_date);
-        }
-        return a.effectiveEnd.localeCompare(b.effectiveEnd);
+    if (!file) {
+      clearPoster();
+      return;
+    }
+
+    if (!ALLOWED_IMAGE_TYPES[file.type]) {
+      setErrorMsg(
+        "Format d'image non autorisé. Utilisez uniquement un fichier JPG, PNG ou WEBP."
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      setErrorMsg("L'affiche dépasse la taille maximale autorisée de 5 Mo.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (posterPreviewUrl) {
+      URL.revokeObjectURL(posterPreviewUrl);
+    }
+
+    setPosterFile(file);
+    setPosterPreviewUrl(URL.createObjectURL(file));
+  }
+
+  function clearPoster() {
+    if (posterPreviewUrl) {
+      URL.revokeObjectURL(posterPreviewUrl);
+    }
+    setPosterFile(null);
+    setPosterPreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
+
+  async function uploadPosterIfNeeded(
+    resolvedCommune: string,
+    resolvedDept: string
+  ): Promise<string | null> {
+    if (!posterFile || !supabase) return null;
+
+    const baseFileName = buildPosterFileName(
+      startDate,
+      resolvedCommune,
+      resolvedDept,
+      title,
+      posterFile.type
+    );
+
+    const { error: uploadError } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .upload(baseFileName, posterFile, {
+        contentType: posterFile.type,
+        cacheControl: "3600",
+        upsert: false,
       });
-  }, [events, effectiveSetting, sectorMap, selectedCityObj.sectorId]);
 
-  return (
-    <div className="bg-sable">
-      <AppHeader
-        active="agenda"
-        searchPlaceholder="Rechercher une sortie ou une commune..."
-        onSearch={(q) => {
-          const trimmed = q.trim();
-          window.location.href = trimmed
-            ? `https://sortir.toutpres.org/somme/?q=${encodeURIComponent(trimmed)}`
-            : "https://sortir.toutpres.org/somme/";
-        }}
-      />
+    if (uploadError) {
+      throw new Error(
+        `Impossible d'envoyer l'affiche (${uploadError.message}). Vérifiez que le fichier n'existe pas déjà ou réessayez.`
+      );
+    }
 
-      {/* En-tête Solaire & Littoral */}
-      <section className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-                Sortir au sec ou au grand air ?
-              </h1>
-              <p className="text-body text-white/90 mt-1.5">
-                On adapte automatiquement les idées de sorties à la météo réelle dans la Somme.
-              </p>
+    const { data: publicData } = supabase.storage
+      .from(STORAGE_BUCKET)
+      .getPublicUrl(baseFileName);
+
+    return publicData?.publicUrl || null;
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg("");
+
+    if (!supabase) {
+      setErrorMsg("Service d'enregistrement indisponible pour le moment.");
+      return;
+    }
+
+    if (honeypotWebsite.trim() !== "") {
+      setSubmittedSuccess(true);
+      return;
+    }
+
+    if (Date.now() - mountedAtRef.current < 3000) {
+      setErrorMsg(
+        "Merci de prendre quelques instants pour vérifier les informations."
+      );
+      return;
+    }
+
+    const lastSubmit = Number(
+      sessionStorage.getItem("last_event_submit_at") || "0"
+    );
+    if (Date.now() - lastSubmit < 60000) {
+      setErrorMsg(
+        "Vous venez déjà d'envoyer une proposition. Patientez une minute avant d'en ajouter une autre."
+      );
+      return;
+    }
+
+    const cleanDept = normalizeDeptCode(departement);
+
+    if (
+      !title.trim() ||
+      !cleanDept ||
+      !commune.trim() ||
+      !startDate ||
+      !description.trim()
+    ) {
+      setErrorMsg(
+        "Veuillez renseigner le titre, le département, la commune, la date de début et la description."
+      );
+      return;
+    }
+
+    if (posterFile) {
+      if (!ALLOWED_IMAGE_TYPES[posterFile.type]) {
+        setErrorMsg("Format d'affiche invalide (JPG, PNG ou WEBP uniquement).");
+        return;
+      }
+      if (posterFile.size > MAX_IMAGE_SIZE_BYTES) {
+        setErrorMsg("L'affiche dépasse la limite de 5 Mo.");
+        return;
+      }
+    }
+
+    setSubmitting(true);
+
+    try {
+      if (!confirmDistinct) {
+        const { data: matches, error: simError } = await supabase.rpc(
+          "find_similar_events",
+          {
+            p_title: title.trim(),
+            p_commune: commune.trim(),
+            p_start_date: startDate,
+            p_end_date: endDate || startDate,
+          }
+        );
+
+        if (!simError && matches && matches.length > 0) {
+          setSimilarEvents(matches);
+          setSubmitting(false);
+          return;
+        }
+      }
+
+      // Recherche prioritaire sur la commune dans le département choisi
+      let { data: communeMatch } = await supabase
+        .from("communes")
+        .select("code_insee, name, code_departement, latitude, longitude")
+        .ilike("name", commune.trim())
+        .eq("code_departement", cleanDept)
+        .limit(1)
+        .maybeSingle();
+
+      // Repli si la colonne code_departement n'existe pas sur communes ou si la saisie est un peu différente
+      if (!communeMatch) {
+        const fallbackRes = await supabase
+          .from("communes")
+          .select("code_insee, name, latitude, longitude")
+          .ilike("name", commune.trim())
+          .limit(1)
+          .maybeSingle();
+        communeMatch = fallbackRes.data ?? null;
+      }
+
+      const resolvedCommuneName = communeMatch?.name || commune.trim();
+      const uploadedImageUrl = await uploadPosterIfNeeded(
+        resolvedCommuneName,
+        cleanDept
+      );
+
+      const eventId = crypto.randomUUID();
+
+      const slug = `${title
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")}-${startDate}-${Date.now().toString().slice(-4)}`;
+
+      const finalDescription = organizerContact.trim()
+        ? `${description.trim()}\n\nContact organisateur : ${organizerContact.trim()}`
+        : description.trim();
+
+      const { error: insertError } = await supabase.from("events").insert({
+        id: eventId,
+        slug,
+        title: title.trim(),
+        description: finalDescription,
+        start_date: startDate,
+        end_date: endDate || startDate,
+        start_time: startTime ? `${startTime}:00` : null,
+        end_time: endTime ? `${endTime}:00` : null,
+        commune_insee: communeMatch?.code_insee || null,
+        commune_name: resolvedCommuneName,
+        code_departement: cleanDept,
+        venue_name: venueName.trim() || null,
+        address: address.trim() || null,
+        latitude: communeMatch?.latitude || null,
+        longitude: communeMatch?.longitude || null,
+        is_exact_location: false,
+        is_free: isFree === "true" ? true : isFree === "false" ? false : null,
+        price_info: priceInfo.trim() || null,
+        image_url: uploadedImageUrl,
+        status: "to_verify",
+        manual_override: false,
+      });
+
+      if (insertError) {
+        throw new Error(
+          insertError.message || "Impossible d'enregistrer l'événement."
+        );
+      }
+
+      if (categoryId) {
+        await supabase.from("event_categories").insert({
+          event_id: eventId,
+          category_id: Number(categoryId),
+        });
+      }
+
+      sessionStorage.setItem("last_event_submit_at", String(Date.now()));
+      setSubmittedSuccess(true);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "réessayez plus tard.";
+      setErrorMsg("Une erreur est survenue : " + message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function resetForm() {
+    setTitle("");
+    setDepartement("80");
+    setCommune(localisation?.commune || "");
+    setVenueName("");
+    setAddress("");
+    setStartDate("");
+    setEndDate("");
+    setStartTime("");
+    setEndTime("");
+    setIsFree("true");
+    setPriceInfo("");
+    setDescription("");
+    setOrganizerContact("");
+    clearPoster();
+    setHoneypotWebsite("");
+    setSimilarEvents([]);
+    setConfirmDistinct(false);
+    setErrorMsg("");
+    setSubmittedSuccess(false);
+    mountedAtRef.current = Date.now();
+  }
+
+  const inputClass =
+    "w-full min-h-11 px-3.5 py-2.5 rounded-control bg-sable border border-line text-ink placeholder:text-ink-soft focus:outline-none focus:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition";
+
+  const previewFileName = posterFile
+    ? buildPosterFileName(
+        startDate || "2026-01-01",
+        commune || "Commune",
+        departement,
+        title || "Evenement",
+        posterFile.type
+      )
+    : null;
+
+  if (submittedSuccess) {
+    return (
+      <div className="bg-sable">
+        <PageHeroHeader
+          title="Proposition envoyée !"
+          subtitle="Votre sortie a bien été transmise pour relecture et publication dans l'agenda local."
+        />
+        <div className="max-w-xl mx-auto px-4 py-10">
+          <div className="bg-surface p-8 rounded-card border border-line shadow-card text-center space-y-4">
+            <div className="w-14 h-14 rounded-control bg-territoire/15 border border-territoire/30 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-8 h-8 text-territoire" aria-hidden />
             </div>
-
-            <div className="flex items-center gap-1.5 bg-surface/95 border border-line p-1.5 rounded-control shadow-card self-start flex-wrap">
-              {(
-                [
-                  { id: "today", label: "Aujourd'hui" },
-                  { id: "tomorrow", label: "Demain" },
-                  { id: "weekend", label: "Ce week-end" },
-                ] as const
-              ).map((item) => {
-                const active = dayChoice === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setDayChoice(item.id)}
-                    className={`min-h-11 px-4 py-2 rounded-control font-display text-small font-extrabold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                      active
-                        ? "bg-amber text-white shadow-card"
-                        : "text-ink hover:bg-agenda-tint"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-        <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
-      </section>
-
-      {/* Navigation transversale + Bandeau des 15 villes repères */}
-      <div className="max-w-6xl mx-auto px-4 pt-5 space-y-4">
-        <AgendaSubNav current="weather" />
-
-        <div className="bg-surface rounded-card border border-line p-4 sm:p-5 space-y-4 shadow-card">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <span className="text-small font-display font-extrabold uppercase tracking-wide text-ink-soft">
-1. Choisissez votre ville repère dans la Somme
-            </span>
-            {targetDaily && (
-              <span className="text-small font-display font-bold text-primary">
-                {selectedCityObj.name} ({range.label}) : {weatherSummary.emoji}{" "}
-                {weatherSummary.label} • {targetDaily.tempMin}° / {targetDaily.tempMax}°C
-- Pluie {targetDaily.precipProbMax}%
-              </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-            {WEATHER_CITIES_80.map((city) => {
-              const cityFc = forecasts.find((f) => f.city.id === city.id);
-              const dayFc =
-                cityFc?.daily.find(
-                  (d) => d.date >= range.start && d.date <= range.end
-                ) ?? cityFc?.daily[0];
-              const wInfo = dayFc ? describeWmoCode(dayFc.weatherCode) : null;
-              const isSelected = city.id === selectedCityId;
-
-              return (
-                <button
-                  key={city.id}
-                  type="button"
-                  onClick={() => setSelectedCityId(city.id)}
-                  aria-pressed={isSelected}
-                  className={`min-h-[56px] p-3 rounded-control border text-left transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                    isSelected
-                      ? "bg-primary text-white border-primary shadow-card"
-                      : "bg-sable text-ink border-line hover:bg-meteo-tint"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-small font-display font-extrabold truncate">
-                      {city.name}
-                    </span>
-                    <span className="text-base shrink-0" aria-hidden>
-                      {weatherLoading ? "…" : wInfo?.emoji ?? "⛅"}
-                    </span>
-                  </div>
-                  <div
-                    className={`mt-1 text-small font-medium ${
-                      isSelected ? "text-white/90" : "text-ink-soft"
-                    }`}
-                  >
-                    {dayFc
-                      ? `${dayFc.tempMin}° / ${dayFc.tempMax}°C`
-                      : "Prévisions"}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Conseil automatique + Bascule Au sec / Plein air */}
-          <div className="pt-3 border-t border-line flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="w-10 h-10 rounded-control bg-meteo-tint text-meteo flex items-center justify-center shrink-0">
-                {weatherSummary.recommended === "indoor" ? (
-                  <CloudRain className="w-5 h-5" aria-hidden />
-                ) : (
-                  <Sun className="w-5 h-5 text-amber" aria-hidden />
-                )}
-              </span>
-              <div>
-                <p className="font-display text-small sm:text-body font-extrabold text-ink">
-                  {weatherSummary.recommended === "indoor"
-                    ? `Conseil météo à ${selectedCityObj.name} : privilégiez les sorties à l'abri`
-                    : `Conseil météo à ${selectedCityObj.name} : temps favorable au plein air`}
-                </p>
-                <p className="text-small text-ink-soft">
-                  Les sorties du secteur de {selectedCityObj.name} remontent en tête de liste.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              {(
-                [
-                  { id: "auto", label: "Recommandé" },
-                  { id: "indoor", label: "🏛️ Au sec" },
-                  { id: "outdoor", label: "🌿 Plein air" },
-                  { id: "all", label: "Tout voir" },
-                ] as const
-              ).map((tab) => {
-                const active = modeChoice === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setModeChoice(tab.id)}
-                    className={`min-h-11 px-4 py-2 rounded-full font-display text-small font-bold transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                      active
-                        ? "bg-amber text-white shadow-card"
-                        : "bg-primary-tint text-primary hover:bg-primary/15"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+            <h2 className="font-display text-h2 font-extrabold text-ink">
+              Merci pour votre contribution locale
+            </h2>
+            <p className="text-body text-ink-soft leading-relaxed">
+              Votre événement a bien été transmis pour vérification et sera publié
+              prochainement dans <strong className="text-primary">Sortir</strong>.
+            </p>
+            <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="min-h-12 px-5 py-2.5 rounded-control bg-amber hover:brightness-95 text-white font-display text-small font-extrabold transition shadow-card cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                Proposer un autre événement
+              </button>
+              <Link
+                href="/sortir/"
+                className="min-h-12 px-5 py-2.5 rounded-control bg-sable hover:bg-primary-tint border border-line text-ink font-display text-small font-bold inline-flex items-center justify-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                Retour à l&apos;agenda
+              </Link>
             </div>
           </div>
         </div>
       </div>
+    );
+  }
 
-      {/* Liste des sorties filtrées selon la météo */}
-      <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-h2 font-extrabold text-primary">
-            {filteredEvents.length}{" "}
-            {filteredEvents.length > 1 ? "idées adaptées" : "idée adaptée"} •{" "}
-            {effectiveSetting === "indoor"
-              ? "À l'abri / En intérieur"
-              : effectiveSetting === "outdoor"
-              ? "Au grand air"
-              : "Toutes configurations"}
-          </h2>
+  return (
+    <div className="bg-sable">
+      <PageHeroHeader
+        title="Proposer un événement"
+        subtitle="Vous organisez une réderie, un concert, un marché, une expo ou une animation locale dans la Somme, l'Oise ou l'Aisne ? Partagez votre date en quelques clics : elle sera relue et publiée gratuitement."
+      />
+
+      <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Link
+            href="/sortir/"
+            className="min-h-10 px-3.5 py-2 rounded-full bg-surface border border-line text-ink hover:border-primary font-display text-small font-bold inline-flex items-center transition"
+          >
+            ← Retour à l&apos;agenda
+          </Link>
+          <Link
+            href="/"
+            className="min-h-10 px-3.5 py-2 rounded-full bg-surface border border-line text-ink-soft hover:text-primary font-display text-small font-bold inline-flex items-center transition"
+          >
+            Portail Tout près
+          </Link>
         </div>
 
-        {eventsLoading ? (
-          <div className="bg-surface rounded-card border border-line p-12 text-center text-body text-ink-soft shadow-card">
-            Sélection des sorties selon la météo dans la Somme...
+        <div className="bg-surface border border-line rounded-card p-5 sm:p-6 shadow-card space-y-1.5">
+          <h2 className="font-display text-card font-extrabold text-primary leading-snug">
+            À vous de jouer
+          </h2>
+          <p className="text-body text-ink-soft leading-relaxed">
+            Remplissez les champs ci-dessous en quelques minutes pour ajouter votre
+            sortie : après une rapide relecture, elle rejoindra l&apos;agenda.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="bg-surface p-6 sm:p-7 rounded-card border border-line shadow-card space-y-6 text-small"
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "-9999px",
+              width: "1px",
+              height: "1px",
+              overflow: "hidden",
+            }}
+          >
+            <label htmlFor="website_fax_check">Site web de secours</label>
+            <input
+              id="website_fax_check"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypotWebsite}
+              onChange={(e) => setHoneypotWebsite(e.target.value)}
+            />
           </div>
-        ) : filteredEvents.length === 0 ? (
-          <div className="bg-surface rounded-card border border-line p-10 text-center space-y-3 shadow-card">
-            <p className="font-display text-body font-bold text-ink">
-              Aucune sortie classée dans ce mode sur ce créneau.
+
+          <div className="space-y-4">
+            <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-amber" aria-hidden /> Compléter le
+              formulaire
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="event-title"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Nom de l&apos;événement *
+                </label>
+                <input
+                  id="event-title"
+                  type="text"
+                  required
+                  maxLength={140}
+                  placeholder="ex: Marché de Noël, Réderie du Printemps, Concert d'hiver..."
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-departement"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Département *
+                </label>
+                <select
+                  id="event-departement"
+                  required
+                  value={departement}
+                  onChange={(e) => setDepartement(e.target.value)}
+                  className={inputClass}
+                >
+                  {DEPT_OPTIONS.map((d) => (
+                    <option key={d.code} value={d.code}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-commune"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Commune *
+                </label>
+                <input
+                  id="event-commune"
+                  type="text"
+                  required
+                  maxLength={100}
+                  placeholder="ex: Amiens, Beauvais, Saint-Quentin..."
+                  value={commune}
+                  onChange={(e) => setCommune(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="event-category"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Catégorie *
+                </label>
+                <select
+                  id="event-category"
+                  required
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className={inputClass}
+                >
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-5 border-t border-line space-y-4">
+            <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
+              <Calendar className="w-4 h-4 text-amber" aria-hidden /> Dates et
+              horaires
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="event-start-date"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Date de début *
+                </label>
+                <input
+                  id="event-start-date"
+                  type="date"
+                  required
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-end-date"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Date de fin (si plusieurs jours)
+                </label>
+                <input
+                  id="event-end-date"
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-start-time"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Heure de début
+                </label>
+                <input
+                  id="event-start-time"
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-end-time"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Heure de fin
+                </label>
+                <input
+                  id="event-end-time"
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-5 border-t border-line space-y-4">
+            <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-primary" aria-hidden /> Lieu du
+              rendez-vous
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="event-venue"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Lieu / Salle / Place
+                </label>
+                <input
+                  id="event-venue"
+                  type="text"
+                  maxLength={140}
+                  placeholder="ex: Salle des fêtes, Place du Marché..."
+                  value={venueName}
+                  onChange={(e) => setVenueName(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-address"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Adresse (optionnel)
+                </label>
+                <input
+                  id="event-address"
+                  type="text"
+                  maxLength={180}
+                  placeholder="ex: Rue des Halles"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-5 border-t border-line space-y-4">
+            <h2 className="font-display text-small font-extrabold uppercase tracking-wide text-primary flex items-center gap-1.5">
+              <Tag className="w-4 h-4 text-territoire" aria-hidden /> Tarif,
+              visuel et présentation
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="event-is-free"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Tarif
+                </label>
+                <select
+                  id="event-is-free"
+                  value={isFree}
+                  onChange={(e) => setIsFree(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="true">Gratuit / Entrée libre</option>
+                  <option value="false">Payant</option>
+                  <option value="unknown">Non précisé</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-price-info"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Précision tarifaire (optionnel)
+                </label>
+                <input
+                  id="event-price-info"
+                  type="text"
+                  maxLength={100}
+                  placeholder="ex: 5 €, participation libre..."
+                  value={priceInfo}
+                  onChange={(e) => setPriceInfo(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <span className="block text-small font-display font-bold text-ink mb-1.5">
+                  Affiche ou visuel de l&apos;événement (optionnel • JPG, PNG,
+                  WEBP • 5 Mo max)
+                </span>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePosterChange}
+                  className="hidden"
+                  id="poster-upload-input"
+                />
+
+                {!posterFile ? (
+                  <label
+                    htmlFor="poster-upload-input"
+                    className="min-h-12 flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-card bg-sable hover:bg-amber-tint border border-dashed border-line hover:border-amber cursor-pointer transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-control bg-surface border border-line flex items-center justify-center text-primary shrink-0">
+                        <ImagePlus className="w-5 h-5" aria-hidden />
+                      </div>
+                      <div>
+                        <div className="text-small font-display font-bold text-ink">
+                          Choisir une affiche ou une photo
+                        </div>
+                        <div className="text-small text-ink-soft">
+                          Formats acceptés : JPG, PNG, WEBP — 5 Mo maximum
+                        </div>
+                      </div>
+                    </div>
+                    <span className="min-h-11 px-4 py-2 rounded-control bg-surface border border-line text-small font-display font-bold text-primary inline-flex items-center shrink-0">
+                      Parcourir
+                    </span>
+                  </label>
+                ) : (
+                  <div className="p-3.5 rounded-card bg-sable border border-line flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {posterPreviewUrl && (
+                        <img
+                          src={posterPreviewUrl}
+                          alt="Aperçu de l'affiche"
+                          className="w-14 h-14 rounded-control object-cover border border-line shrink-0 bg-surface"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-small font-display font-bold text-ink truncate">
+                          {previewFileName}
+                        </div>
+                        <div className="text-small text-ink-soft mt-0.5">
+                          {(posterFile.size / (1024 * 1024)).toFixed(2)} Mo •
+                          Prêt pour l&apos;envoi
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={clearPoster}
+                      className="min-h-11 min-w-11 p-2 rounded-control bg-surface hover:bg-danger/10 text-ink-soft hover:text-danger border border-line inline-flex items-center justify-center transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      title="Retirer le visuel"
+                      aria-label="Retirer le visuel"
+                    >
+                      <X className="w-4 h-4" aria-hidden />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="event-description"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Description de l&apos;événement *
+                </label>
+                <textarea
+                  id="event-description"
+                  required
+                  rows={4}
+                  maxLength={1500}
+                  placeholder="Animations, programme, buvette, restauration, infos pratiques..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="event-organizer-contact"
+                  className="block text-small font-display font-bold text-ink mb-1.5"
+                >
+                  Contact organisateur ou lien de l&apos;affiche (optionnel)
+                </label>
+                <input
+                  id="event-organizer-contact"
+                  type="text"
+                  maxLength={200}
+                  placeholder="Téléphone, e-mail ou lien Facebook / site de l'organisateur"
+                  value={organizerContact}
+                  onChange={(e) => setOrganizerContact(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+
+          {similarEvents.length > 0 && (
+            <div className="p-4 rounded-card bg-amber-tint border border-amber space-y-2.5">
+              <div className="flex items-center gap-2 text-amber-ink font-display font-bold text-small">
+                <AlertTriangle
+                  className="w-4 h-4 text-amber-ink shrink-0"
+                  aria-hidden
+                />
+                <span>Un ou plusieurs événements similaires existent déjà :</span>
+              </div>
+              <ul className="space-y-1 text-small text-amber-ink list-disc pl-5">
+                {similarEvents.map((sim) => (
+                  <li key={sim.id}>
+                    <strong>{sim.title}</strong> — {sim.commune_name}
+                    {sim.code_departement ? ` (${sim.code_departement})` : ""} (
+                    {sim.start_date}
+                    {sim.end_date && sim.end_date !== sim.start_date
+                      ? ` au ${sim.end_date}`
+                      : ""}
+                    )
+                  </li>
+                ))}
+              </ul>
+              <label className="min-h-11 flex items-center gap-2 text-small text-amber-ink pt-1 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={confirmDistinct}
+                  onChange={(e) => setConfirmDistinct(e.target.checked)}
+                  className="w-4 h-4 rounded border-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                />
+                <span>
+                  Je confirme qu&apos;il s&apos;agit bien d&apos;un événement
+                  distinct à soumettre pour vérification.
+                </span>
+              </label>
+            </div>
+          )}
+
+          {errorMsg && (
+            <p className="text-small font-display font-bold text-danger">
+              {errorMsg}
+            </p>
+          )}
+
+          <div className="pt-3 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-small text-ink-soft">
+              Votre proposition est enregistrée en attente de relecture avant
+              publication.
             </p>
             <button
-              type="button"
-              onClick={() => setModeChoice("all")}
-              className="min-h-11 px-5 py-2.5 rounded-control bg-primary text-white font-display text-small font-bold hover:brightness-110 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              type="submit"
+              disabled={submitting}
+              className="min-h-12 inline-flex items-center justify-center gap-2 bg-amber hover:brightness-95 text-white font-display font-extrabold px-6 py-3 rounded-control text-small transition shadow-card disabled:opacity-60 cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              Afficher toutes les sorties du créneau
+              <Send className="w-4 h-4" aria-hidden />
+              {submitting
+                ? "Envoi en cours..."
+                : similarEvents.length > 0 && !confirmDistinct
+                  ? "Vérifier et envoyer"
+                  : "Envoyer ma proposition"}
             </button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredEvents.map((ev) => {
-              const dateDisplay = formatEventDateDisplay(ev.start_date, ev.end_date);
-              const timeStr = formatTimeRange(ev.start_time, ev.end_time);
-              const infoUrl = ev.official_url || ev.source_url;
-              const settingBadge =
-                ev.setting === "indoor"
-                  ? "🏛️ À l'abri"
-                  : ev.setting === "outdoor"
-                  ? "🌿 Plein air"
-                  : "⛅ Mixte";
-
-              return (
-                <article
-                  key={ev.id}
-                  className="h-full bg-surface rounded-card border border-line overflow-hidden flex flex-col shadow-card transition"
-                >
-                  <div className="relative aspect-video bg-meteo-tint overflow-hidden shrink-0">
-                    {ev.image_url ? (
-                      <img
-                        src={ev.image_url}
-                        alt={ev.title}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
-                        <CloudRain className="w-8 h-8 text-meteo opacity-75" aria-hidden />
-                        <span className="text-small text-primary font-display font-bold mt-1.5">
-                          {ev.commune_name}
-                        </span>
-                      </div>
-                    )}
-
-                    <span className="absolute top-3 left-3 px-3 py-1 rounded-[14px] bg-primary text-white font-display text-small font-bold shadow-card">
-                      {settingBadge}
-                    </span>
-                    {ev.is_free && (
-                      <span className="absolute top-3 right-3 px-3 py-1 rounded-[14px] bg-ok text-white font-display text-small font-bold shadow-card">
-                        Gratuit
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-4 flex-1 flex flex-col gap-2.5">
-                    <div className="flex items-center justify-between gap-2 min-h-[24px]">
-                      <div className="flex items-start gap-1.5 text-small font-display font-bold text-primary min-w-0">
-                        <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
-                        <span className="truncate">
-                          {ev.commune_name}
-                          {ev.venue_name ? ` — ${ev.venue_name}` : ""}
-                        </span>
-                      </div>
-                      {dateDisplay.isLongTerm && (
-                        <span className="text-[11px] font-display font-bold bg-amber-tint text-amber-ink px-2.5 py-0.5 rounded-full shrink-0">
-                          Longue durée
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="font-display font-extrabold text-card text-ink line-clamp-2 min-h-[44px]">
-                      {ev.title}
-                    </h3>
-
-                    <div className="flex items-center gap-3 text-small text-ink-soft flex-wrap min-h-[20px]">
-                      <span className="inline-flex items-center gap-1 font-medium text-ink">
-                        <Calendar className="w-4 h-4 text-primary shrink-0" aria-hidden />
-                        <span>{dateDisplay.label}</span>
-                      </span>
-                      {timeStr && (
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="w-4 h-4 text-ink-soft shrink-0" aria-hidden />
-                          {timeStr}
-                        </span>
-                      )}
-                    </div>
-
-                    {ev.description ? (
-                      <ExpandableDescription text={ev.description} />
-                    ) : (
-                      <div className="min-h-[108px]" aria-hidden />
-                    )}
-
-                    <div className="mt-auto pt-2 space-y-3">
-                      <div className="flex flex-wrap gap-1.5 min-h-[28px] items-center">
-                        {ev.categoryNames.map((catName) => (
-                          <span
-                            key={catName}
-                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sable border border-line text-small font-medium text-ink-soft"
-                          >
-                            <Tag className="w-3 h-3 text-primary" aria-hidden />
-                            {catName}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
-                        <span className="text-small text-ink-soft line-clamp-1">
-                          {ev.is_free
-                            ? "Entrée libre"
-                            : ev.price_info || "Voir infos"}
-                        </span>
-
-                        {infoUrl && (
-                          <a
-                            href={infoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="min-h-11 px-3 inline-flex items-center gap-1 rounded-control bg-primary-tint text-primary font-display text-small font-bold hover:bg-primary/15 transition shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                          >
-                            Plus d&apos;infos <ExternalLink className="w-3.5 h-3.5" aria-hidden />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+        </form>
       </div>
     </div>
   );
